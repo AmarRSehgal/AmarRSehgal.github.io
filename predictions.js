@@ -413,7 +413,7 @@ const SPORTS = {
     kalshi_mm_paper: paperFeed('predictions/kalshi_mm_paper.json', 'kalshi-mm-paper'),
     // The two crypto paper funds. Each steps hourly on the local machine and publishes
     // every six hours; before every step it settles the time since the last one from the
-    // venues' own history (real funding, liquidations / stops), so hours the machine was
+    // venues' own history (real funding; stops for drift), so hours the machine was
     // asleep are settled rather than skipped. Stale after two days: a fund that has not
     // reported since the day before yesterday is a broken job.
     crypto_fund_carry: fundFeed('predictions/crypto_fund_carry.json', 'crypto-fund-carry',

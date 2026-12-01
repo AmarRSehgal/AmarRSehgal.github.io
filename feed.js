@@ -32,12 +32,17 @@ const PROJECTS = {
             + 'capital, and the fund rebalances toward the top routes within $1,000 per exchange '
             + 'and 3x on perpetual legs, holding each new route long enough to collect at least '
             + 'one funding payment. Before each step it settles the time since the last one from '
-            + 'the venues\u2019 history: every funding payment at its real rate, and any leg whose '
-            + '3x liquidation price was crossed is closed there.',
-        data: 'Public REST APIs of 13 exchanges (Binance and Bybit refuse US connections and are '
-            + 'off). Funding history from 11 of them; OKX hourly candles for the liquidation check.',
+            + 'the venues\u2019 history: every funding payment at its real rate. Nothing is '
+            + 'liquidated: margin is assumed to be moved between venues whenever a leg needs it, '
+            + 'so a hedged pair is never force-closed. A route is only opened if its two legs are '
+            + 'priced within 3% of each other (wider means two different tokens or a broken feed), '
+            + 'and a route that drops out of the ranking is held until its funding has paid back '
+            + 'its fees, up to 72 hours.',
+        data: 'Public REST APIs of 12 exchanges (Binance and Bybit refuse US connections; Coinbase '
+            + 'INTX prices were unusable). Funding history from 11 of them. The fund started with '
+            + '$13,000 across 13 venues; Coinbase\u2019s $1,000 now sits idle.',
         limits: 'Fills are simulated at the quoted price, with taker fees but no slippage or queue. '
-            + 'Coinbase INTX and Lighter publish no usable funding history, so their legs use the '
+            + 'Lighter publishes no usable funding history, so its legs use the '
             + 'last seen rate. New entries only happen while the machine is running; stretches '
             + 'longer than seven days asleep are excluded rather than reconstructed.',
     },
@@ -436,13 +441,12 @@ const PROJECTS = {
         what: 'Cross-exchange funding carry: long one venue, short another, collecting the '
             + 'difference in funding. Each row shows the net return over one funding hold '
             + 'after costs, with the annualised figure as the derived number.',
-        how: 'Fifteen perp venues are scanned hourly for spot+perp and perp+perp routes. '
+        how: 'Twelve perp venues are scanned hourly for spot+perp and perp+perp routes. '
             + 'Fees on both legs are netted out before ranking. A route is only published '
             + 'if it stayed positive across most of the last day of scans — so a short '
             + 'or empty board is the normal honest state, not a broken feed.',
-        data: 'Public REST endpoints from Binance, Bybit, OKX, Bitget, KuCoin, Gate, HTX, '
-            + 'Backpack, GRVT, Coinbase, Crypto.com, Hyperliquid, Aster, Lighter and '
-            + 'Pacifica. No API keys.',
+        data: 'Public REST endpoints from OKX, Bitget, KuCoin, Gate, HTX, Backpack, GRVT, '
+            + 'Crypto.com, Hyperliquid, Aster, Lighter and Pacifica. No API keys.',
         limits: 'The board is deliberately NOT the scanner’s top rows. Those are '
             + 'whichever altcoin is mid funding spike at four-figure APRs — correct '
             + 'arithmetic and a false promise, because the rate reverts long before a hold '
@@ -1468,7 +1472,7 @@ function projectPanel(proj) {
 // Counters worth showing differ per feed, so each one names its own. Anything absent
 // from the payload is skipped rather than rendered as "undefined".
 const fundFacts = d => [['Strategy', d.strategy], ['Started', d.started],
-                        ['Paper capital', `${P.fundDollars(d.starting_equity)} (${P.fundDollars(d.params.per_venue)} x ${d.params.venues} exchanges, ${d.params.leverage}x)`],
+                        ['Paper capital', `${P.fundDollars(d.starting_equity)} (${P.fundDollars(d.params.per_venue)} per exchange, ${d.params.venues} exchanges live, ${d.params.leverage}x)`],
                         ['Open / closed', `${d.open_positions} / ${d.closed_trades}`],
                         ['Settled from venue history', `${d.settlement.real} real, ${d.settlement.estimated} estimated`],
                         ['Machine asleep', `${d.asleep_hours}h settled from history` + (d.excluded_hours ? `, ${d.excluded_hours}h excluded` : '')]];
