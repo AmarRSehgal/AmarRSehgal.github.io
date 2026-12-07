@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-06T14:07:59.983945+00:00",
+  "generated_at": "2026-12-07T14:08:46.527482+00:00",
   "experiment": "Polymarket BTC 5-minute binaries: taker v1 vs passive makers",
   "venue": "Polymarket",
   "paper": true,
@@ -27,56 +27,56 @@
   "unit": "window",
   "min_units_for_verdict": 200,
   "status": "verdict",
-  "headline": "The best scored maker (maker_anchored_0ms) beats the original taker by $+0.656 per window (95% CI $+0.422 to $+0.894). Latency-ladder arms are still collecting.",
+  "headline": "The best scored maker (maker_anchored_0ms) beats the original taker by $+0.609 per window (95% CI $+0.379 to $+0.838). Latency-ladder arms are still collecting.",
   "arms": [
     {
       "name": "taker_v1",
       "role": "control",
       "description": "The original tool, unchanged: buys the ask when N(d2) beats ask + taker fee, polling REST every 3s.",
-      "units": 1651,
-      "active_units": 1618,
-      "fills": 18951,
-      "size": 18951.0,
-      "notional": 7839.83,
-      "pnl": 24.17,
-      "pnl_per_unit": 0.0146,
+      "units": 1724,
+      "active_units": 1690,
+      "fills": 19819,
+      "size": 19819.0,
+      "notional": 8187.45,
+      "pnl": 93.55,
+      "pnl_per_unit": 0.0543,
       "pnl_per_unit_ci": [
-        -0.1939,
-        0.221
+        -0.1451,
+        0.2572
       ],
-      "pnl_per_size_c": 0.128,
+      "pnl_per_size_c": 0.472,
       "breakeven_rebate_bps": null,
-      "roi": 0.0031,
+      "roi": 0.0114,
       "max_drawdown": 181.97,
       "edge_at_fill_c": null,
       "markouts_c": null,
-      "fees": 225.57,
+      "fees": 234.85,
       "ladder": null
     },
     {
       "name": "maker_mid",
       "role": "treatment",
       "description": "Rests quotes around the Polymarket mid. No outside information -- measures what passive quoting alone is worth. Phase 3: quotes normally, goes reduce-only once its position could not be unwound in time (5x the time to trade it at 10% of the tape's volume), and rests what is left at the touch to close in the last 60 seconds.",
-      "units": 1651,
-      "active_units": 1444,
-      "fills": 10148,
-      "size": 41041.0,
-      "notional": 20476.02,
-      "pnl": -776.71,
-      "pnl_per_unit": -0.4704,
+      "units": 1724,
+      "active_units": 1511,
+      "fills": 10571,
+      "size": 42593.3,
+      "notional": 21222.73,
+      "pnl": -800.02,
+      "pnl_per_unit": -0.464,
       "pnl_per_unit_ci": [
-        -0.562,
-        -0.3779
+        -0.5534,
+        -0.3739
       ],
-      "pnl_per_size_c": -1.893,
-      "breakeven_rebate_bps": 379.3,
-      "roi": -0.0379,
-      "max_drawdown": 779.2,
-      "edge_at_fill_c": 6.986,
+      "pnl_per_size_c": -1.878,
+      "breakeven_rebate_bps": 377.0,
+      "roi": -0.0377,
+      "max_drawdown": 809.11,
+      "edge_at_fill_c": 6.999,
       "markouts_c": {
-        "5": -1.953,
-        "30": -1.804,
-        "60": -2.086
+        "5": -1.958,
+        "30": -1.779,
+        "60": -2.044
       },
       "fees": 0.0,
       "ladder": null
@@ -85,26 +85,26 @@
       "name": "maker_model",
       "role": "treatment",
       "description": "Rests quotes around the N(d2) model price. Phase 3: quotes normally, goes reduce-only once its position could not be unwound in time (5x the time to trade it at 10% of the tape's volume), and rests what is left at the touch to close in the last 60 seconds.",
-      "units": 1651,
-      "active_units": 1486,
-      "fills": 5865,
-      "size": 24939.4,
-      "notional": 11227.42,
-      "pnl": 302.37,
-      "pnl_per_unit": 0.1831,
+      "units": 1724,
+      "active_units": 1545,
+      "fills": 6092,
+      "size": 25827.2,
+      "notional": 11585.88,
+      "pnl": 364.99,
+      "pnl_per_unit": 0.2117,
       "pnl_per_unit_ci": [
-        0.0593,
-        0.3097
+        0.0898,
+        0.3316
       ],
-      "pnl_per_size_c": 1.212,
-      "breakeven_rebate_bps": -269.3,
-      "roi": 0.0269,
+      "pnl_per_size_c": 1.413,
+      "breakeven_rebate_bps": -315.0,
+      "roi": 0.0315,
       "max_drawdown": 70.62,
-      "edge_at_fill_c": 5.316,
+      "edge_at_fill_c": 5.325,
       "markouts_c": {
-        "5": 0.903,
-        "30": 1.504,
-        "60": 2.028
+        "5": 0.992,
+        "30": 1.677,
+        "60": 2.287
       },
       "fees": 0.0,
       "ladder": null
@@ -113,26 +113,26 @@
       "name": "maker_anchored",
       "role": "treatment",
       "description": "Rests quotes around the Polymarket mid moved by the spot-implied change since its recent average. Phase 3: quotes normally, goes reduce-only once its position could not be unwound in time (5x the time to trade it at 10% of the tape's volume), and rests what is left at the touch to close in the last 60 seconds.",
-      "units": 1651,
-      "active_units": 1309,
-      "fills": 6044,
-      "size": 24681.2,
-      "notional": 11657.27,
-      "pnl": 465.71,
-      "pnl_per_unit": 0.2821,
+      "units": 1724,
+      "active_units": 1356,
+      "fills": 6213,
+      "size": 25374.4,
+      "notional": 11961.11,
+      "pnl": 509.73,
+      "pnl_per_unit": 0.2957,
       "pnl_per_unit_ci": [
-        0.1838,
-        0.3796
+        0.2031,
+        0.3896
       ],
-      "pnl_per_size_c": 1.887,
-      "breakeven_rebate_bps": -399.5,
-      "roi": 0.0399,
+      "pnl_per_size_c": 2.009,
+      "breakeven_rebate_bps": -426.2,
+      "roi": 0.0426,
       "max_drawdown": 38.75,
-      "edge_at_fill_c": 6.519,
+      "edge_at_fill_c": 6.526,
       "markouts_c": {
-        "5": 1.792,
-        "30": 1.66,
-        "60": 1.665
+        "5": 1.813,
+        "30": 1.687,
+        "60": 1.776
       },
       "fees": 0.0,
       "ladder": null
@@ -141,26 +141,26 @@
       "name": "maker_mid_0ms",
       "role": "treatment",
       "description": "maker_mid at 0ms order latency, re-quoting every 50ms (latency ladder). Phase 3: quotes normally, goes reduce-only once its position could not be unwound in time (5x the time to trade it at 10% of the tape's volume), and rests what is left at the touch to close in the last 60 seconds.",
-      "units": 1651,
-      "active_units": 1197,
-      "fills": 6304,
-      "size": 26598.4,
-      "notional": 13131.42,
-      "pnl": -164.16,
-      "pnl_per_unit": -0.0994,
+      "units": 1724,
+      "active_units": 1248,
+      "fills": 6530,
+      "size": 27462.5,
+      "notional": 13564.86,
+      "pnl": -194.51,
+      "pnl_per_unit": -0.1128,
       "pnl_per_unit_ci": [
-        -0.1818,
-        -0.01
+        -0.1946,
+        -0.0272
       ],
-      "pnl_per_size_c": -0.617,
-      "breakeven_rebate_bps": 125.0,
-      "roi": -0.0125,
-      "max_drawdown": 164.82,
-      "edge_at_fill_c": 6.567,
+      "pnl_per_size_c": -0.708,
+      "breakeven_rebate_bps": 143.4,
+      "roi": -0.0143,
+      "max_drawdown": 194.51,
+      "edge_at_fill_c": 6.588,
       "markouts_c": {
-        "5": -1.159,
-        "30": -0.943,
-        "60": -1.096
+        "5": -1.221,
+        "30": -1.058,
+        "60": -1.19
       },
       "fees": 0.0,
       "ladder": {
@@ -172,26 +172,26 @@
       "name": "maker_mid_100ms",
       "role": "treatment",
       "description": "maker_mid at 100ms order latency, re-quoting every 50ms (latency ladder). Phase 3: quotes normally, goes reduce-only once its position could not be unwound in time (5x the time to trade it at 10% of the tape's volume), and rests what is left at the touch to close in the last 60 seconds.",
-      "units": 1651,
-      "active_units": 1258,
-      "fills": 7102,
-      "size": 29867.1,
-      "notional": 14771.27,
-      "pnl": -268.93,
-      "pnl_per_unit": -0.1629,
+      "units": 1724,
+      "active_units": 1312,
+      "fills": 7372,
+      "size": 30867.1,
+      "notional": 15279.19,
+      "pnl": -299.48,
+      "pnl_per_unit": -0.1737,
       "pnl_per_unit_ci": [
-        -0.2479,
-        -0.0763
+        -0.2581,
+        -0.0877
       ],
-      "pnl_per_size_c": -0.9,
-      "breakeven_rebate_bps": 182.1,
-      "roi": -0.0182,
-      "max_drawdown": 270.88,
-      "edge_at_fill_c": 6.653,
+      "pnl_per_size_c": -0.97,
+      "breakeven_rebate_bps": 196.0,
+      "roi": -0.0196,
+      "max_drawdown": 299.48,
+      "edge_at_fill_c": 6.678,
       "markouts_c": {
-        "5": -1.225,
-        "30": -1.162,
-        "60": -1.018
+        "5": -1.283,
+        "30": -1.264,
+        "60": -1.089
       },
       "fees": 0.0,
       "ladder": {
@@ -203,26 +203,26 @@
       "name": "maker_mid_200ms",
       "role": "treatment",
       "description": "maker_mid at 200ms order latency, re-quoting every 50ms (latency ladder). Phase 3: quotes normally, goes reduce-only once its position could not be unwound in time (5x the time to trade it at 10% of the tape's volume), and rests what is left at the touch to close in the last 60 seconds.",
-      "units": 1651,
-      "active_units": 1345,
-      "fills": 8701,
-      "size": 36071.4,
-      "notional": 17907.48,
-      "pnl": -415.83,
-      "pnl_per_unit": -0.2519,
+      "units": 1724,
+      "active_units": 1404,
+      "fills": 9028,
+      "size": 37323.0,
+      "notional": 18535.67,
+      "pnl": -455.3,
+      "pnl_per_unit": -0.2641,
       "pnl_per_unit_ci": [
-        -0.3406,
-        -0.1587
+        -0.3513,
+        -0.1733
       ],
-      "pnl_per_size_c": -1.153,
-      "breakeven_rebate_bps": 232.2,
-      "roi": -0.0232,
-      "max_drawdown": 417.28,
-      "edge_at_fill_c": 6.725,
+      "pnl_per_size_c": -1.22,
+      "breakeven_rebate_bps": 245.6,
+      "roi": -0.0246,
+      "max_drawdown": 456.75,
+      "edge_at_fill_c": 6.739,
       "markouts_c": {
-        "5": -1.446,
-        "30": -1.301,
-        "60": -1.367
+        "5": -1.479,
+        "30": -1.378,
+        "60": -1.355
       },
       "fees": 0.0,
       "ladder": {
@@ -234,26 +234,26 @@
       "name": "maker_mid_300ms",
       "role": "treatment",
       "description": "maker_mid at 300ms order latency, re-quoting every 50ms (latency ladder). Phase 3: quotes normally, goes reduce-only once its position could not be unwound in time (5x the time to trade it at 10% of the tape's volume), and rests what is left at the touch to close in the last 60 seconds.",
-      "units": 1651,
-      "active_units": 1395,
-      "fills": 10178,
-      "size": 41834.6,
-      "notional": 20848.88,
-      "pnl": -633.79,
-      "pnl_per_unit": -0.3839,
+      "units": 1724,
+      "active_units": 1458,
+      "fills": 10572,
+      "size": 43313.8,
+      "notional": 21574.17,
+      "pnl": -668.37,
+      "pnl_per_unit": -0.3877,
       "pnl_per_unit_ci": [
-        -0.4805,
-        -0.2923
+        -0.4823,
+        -0.2945
       ],
-      "pnl_per_size_c": -1.515,
-      "breakeven_rebate_bps": 304.0,
-      "roi": -0.0304,
-      "max_drawdown": 635.01,
-      "edge_at_fill_c": 6.81,
+      "pnl_per_size_c": -1.543,
+      "breakeven_rebate_bps": 309.8,
+      "roi": -0.031,
+      "max_drawdown": 668.77,
+      "edge_at_fill_c": 6.823,
       "markouts_c": {
-        "5": -1.73,
-        "30": -1.412,
-        "60": -2.006
+        "5": -1.729,
+        "30": -1.472,
+        "60": -2.0
       },
       "fees": 0.0,
       "ladder": {
@@ -265,26 +265,26 @@
       "name": "maker_mid_400ms",
       "role": "treatment",
       "description": "maker_mid at 400ms order latency, re-quoting every 50ms (latency ladder). Phase 3: quotes normally, goes reduce-only once its position could not be unwound in time (5x the time to trade it at 10% of the tape's volume), and rests what is left at the touch to close in the last 60 seconds.",
-      "units": 1651,
-      "active_units": 1439,
-      "fills": 11860,
-      "size": 48147.2,
-      "notional": 24063.08,
-      "pnl": -813.93,
-      "pnl_per_unit": -0.493,
+      "units": 1724,
+      "active_units": 1506,
+      "fills": 12315,
+      "size": 49880.7,
+      "notional": 24917.69,
+      "pnl": -861.4,
+      "pnl_per_unit": -0.4997,
       "pnl_per_unit_ci": [
-        -0.5965,
-        -0.3908
+        -0.5997,
+        -0.4028
       ],
-      "pnl_per_size_c": -1.691,
-      "breakeven_rebate_bps": 338.2,
-      "roi": -0.0338,
-      "max_drawdown": 815.73,
-      "edge_at_fill_c": 6.789,
+      "pnl_per_size_c": -1.727,
+      "breakeven_rebate_bps": 345.7,
+      "roi": -0.0346,
+      "max_drawdown": 861.4,
+      "edge_at_fill_c": 6.804,
       "markouts_c": {
-        "5": -1.821,
-        "30": -1.32,
-        "60": -1.671
+        "5": -1.833,
+        "30": -1.374,
+        "60": -1.699
       },
       "fees": 0.0,
       "ladder": {
@@ -296,26 +296,26 @@
       "name": "maker_model_0ms",
       "role": "treatment",
       "description": "maker_model at 0ms order latency, re-quoting every 50ms (latency ladder). Phase 3: quotes normally, goes reduce-only once its position could not be unwound in time (5x the time to trade it at 10% of the tape's volume), and rests what is left at the touch to close in the last 60 seconds.",
-      "units": 1651,
-      "active_units": 1469,
-      "fills": 6091,
-      "size": 26596.3,
-      "notional": 11965.88,
-      "pnl": 888.11,
-      "pnl_per_unit": 0.5379,
+      "units": 1724,
+      "active_units": 1530,
+      "fills": 6331,
+      "size": 27616.0,
+      "notional": 12399.9,
+      "pnl": 956.36,
+      "pnl_per_unit": 0.5547,
       "pnl_per_unit_ci": [
-        0.4141,
-        0.6659
+        0.4401,
+        0.6751
       ],
-      "pnl_per_size_c": 3.339,
-      "breakeven_rebate_bps": -742.2,
-      "roi": 0.0742,
+      "pnl_per_size_c": 3.463,
+      "breakeven_rebate_bps": -771.3,
+      "roi": 0.0771,
       "max_drawdown": 36.45,
-      "edge_at_fill_c": 5.655,
+      "edge_at_fill_c": 5.668,
       "markouts_c": {
-        "5": 3.089,
-        "30": 3.718,
-        "60": 4.087
+        "5": 3.153,
+        "30": 3.823,
+        "60": 4.232
       },
       "fees": 0.0,
       "ladder": {
@@ -327,26 +327,26 @@
       "name": "maker_model_100ms",
       "role": "treatment",
       "description": "maker_model at 100ms order latency, re-quoting every 50ms (latency ladder). Phase 3: quotes normally, goes reduce-only once its position could not be unwound in time (5x the time to trade it at 10% of the tape's volume), and rests what is left at the touch to close in the last 60 seconds.",
-      "units": 1651,
-      "active_units": 1477,
-      "fills": 6062,
-      "size": 26565.5,
-      "notional": 11978.83,
-      "pnl": 791.07,
-      "pnl_per_unit": 0.4791,
+      "units": 1724,
+      "active_units": 1539,
+      "fills": 6298,
+      "size": 27549.0,
+      "notional": 12390.17,
+      "pnl": 849.43,
+      "pnl_per_unit": 0.4927,
       "pnl_per_unit_ci": [
-        0.3597,
-        0.6052
+        0.3734,
+        0.6091
       ],
-      "pnl_per_size_c": 2.978,
-      "breakeven_rebate_bps": -660.4,
-      "roi": 0.066,
+      "pnl_per_size_c": 3.083,
+      "breakeven_rebate_bps": -685.6,
+      "roi": 0.0686,
       "max_drawdown": 38.23,
-      "edge_at_fill_c": 5.612,
+      "edge_at_fill_c": 5.613,
       "markouts_c": {
-        "5": 2.824,
-        "30": 3.422,
-        "60": 3.979
+        "5": 2.874,
+        "30": 3.532,
+        "60": 4.155
       },
       "fees": 0.0,
       "ladder": {
@@ -358,26 +358,26 @@
       "name": "maker_model_200ms",
       "role": "treatment",
       "description": "maker_model at 200ms order latency, re-quoting every 50ms (latency ladder). Phase 3: quotes normally, goes reduce-only once its position could not be unwound in time (5x the time to trade it at 10% of the tape's volume), and rests what is left at the touch to close in the last 60 seconds.",
-      "units": 1651,
-      "active_units": 1484,
-      "fills": 6007,
-      "size": 26074.4,
-      "notional": 11714.92,
-      "pnl": 629.47,
-      "pnl_per_unit": 0.3813,
+      "units": 1724,
+      "active_units": 1548,
+      "fills": 6248,
+      "size": 27041.2,
+      "notional": 12122.56,
+      "pnl": 683.51,
+      "pnl_per_unit": 0.3965,
       "pnl_per_unit_ci": [
-        0.259,
-        0.4983
+        0.2782,
+        0.5101
       ],
-      "pnl_per_size_c": 2.414,
-      "breakeven_rebate_bps": -537.3,
-      "roi": 0.0537,
+      "pnl_per_size_c": 2.528,
+      "breakeven_rebate_bps": -563.8,
+      "roi": 0.0564,
       "max_drawdown": 45.58,
-      "edge_at_fill_c": 5.464,
+      "edge_at_fill_c": 5.469,
       "markouts_c": {
-        "5": 2.257,
-        "30": 2.804,
-        "60": 3.291
+        "5": 2.314,
+        "30": 2.93,
+        "60": 3.518
       },
       "fees": 0.0,
       "ladder": {
@@ -389,26 +389,26 @@
       "name": "maker_model_300ms",
       "role": "treatment",
       "description": "maker_model at 300ms order latency, re-quoting every 50ms (latency ladder). Phase 3: quotes normally, goes reduce-only once its position could not be unwound in time (5x the time to trade it at 10% of the tape's volume), and rests what is left at the touch to close in the last 60 seconds.",
-      "units": 1651,
-      "active_units": 1480,
-      "fills": 6094,
-      "size": 26105.0,
-      "notional": 11785.94,
-      "pnl": 524.27,
-      "pnl_per_unit": 0.3175,
+      "units": 1724,
+      "active_units": 1542,
+      "fills": 6342,
+      "size": 27080.8,
+      "notional": 12203.02,
+      "pnl": 572.22,
+      "pnl_per_unit": 0.3319,
       "pnl_per_unit_ci": [
-        0.1873,
-        0.4459
+        0.2083,
+        0.4521
       ],
-      "pnl_per_size_c": 2.008,
-      "breakeven_rebate_bps": -444.8,
-      "roi": 0.0445,
+      "pnl_per_size_c": 2.113,
+      "breakeven_rebate_bps": -468.9,
+      "roi": 0.0469,
       "max_drawdown": 61.87,
-      "edge_at_fill_c": 5.31,
+      "edge_at_fill_c": 5.312,
       "markouts_c": {
-        "5": 1.818,
-        "30": 2.474,
-        "60": 2.868
+        "5": 1.875,
+        "30": 2.581,
+        "60": 3.054
       },
       "fees": 0.0,
       "ladder": {
@@ -420,26 +420,26 @@
       "name": "maker_model_400ms",
       "role": "treatment",
       "description": "maker_model at 400ms order latency, re-quoting every 50ms (latency ladder). Phase 3: quotes normally, goes reduce-only once its position could not be unwound in time (5x the time to trade it at 10% of the tape's volume), and rests what is left at the touch to close in the last 60 seconds.",
-      "units": 1651,
-      "active_units": 1493,
-      "fills": 6241,
-      "size": 27084.4,
-      "notional": 12296.19,
-      "pnl": 426.73,
-      "pnl_per_unit": 0.2585,
+      "units": 1724,
+      "active_units": 1555,
+      "fills": 6494,
+      "size": 28116.4,
+      "notional": 12739.7,
+      "pnl": 472.11,
+      "pnl_per_unit": 0.2738,
       "pnl_per_unit_ci": [
-        0.1287,
-        0.3826
+        0.1514,
+        0.3954
       ],
-      "pnl_per_size_c": 1.576,
-      "breakeven_rebate_bps": -347.0,
-      "roi": 0.0347,
+      "pnl_per_size_c": 1.679,
+      "breakeven_rebate_bps": -370.6,
+      "roi": 0.0371,
       "max_drawdown": 68.56,
-      "edge_at_fill_c": 5.135,
+      "edge_at_fill_c": 5.117,
       "markouts_c": {
-        "5": 1.369,
-        "30": 1.972,
-        "60": 2.45
+        "5": 1.415,
+        "30": 2.099,
+        "60": 2.767
       },
       "fees": 0.0,
       "ladder": {
@@ -451,26 +451,26 @@
       "name": "maker_anchored_0ms",
       "role": "treatment",
       "description": "maker_anchored at 0ms order latency, re-quoting every 50ms (latency ladder). Phase 3: quotes normally, goes reduce-only once its position could not be unwound in time (5x the time to trade it at 10% of the tape's volume), and rests what is left at the touch to close in the last 60 seconds.",
-      "units": 1651,
-      "active_units": 1289,
-      "fills": 6411,
-      "size": 27135.1,
-      "notional": 12692.75,
-      "pnl": 1107.17,
-      "pnl_per_unit": 0.6706,
+      "units": 1724,
+      "active_units": 1339,
+      "fills": 6642,
+      "size": 28074.9,
+      "notional": 13122.98,
+      "pnl": 1143.62,
+      "pnl_per_unit": 0.6634,
       "pnl_per_unit_ci": [
-        0.5631,
-        0.7805
+        0.565,
+        0.7678
       ],
-      "pnl_per_size_c": 4.08,
-      "breakeven_rebate_bps": -872.3,
-      "roi": 0.0872,
+      "pnl_per_size_c": 4.073,
+      "breakeven_rebate_bps": -871.5,
+      "roi": 0.0871,
       "max_drawdown": 23.69,
-      "edge_at_fill_c": 6.607,
+      "edge_at_fill_c": 6.612,
       "markouts_c": {
-        "5": 3.691,
-        "30": 3.744,
-        "60": 4.064
+        "5": 3.708,
+        "30": 3.731,
+        "60": 4.092
       },
       "fees": 0.0,
       "ladder": {
@@ -482,26 +482,26 @@
       "name": "maker_anchored_100ms",
       "role": "treatment",
       "description": "maker_anchored at 100ms order latency, re-quoting every 50ms (latency ladder). Phase 3: quotes normally, goes reduce-only once its position could not be unwound in time (5x the time to trade it at 10% of the tape's volume), and rests what is left at the touch to close in the last 60 seconds.",
-      "units": 1651,
-      "active_units": 1301,
-      "fills": 6337,
-      "size": 26777.2,
-      "notional": 12582.63,
-      "pnl": 948.84,
-      "pnl_per_unit": 0.5747,
+      "units": 1724,
+      "active_units": 1352,
+      "fills": 6574,
+      "size": 27721.8,
+      "notional": 13002.52,
+      "pnl": 991.66,
+      "pnl_per_unit": 0.5752,
       "pnl_per_unit_ci": [
-        0.4739,
-        0.678
+        0.4778,
+        0.6771
       ],
-      "pnl_per_size_c": 3.543,
-      "breakeven_rebate_bps": -754.1,
-      "roi": 0.0754,
+      "pnl_per_size_c": 3.577,
+      "breakeven_rebate_bps": -762.7,
+      "roi": 0.0763,
       "max_drawdown": 19.77,
-      "edge_at_fill_c": 6.597,
+      "edge_at_fill_c": 6.595,
       "markouts_c": {
-        "5": 3.473,
-        "30": 3.617,
-        "60": 3.932
+        "5": 3.49,
+        "30": 3.634,
+        "60": 4.031
       },
       "fees": 0.0,
       "ladder": {
@@ -513,26 +513,26 @@
       "name": "maker_anchored_200ms",
       "role": "treatment",
       "description": "maker_anchored at 200ms order latency, re-quoting every 50ms (latency ladder). Phase 3: quotes normally, goes reduce-only once its position could not be unwound in time (5x the time to trade it at 10% of the tape's volume), and rests what is left at the touch to close in the last 60 seconds.",
-      "units": 1651,
-      "active_units": 1301,
-      "fills": 6253,
-      "size": 26227.6,
-      "notional": 12297.44,
-      "pnl": 852.1,
-      "pnl_per_unit": 0.5161,
+      "units": 1724,
+      "active_units": 1350,
+      "fills": 6474,
+      "size": 27082.1,
+      "notional": 12690.06,
+      "pnl": 881.06,
+      "pnl_per_unit": 0.5111,
       "pnl_per_unit_ci": [
-        0.4211,
-        0.6223
+        0.4175,
+        0.6132
       ],
-      "pnl_per_size_c": 3.249,
-      "breakeven_rebate_bps": -692.9,
-      "roi": 0.0693,
+      "pnl_per_size_c": 3.253,
+      "breakeven_rebate_bps": -694.3,
+      "roi": 0.0694,
       "max_drawdown": 35.15,
       "edge_at_fill_c": 6.523,
       "markouts_c": {
-        "5": 2.969,
-        "30": 3.036,
-        "60": 3.265
+        "5": 2.97,
+        "30": 3.015,
+        "60": 3.238
       },
       "fees": 0.0,
       "ladder": {
@@ -544,26 +544,26 @@
       "name": "maker_anchored_300ms",
       "role": "treatment",
       "description": "maker_anchored at 300ms order latency, re-quoting every 50ms (latency ladder). Phase 3: quotes normally, goes reduce-only once its position could not be unwound in time (5x the time to trade it at 10% of the tape's volume), and rests what is left at the touch to close in the last 60 seconds.",
-      "units": 1651,
-      "active_units": 1313,
-      "fills": 6209,
-      "size": 25895.7,
-      "notional": 12194.67,
-      "pnl": 669.09,
-      "pnl_per_unit": 0.4053,
+      "units": 1724,
+      "active_units": 1363,
+      "fills": 6429,
+      "size": 26761.7,
+      "notional": 12600.61,
+      "pnl": 700.77,
+      "pnl_per_unit": 0.4065,
       "pnl_per_unit_ci": [
-        0.3067,
-        0.5115
+        0.3084,
+        0.5058
       ],
-      "pnl_per_size_c": 2.584,
-      "breakeven_rebate_bps": -548.7,
-      "roi": 0.0549,
+      "pnl_per_size_c": 2.619,
+      "breakeven_rebate_bps": -556.1,
+      "roi": 0.0556,
       "max_drawdown": 32.5,
-      "edge_at_fill_c": 6.525,
+      "edge_at_fill_c": 6.52,
       "markouts_c": {
-        "5": 2.504,
-        "30": 2.691,
-        "60": 2.478
+        "5": 2.503,
+        "30": 2.704,
+        "60": 2.546
       },
       "fees": 0.0,
       "ladder": {
@@ -575,26 +575,26 @@
       "name": "maker_anchored_400ms",
       "role": "treatment",
       "description": "maker_anchored at 400ms order latency, re-quoting every 50ms (latency ladder). Phase 3: quotes normally, goes reduce-only once its position could not be unwound in time (5x the time to trade it at 10% of the tape's volume), and rests what is left at the touch to close in the last 60 seconds.",
-      "units": 1651,
-      "active_units": 1324,
-      "fills": 6648,
-      "size": 27625.9,
-      "notional": 13071.26,
-      "pnl": 558.39,
-      "pnl_per_unit": 0.3382,
+      "units": 1724,
+      "active_units": 1375,
+      "fills": 6872,
+      "size": 28527.7,
+      "notional": 13485.04,
+      "pnl": 599.71,
+      "pnl_per_unit": 0.3479,
       "pnl_per_unit_ci": [
-        0.2358,
-        0.4436
+        0.2478,
+        0.4463
       ],
-      "pnl_per_size_c": 2.021,
-      "breakeven_rebate_bps": -427.2,
-      "roi": 0.0427,
+      "pnl_per_size_c": 2.102,
+      "breakeven_rebate_bps": -444.7,
+      "roi": 0.0445,
       "max_drawdown": 31.02,
-      "edge_at_fill_c": 6.319,
+      "edge_at_fill_c": 6.317,
       "markouts_c": {
-        "5": 1.802,
-        "30": 2.094,
-        "60": 1.99
+        "5": 1.808,
+        "30": 2.083,
+        "60": 2.083
       },
       "fees": 0.0,
       "ladder": {
@@ -608,10 +608,10 @@
       "treatment": "maker_mid",
       "control": "taker_v1",
       "metric": "pnl_per_window",
-      "diff": -0.4851,
+      "diff": -0.5183,
       "ci": [
-        -0.7222,
-        -0.2551
+        -0.7488,
+        -0.2906
       ],
       "verdict": "worse"
     },
@@ -619,10 +619,10 @@
       "treatment": "maker_model",
       "control": "taker_v1",
       "metric": "pnl_per_window",
-      "diff": 0.1685,
+      "diff": 0.1574,
       "ci": [
-        -0.0097,
-        0.3578
+        -0.0192,
+        0.3328
       ],
       "verdict": "indistinguishable"
     },
@@ -630,10 +630,10 @@
       "treatment": "maker_anchored",
       "control": "taker_v1",
       "metric": "pnl_per_window",
-      "diff": 0.2674,
+      "diff": 0.2414,
       "ci": [
-        0.035,
-        0.4925
+        0.0193,
+        0.4656
       ],
       "verdict": "better"
     },
@@ -641,10 +641,10 @@
       "treatment": "maker_mid_0ms",
       "control": "taker_v1",
       "metric": "pnl_per_window",
-      "diff": -0.1141,
+      "diff": -0.1671,
       "ci": [
-        -0.3441,
-        0.1258
+        -0.3936,
+        0.0633
       ],
       "verdict": "indistinguishable"
     },
@@ -652,21 +652,21 @@
       "treatment": "maker_mid_100ms",
       "control": "taker_v1",
       "metric": "pnl_per_window",
-      "diff": -0.1775,
+      "diff": -0.228,
       "ci": [
-        -0.4086,
-        0.0605
+        -0.4573,
+        -0.0003
       ],
-      "verdict": "indistinguishable"
+      "verdict": "worse"
     },
     {
       "treatment": "maker_mid_200ms",
       "control": "taker_v1",
       "metric": "pnl_per_window",
-      "diff": -0.2665,
+      "diff": -0.3184,
       "ci": [
-        -0.5012,
-        -0.0237
+        -0.5596,
+        -0.09
       ],
       "verdict": "worse"
     },
@@ -674,10 +674,10 @@
       "treatment": "maker_mid_300ms",
       "control": "taker_v1",
       "metric": "pnl_per_window",
-      "diff": -0.3985,
+      "diff": -0.4419,
       "ci": [
-        -0.6387,
-        -0.1585
+        -0.6846,
+        -0.2098
       ],
       "verdict": "worse"
     },
@@ -685,10 +685,10 @@
       "treatment": "maker_mid_400ms",
       "control": "taker_v1",
       "metric": "pnl_per_window",
-      "diff": -0.5076,
+      "diff": -0.5539,
       "ci": [
-        -0.7512,
-        -0.2648
+        -0.7969,
+        -0.3235
       ],
       "verdict": "worse"
     },
@@ -696,10 +696,10 @@
       "treatment": "maker_model_0ms",
       "control": "taker_v1",
       "metric": "pnl_per_window",
-      "diff": 0.5233,
+      "diff": 0.5005,
       "ci": [
-        0.3332,
-        0.7168
+        0.3148,
+        0.6831
       ],
       "verdict": "better"
     },
@@ -707,10 +707,10 @@
       "treatment": "maker_model_100ms",
       "control": "taker_v1",
       "metric": "pnl_per_window",
-      "diff": 0.4645,
+      "diff": 0.4384,
       "ci": [
-        0.2819,
-        0.6592
+        0.2557,
+        0.6215
       ],
       "verdict": "better"
     },
@@ -718,10 +718,10 @@
       "treatment": "maker_model_200ms",
       "control": "taker_v1",
       "metric": "pnl_per_window",
-      "diff": 0.3666,
+      "diff": 0.3422,
       "ci": [
-        0.182,
-        0.5495
+        0.1592,
+        0.5212
       ],
       "verdict": "better"
     },
@@ -729,10 +729,10 @@
       "treatment": "maker_model_300ms",
       "control": "taker_v1",
       "metric": "pnl_per_window",
-      "diff": 0.3029,
+      "diff": 0.2777,
       "ci": [
-        0.1181,
-        0.4872
+        0.0985,
+        0.4555
       ],
       "verdict": "better"
     },
@@ -740,10 +740,10 @@
       "treatment": "maker_model_400ms",
       "control": "taker_v1",
       "metric": "pnl_per_window",
-      "diff": 0.2438,
+      "diff": 0.2196,
       "ci": [
-        0.0556,
-        0.4229
+        0.0353,
+        0.3953
       ],
       "verdict": "better"
     },
@@ -751,10 +751,10 @@
       "treatment": "maker_anchored_0ms",
       "control": "taker_v1",
       "metric": "pnl_per_window",
-      "diff": 0.656,
+      "diff": 0.6091,
       "ci": [
-        0.4217,
-        0.8944
+        0.3793,
+        0.8379
       ],
       "verdict": "better"
     },
@@ -762,10 +762,10 @@
       "treatment": "maker_anchored_100ms",
       "control": "taker_v1",
       "metric": "pnl_per_window",
-      "diff": 0.5601,
+      "diff": 0.5209,
       "ci": [
-        0.3263,
-        0.7904
+        0.2914,
+        0.7508
       ],
       "verdict": "better"
     },
@@ -773,10 +773,10 @@
       "treatment": "maker_anchored_200ms",
       "control": "taker_v1",
       "metric": "pnl_per_window",
-      "diff": 0.5015,
+      "diff": 0.4568,
       "ci": [
-        0.2688,
-        0.7348
+        0.2302,
+        0.6831
       ],
       "verdict": "better"
     },
@@ -784,10 +784,10 @@
       "treatment": "maker_anchored_300ms",
       "control": "taker_v1",
       "metric": "pnl_per_window",
-      "diff": 0.3906,
+      "diff": 0.3522,
       "ci": [
-        0.1584,
-        0.6154
+        0.1212,
+        0.5834
       ],
       "verdict": "better"
     },
@@ -795,10 +795,10 @@
       "treatment": "maker_anchored_400ms",
       "control": "taker_v1",
       "metric": "pnl_per_window",
-      "diff": 0.3236,
+      "diff": 0.2936,
       "ci": [
-        0.0868,
-        0.5501
+        0.0715,
+        0.5215
       ],
       "verdict": "better"
     }
@@ -1842,25 +1842,70 @@
     {
       "date": "2026-12-06",
       "pnl": {
-        "taker_v1": 16.89,
-        "maker_mid": -23.9,
-        "maker_model": 29.64,
-        "maker_anchored": 15.92,
-        "maker_mid_0ms": -10.13,
-        "maker_mid_100ms": -11.38,
-        "maker_mid_200ms": -15.58,
-        "maker_mid_300ms": -28.76,
-        "maker_mid_400ms": -28.45,
-        "maker_model_0ms": 79.26,
-        "maker_model_100ms": 80.72,
-        "maker_model_200ms": 65.48,
-        "maker_model_300ms": 62.85,
-        "maker_model_400ms": 59.19,
-        "maker_anchored_0ms": 72.06,
-        "maker_anchored_100ms": 58.12,
-        "maker_anchored_200ms": 40.41,
-        "maker_anchored_300ms": 26.88,
-        "maker_anchored_400ms": 34.07
+        "taker_v1": 13.0,
+        "maker_mid": -24.45,
+        "maker_model": 27.85,
+        "maker_anchored": 20.16,
+        "maker_mid_0ms": -9.88,
+        "maker_mid_100ms": -11.13,
+        "maker_mid_200ms": -15.33,
+        "maker_mid_300ms": -28.66,
+        "maker_mid_400ms": -29.4,
+        "maker_model_0ms": 79.67,
+        "maker_model_100ms": 80.4,
+        "maker_model_200ms": 66.71,
+        "maker_model_300ms": 63.38,
+        "maker_model_400ms": 57.76,
+        "maker_anchored_0ms": 76.48,
+        "maker_anchored_100ms": 62.75,
+        "maker_anchored_200ms": 45.66,
+        "maker_anchored_300ms": 32.15,
+        "maker_anchored_400ms": 39.27
+      },
+      "units": {
+        "taker_v1": 73,
+        "maker_mid": 73,
+        "maker_model": 73,
+        "maker_anchored": 73,
+        "maker_mid_0ms": 73,
+        "maker_mid_100ms": 73,
+        "maker_mid_200ms": 73,
+        "maker_mid_300ms": 73,
+        "maker_mid_400ms": 73,
+        "maker_model_0ms": 73,
+        "maker_model_100ms": 73,
+        "maker_model_200ms": 73,
+        "maker_model_300ms": 73,
+        "maker_model_400ms": 73,
+        "maker_anchored_0ms": 73,
+        "maker_anchored_100ms": 73,
+        "maker_anchored_200ms": 73,
+        "maker_anchored_300ms": 73,
+        "maker_anchored_400ms": 73
+      }
+    },
+    {
+      "date": "2026-12-07",
+      "pnl": {
+        "taker_v1": 73.3,
+        "maker_mid": -22.78,
+        "maker_model": 64.42,
+        "maker_anchored": 39.78,
+        "maker_mid_0ms": -30.61,
+        "maker_mid_100ms": -30.8,
+        "maker_mid_200ms": -39.7,
+        "maker_mid_300ms": -34.67,
+        "maker_mid_400ms": -46.53,
+        "maker_model_0ms": 67.85,
+        "maker_model_100ms": 58.66,
+        "maker_model_200ms": 52.82,
+        "maker_model_300ms": 47.43,
+        "maker_model_400ms": 46.81,
+        "maker_anchored_0ms": 32.01,
+        "maker_anchored_100ms": 38.19,
+        "maker_anchored_200ms": 23.71,
+        "maker_anchored_300ms": 26.39,
+        "maker_anchored_400ms": 36.12
       },
       "units": {
         "taker_v1": 71,
@@ -1893,72 +1938,72 @@
         {
           "latency_ms": 0,
           "arm": "maker_mid_0ms",
-          "units": 1651,
-          "fills": 6304,
-          "breakeven_rebate_bps": 125.0,
-          "pnl": -164.16,
-          "pnl_per_unit": -0.0994,
+          "units": 1724,
+          "fills": 6530,
+          "breakeven_rebate_bps": 143.4,
+          "pnl": -194.51,
+          "pnl_per_unit": -0.1128,
           "pnl_per_unit_ci": [
-            -0.1818,
-            -0.01
+            -0.1946,
+            -0.0272
           ],
-          "markout_c": -1.159
+          "markout_c": -1.221
         },
         {
           "latency_ms": 100,
           "arm": "maker_mid_100ms",
-          "units": 1651,
-          "fills": 7102,
-          "breakeven_rebate_bps": 182.1,
-          "pnl": -268.93,
-          "pnl_per_unit": -0.1629,
+          "units": 1724,
+          "fills": 7372,
+          "breakeven_rebate_bps": 196.0,
+          "pnl": -299.48,
+          "pnl_per_unit": -0.1737,
           "pnl_per_unit_ci": [
-            -0.2479,
-            -0.0763
+            -0.2581,
+            -0.0877
           ],
-          "markout_c": -1.225
+          "markout_c": -1.283
         },
         {
           "latency_ms": 200,
           "arm": "maker_mid_200ms",
-          "units": 1651,
-          "fills": 8701,
-          "breakeven_rebate_bps": 232.2,
-          "pnl": -415.83,
-          "pnl_per_unit": -0.2519,
+          "units": 1724,
+          "fills": 9028,
+          "breakeven_rebate_bps": 245.6,
+          "pnl": -455.3,
+          "pnl_per_unit": -0.2641,
           "pnl_per_unit_ci": [
-            -0.3406,
-            -0.1587
+            -0.3513,
+            -0.1733
           ],
-          "markout_c": -1.446
+          "markout_c": -1.479
         },
         {
           "latency_ms": 300,
           "arm": "maker_mid_300ms",
-          "units": 1651,
-          "fills": 10178,
-          "breakeven_rebate_bps": 304.0,
-          "pnl": -633.79,
-          "pnl_per_unit": -0.3839,
+          "units": 1724,
+          "fills": 10572,
+          "breakeven_rebate_bps": 309.8,
+          "pnl": -668.37,
+          "pnl_per_unit": -0.3877,
           "pnl_per_unit_ci": [
-            -0.4805,
-            -0.2923
+            -0.4823,
+            -0.2945
           ],
-          "markout_c": -1.73
+          "markout_c": -1.729
         },
         {
           "latency_ms": 400,
           "arm": "maker_mid_400ms",
-          "units": 1651,
-          "fills": 11860,
-          "breakeven_rebate_bps": 338.2,
-          "pnl": -813.93,
-          "pnl_per_unit": -0.493,
+          "units": 1724,
+          "fills": 12315,
+          "breakeven_rebate_bps": 345.7,
+          "pnl": -861.4,
+          "pnl_per_unit": -0.4997,
           "pnl_per_unit_ci": [
-            -0.5965,
-            -0.3908
+            -0.5997,
+            -0.4028
           ],
-          "markout_c": -1.821
+          "markout_c": -1.833
         }
       ]
     },
@@ -1969,72 +2014,72 @@
         {
           "latency_ms": 0,
           "arm": "maker_model_0ms",
-          "units": 1651,
-          "fills": 6091,
-          "breakeven_rebate_bps": -742.2,
-          "pnl": 888.11,
-          "pnl_per_unit": 0.5379,
+          "units": 1724,
+          "fills": 6331,
+          "breakeven_rebate_bps": -771.3,
+          "pnl": 956.36,
+          "pnl_per_unit": 0.5547,
           "pnl_per_unit_ci": [
-            0.4141,
-            0.6659
+            0.4401,
+            0.6751
           ],
-          "markout_c": 3.089
+          "markout_c": 3.153
         },
         {
           "latency_ms": 100,
           "arm": "maker_model_100ms",
-          "units": 1651,
-          "fills": 6062,
-          "breakeven_rebate_bps": -660.4,
-          "pnl": 791.07,
-          "pnl_per_unit": 0.4791,
+          "units": 1724,
+          "fills": 6298,
+          "breakeven_rebate_bps": -685.6,
+          "pnl": 849.43,
+          "pnl_per_unit": 0.4927,
           "pnl_per_unit_ci": [
-            0.3597,
-            0.6052
+            0.3734,
+            0.6091
           ],
-          "markout_c": 2.824
+          "markout_c": 2.874
         },
         {
           "latency_ms": 200,
           "arm": "maker_model_200ms",
-          "units": 1651,
-          "fills": 6007,
-          "breakeven_rebate_bps": -537.3,
-          "pnl": 629.47,
-          "pnl_per_unit": 0.3813,
+          "units": 1724,
+          "fills": 6248,
+          "breakeven_rebate_bps": -563.8,
+          "pnl": 683.51,
+          "pnl_per_unit": 0.3965,
           "pnl_per_unit_ci": [
-            0.259,
-            0.4983
+            0.2782,
+            0.5101
           ],
-          "markout_c": 2.257
+          "markout_c": 2.314
         },
         {
           "latency_ms": 300,
           "arm": "maker_model_300ms",
-          "units": 1651,
-          "fills": 6094,
-          "breakeven_rebate_bps": -444.8,
-          "pnl": 524.27,
-          "pnl_per_unit": 0.3175,
+          "units": 1724,
+          "fills": 6342,
+          "breakeven_rebate_bps": -468.9,
+          "pnl": 572.22,
+          "pnl_per_unit": 0.3319,
           "pnl_per_unit_ci": [
-            0.1873,
-            0.4459
+            0.2083,
+            0.4521
           ],
-          "markout_c": 1.818
+          "markout_c": 1.875
         },
         {
           "latency_ms": 400,
           "arm": "maker_model_400ms",
-          "units": 1651,
-          "fills": 6241,
-          "breakeven_rebate_bps": -347.0,
-          "pnl": 426.73,
-          "pnl_per_unit": 0.2585,
+          "units": 1724,
+          "fills": 6494,
+          "breakeven_rebate_bps": -370.6,
+          "pnl": 472.11,
+          "pnl_per_unit": 0.2738,
           "pnl_per_unit_ci": [
-            0.1287,
-            0.3826
+            0.1514,
+            0.3954
           ],
-          "markout_c": 1.369
+          "markout_c": 1.415
         }
       ]
     },
@@ -2045,72 +2090,72 @@
         {
           "latency_ms": 0,
           "arm": "maker_anchored_0ms",
-          "units": 1651,
-          "fills": 6411,
-          "breakeven_rebate_bps": -872.3,
-          "pnl": 1107.17,
-          "pnl_per_unit": 0.6706,
+          "units": 1724,
+          "fills": 6642,
+          "breakeven_rebate_bps": -871.5,
+          "pnl": 1143.62,
+          "pnl_per_unit": 0.6634,
           "pnl_per_unit_ci": [
-            0.5631,
-            0.7805
+            0.565,
+            0.7678
           ],
-          "markout_c": 3.691
+          "markout_c": 3.708
         },
         {
           "latency_ms": 100,
           "arm": "maker_anchored_100ms",
-          "units": 1651,
-          "fills": 6337,
-          "breakeven_rebate_bps": -754.1,
-          "pnl": 948.84,
-          "pnl_per_unit": 0.5747,
+          "units": 1724,
+          "fills": 6574,
+          "breakeven_rebate_bps": -762.7,
+          "pnl": 991.66,
+          "pnl_per_unit": 0.5752,
           "pnl_per_unit_ci": [
-            0.4739,
-            0.678
+            0.4778,
+            0.6771
           ],
-          "markout_c": 3.473
+          "markout_c": 3.49
         },
         {
           "latency_ms": 200,
           "arm": "maker_anchored_200ms",
-          "units": 1651,
-          "fills": 6253,
-          "breakeven_rebate_bps": -692.9,
-          "pnl": 852.1,
-          "pnl_per_unit": 0.5161,
+          "units": 1724,
+          "fills": 6474,
+          "breakeven_rebate_bps": -694.3,
+          "pnl": 881.06,
+          "pnl_per_unit": 0.5111,
           "pnl_per_unit_ci": [
-            0.4211,
-            0.6223
+            0.4175,
+            0.6132
           ],
-          "markout_c": 2.969
+          "markout_c": 2.97
         },
         {
           "latency_ms": 300,
           "arm": "maker_anchored_300ms",
-          "units": 1651,
-          "fills": 6209,
-          "breakeven_rebate_bps": -548.7,
-          "pnl": 669.09,
-          "pnl_per_unit": 0.4053,
+          "units": 1724,
+          "fills": 6429,
+          "breakeven_rebate_bps": -556.1,
+          "pnl": 700.77,
+          "pnl_per_unit": 0.4065,
           "pnl_per_unit_ci": [
-            0.3067,
-            0.5115
+            0.3084,
+            0.5058
           ],
-          "markout_c": 2.504
+          "markout_c": 2.503
         },
         {
           "latency_ms": 400,
           "arm": "maker_anchored_400ms",
-          "units": 1651,
-          "fills": 6648,
-          "breakeven_rebate_bps": -427.2,
-          "pnl": 558.39,
-          "pnl_per_unit": 0.3382,
+          "units": 1724,
+          "fills": 6872,
+          "breakeven_rebate_bps": -444.7,
+          "pnl": 599.71,
+          "pnl_per_unit": 0.3479,
           "pnl_per_unit_ci": [
-            0.2358,
-            0.4436
+            0.2478,
+            0.4463
           ],
-          "markout_c": 1.802
+          "markout_c": 1.808
         }
       ]
     }
