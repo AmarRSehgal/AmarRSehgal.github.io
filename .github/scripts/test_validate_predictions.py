@@ -867,6 +867,11 @@ class MagicFormulaScreen(ContractBase):
         self.rejects('magicformula', payload(MAGIC_FORMULA, universe_pulled='last April'),
                      'ISO date')
 
+    def test_next_snapshot_due_is_optional_but_must_be_a_date(self):
+        self.assertEqual(len(self.ok('magicformula',
+                                     payload(MAGIC_FORMULA, next_snapshot_due='2027-03-25'))), 1)
+        self.rejects('magicformula', payload(MAGIC_FORMULA, next_snapshot_due='March'), 'ISO date')
+
     def test_an_old_universe_is_still_a_valid_payload(self):
         """Staleness is the front end's call to make. The gate only checks shape."""
         self.assertEqual(len(self.ok('magicformula',

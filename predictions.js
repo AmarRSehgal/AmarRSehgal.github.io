@@ -258,6 +258,15 @@ const SPORTS = {
                     + 'established. Treat the ranking as undated.' };
             }
             const age = now - pulled;
+            // The generator dates the next snapshot from the filing calendar (the 25th of
+            // Mar/May/Aug/Nov, ~10 days after each 10-K/10-Q deadline). Once it passes, the
+            // site's list has new filings behind it that this universe does not.
+            const due = parseIsoDay(d.next_snapshot_due);
+            if (!isNaN(due) && now >= due) {
+                return { cls: 'prediction-warn-hard', text: 'New Magic Formula snapshot due '
+                    + `since ${formatDay(due)}: the source has re-screened on new filings, and `
+                    + `this universe is from ${formatDay(pulled)}.` };
+            }
             if (age > UNIVERSE_STALE) {
                 return { cls: 'prediction-warn-hard', text: 'Universe last refreshed '
                     + `${relativeAge(age)} (${formatDay(pulled)}). The source re-screens `
@@ -265,7 +274,8 @@ const SPORTS = {
                     + 'current -- the ranking is real, the inputs are behind.' };
             }
             return { cls: 'prediction-warn', text: `Universe refreshed ${relativeAge(age)} `
-                + `(${formatDay(pulled)}), within the quarterly re-screen window.` };
+                + `(${formatDay(pulled)}), within the quarterly re-screen window`
+                + (isNaN(due) ? '.' : `; next snapshot due ${formatDay(due)}.`) };
         },
         render: renderIdeas,
     },

@@ -1372,6 +1372,8 @@ def validate(sport, data, now=None):
                           'the page has to say so on every load')
     elif sport == 'magicformula':
         check_date_string('<payload>', 'universe_pulled', data['universe_pulled'])
+        if data.get('next_snapshot_due') is not None:
+            check_date_string('<payload>', 'next_snapshot_due', data['next_snapshot_due'])
         size = require_int('<payload>', 'universe_size', data['universe_size'])
         screened = require_int('<payload>', 'screened', data['screened'])
         if not 0 <= screened <= size:

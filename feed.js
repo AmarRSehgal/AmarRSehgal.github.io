@@ -1493,6 +1493,7 @@ const FACTS = {
     f1: d => [['Season', d.year], ['Round', d.round], ['Race', d.race_name],
               ['Drivers', len(d.predictions)]],
     magic_formula: d => [['Universe pulled', d.universe_pulled],
+                         ['Next snapshot due', d.next_snapshot_due],
                          ['Universe size', d.universe_size],
                          ['Passed the screen', d.screened],
                          ['Published', len(d.ideas)]],
