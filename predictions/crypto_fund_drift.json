@@ -1,17 +1,17 @@
 {
- "generated_at": "2026-12-13T14:40:12.168739+00:00",
+ "generated_at": "2026-12-14T05:03:59.145248+00:00",
  "fund": "drift",
  "paper": true,
  "strategy": "Funding vs realized drift: trade the side the funding rate is mispricing, exit on reversion or a stop",
  "started": "2026-11-24",
  "starting_equity": 7000.0,
- "equity": 3762.27,
- "return_pct": -0.462533,
- "realized_pnl": -3362.8,
- "unrealized_pnl": 125.07,
- "fees": 4963.65,
+ "equity": 3468.46,
+ "return_pct": -0.504506,
+ "realized_pnl": -3620.6,
+ "unrealized_pnl": 89.06,
+ "fees": 4979.25,
  "open_positions": 7,
- "closed_trades": 1657,
+ "closed_trades": 1662,
  "wins": 558,
  "params": {
   "per_venue": 1000.0,
@@ -74,62 +74,10 @@
   },
   {
    "date": "2026-12-06 23:59",
-   "equity": 4964.15
-  },
-  {
-   "date": "2026-12-06 15:10",
-   "equity": 5046.94
-  },
-  {
-   "date": "2026-12-06 16:10",
-   "equity": 5081.1
-  },
-  {
-   "date": "2026-12-06 17:10",
-   "equity": 4937.91
-  },
-  {
-   "date": "2026-12-06 18:10",
-   "equity": 4692.64
-  },
-  {
-   "date": "2026-12-06 19:10",
-   "equity": 4568.64
-  },
-  {
-   "date": "2026-12-06 20:10",
-   "equity": 4603.78
-  },
-  {
-   "date": "2026-12-06 21:11",
-   "equity": 4593.01
-  },
-  {
-   "date": "2026-12-06 22:11",
-   "equity": 4600.73
-  },
-  {
-   "date": "2026-12-06 23:11",
    "equity": 4444.97
   },
   {
-   "date": "2026-12-07 00:11",
-   "equity": 4470.91
-  },
-  {
-   "date": "2026-12-07 01:11",
-   "equity": 4225.75
-  },
-  {
-   "date": "2026-12-07 02:11",
-   "equity": 4380.64
-  },
-  {
-   "date": "2026-12-07 03:11",
-   "equity": 4218.17
-  },
-  {
-   "date": "2026-12-07 04:11",
+   "date": "2026-12-07 23:59",
    "equity": 4127.34
   },
   {
@@ -687,9 +635,18 @@
   {
    "date": "2026-12-13 14:40",
    "equity": 3762.27
+  },
+  {
+   "date": "2026-12-14 05:03",
+   "equity": 3468.46
   }
  ],
  "daily": [
+  {
+   "date": "2026-12-14",
+   "equity": 3468.46,
+   "pnl": -293.81
+  },
   {
    "date": "2026-12-13",
    "equity": 3762.27,
@@ -793,7 +750,23 @@
  ],
  "positions": [
   {
-   "coin": "INIT",
+   "coin": "EDEN",
+   "legs": "Gate",
+   "side": "long",
+   "margin": 1000.0,
+   "funding": 0.0,
+   "pnl": -1.5
+  },
+  {
+   "coin": "AT",
+   "legs": "Bitget",
+   "side": "short",
+   "margin": 1000.0,
+   "funding": 0.0,
+   "pnl": -1.5
+  },
+  {
+   "coin": "NES",
    "legs": "OKX",
    "side": "long",
    "margin": 1000.0,
@@ -801,55 +774,69 @@
    "pnl": -1.5
   },
   {
-   "coin": "O",
-   "legs": "Bitget",
-   "side": "short",
-   "margin": 1000.0,
-   "funding": 0.3,
-   "pnl": 80.09
-  },
-  {
-   "coin": "GME",
-   "legs": "dYdX",
-   "side": "short",
-   "margin": 1000.0,
-   "funding": 1.61,
-   "pnl": 18.55
-  },
-  {
-   "coin": "RIVER",
-   "legs": "KuCoin",
-   "side": "short",
-   "margin": 1000.0,
-   "funding": 0.0,
-   "pnl": -1.8
-  },
-  {
-   "coin": "UP",
-   "legs": "Gate",
+   "coin": "INIT",
+   "legs": "HTX",
    "side": "short",
    "margin": 1000.0,
    "funding": 0.0,
    "pnl": -1.5
   },
   {
-   "coin": "SKDD",
-   "legs": "HTX",
+   "coin": "O",
+   "legs": "KuCoin",
+   "side": "long",
+   "margin": 1000.0,
+   "funding": 0.0,
+   "pnl": -1.8
+  },
+  {
+   "coin": "GME",
+   "legs": "dYdX",
    "side": "short",
    "margin": 1000.0,
-   "funding": 1.5,
-   "pnl": 34.28
+   "funding": 2.18,
+   "pnl": 31.88
   },
   {
    "coin": "COMP",
    "legs": "Hyperliquid",
    "side": "short",
    "margin": 1000.0,
-   "funding": 0.59,
-   "pnl": -3.06
+   "funding": 1.15,
+   "pnl": 64.98
   }
  ],
  "closes": [
+  {
+   "date": "2026-12-14 01:00",
+   "coin": "SKDD",
+   "what": "short closed: stop",
+   "pnl": -51.5
+  },
+  {
+   "date": "2026-12-13 18:00",
+   "coin": "UP",
+   "what": "short closed: stop",
+   "pnl": -51.5
+  },
+  {
+   "date": "2026-12-13 14:42",
+   "coin": "RIVER",
+   "what": "short closed: stop",
+   "pnl": -51.8
+  },
+  {
+   "date": "2026-12-13 14:44",
+   "coin": "INIT",
+   "what": "long closed: stop",
+   "pnl": -51.5
+  },
+  {
+   "date": "2026-12-13 16:00",
+   "coin": "O",
+   "what": "short closed: stop",
+   "pnl": -51.5
+  },
   {
    "date": "2026-12-13 13:48",
    "coin": "RIVER",
@@ -939,45 +926,15 @@
    "coin": "STRN",
    "what": "long closed: stop",
    "pnl": -51.5
-  },
-  {
-   "date": "2026-12-13 06:41",
-   "coin": "BARD",
-   "what": "long closed: stop",
-   "pnl": -51.5
-  },
-  {
-   "date": "2026-12-13 07:08",
-   "coin": "GIGGLE",
-   "what": "long closed: stop",
-   "pnl": -51.8
-  },
-  {
-   "date": "2026-12-13 06:29",
-   "coin": "TRUTH",
-   "what": "short closed: stop",
-   "pnl": -51.5
-  },
-  {
-   "date": "2026-12-13 05:03",
-   "coin": "MON",
-   "what": "long closed: take-profit",
-   "pnl": 98.5
-  },
-  {
-   "date": "2026-12-13 05:00",
-   "coin": "DATA",
-   "what": "long closed: stop",
-   "pnl": -51.5
   }
  ],
  "settlement": {
-  "real": 3035,
+  "real": 3042,
   "estimated": 1,
-  "stops": 1089,
+  "stops": 1094,
   "take_profits": 545,
   "note": "Funding is settled from each venue's own history; stops and take-profits fill at their level in the hour they were crossed."
  },
- "asleep_hours": 47.6,
+ "asleep_hours": 62.0,
  "excluded_hours": 0
 }
