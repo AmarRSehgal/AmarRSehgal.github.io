@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-19T15:10:43.666214+00:00",
+  "generated_at": "2026-12-20T14:12:30.640913+00:00",
   "experiment": "Kalshi market making: v1 against the v2 engine",
   "venue": "Kalshi",
   "paper": true,
@@ -27,25 +27,25 @@
   "unit": "day",
   "min_units_for_verdict": 14,
   "status": "verdict",
-  "headline": "After 38 days: v2_niche indistinguishable than v1 (-1.74/day, 95% CI -3.72 to +0.01); v2_crypto indistinguishable than v1 (-3.74/day, 95% CI -7.46 to +0.18). v1 itself: -29.32.",
+  "headline": "After 39 days: v2_niche indistinguishable than v1 (-1.61/day, 95% CI -3.56 to +0.18); v2_crypto worse than v1 (-4.07/day, 95% CI -7.70 to -0.19). v1 itself: -30.97.",
   "arms": [
     {
       "name": "baseline",
       "role": "control",
       "description": "v1 unchanged: Avellaneda-Stoikov quotes around the touch mid on niche markets, crossing the spread to flatten before game windows and closes.",
-      "fills": 846,
-      "size": 1260,
-      "markets": 18262,
-      "pnl": -29.32,
-      "realized": -14.89,
-      "mtm": -14.43,
-      "fees": 2.53,
-      "pnl_per_size_c": -2.327,
-      "maker_notional": 546.05,
-      "breakeven_rebate_bps": 536.9,
-      "resolved_contracts": 264,
-      "realized_per_resolved_c": -5.621,
-      "passive_exit_share": 0.386,
+      "fills": 851,
+      "size": 1270,
+      "markets": 18610,
+      "pnl": -30.97,
+      "realized": -15.61,
+      "mtm": -15.36,
+      "fees": 2.59,
+      "pnl_per_size_c": -2.439,
+      "maker_notional": 549.27,
+      "breakeven_rebate_bps": 563.8,
+      "resolved_contracts": 268,
+      "realized_per_resolved_c": -5.806,
+      "passive_exit_share": 0.381,
       "exits": {
         "passive": {
           "contracts": 102,
@@ -53,638 +53,638 @@
           "per_contract_c": 3.25
         },
         "crossed": {
-          "contracts": 162,
-          "pnl": -18.15,
-          "per_contract_c": -11.2
+          "contracts": 166,
+          "pnl": -18.87,
+          "per_contract_c": -11.37
         }
       },
       "per_market_pnl_ci": [
-        -0.0023,
-        -0.0009
+        -0.0024,
+        -0.001
       ],
       "markouts_c": {
-        "300": -2.977,
-        "3600": -3.049
+        "300": -3.026,
+        "3600": -3.054
       },
       "live_markouts_c": null,
       "ladder": null,
-      "units": 38,
-      "pnl_per_unit": -0.772,
+      "units": 39,
+      "pnl_per_unit": -0.794,
       "pnl_per_unit_ci": [
-        -1.2321,
-        -0.3276
+        -1.2492,
+        -0.3762
       ]
     },
     {
       "name": "v2_niche",
       "role": "treatment",
       "description": "v2 engine on the same universe: edge curve around a depth-weighted mid, never crosses, reduce-only instead of flatten, holds to resolution. Phase 3: quotes normally, goes reduce-only once its position could not be unwound in time (5x the time to trade it at 10% of the market's 24h volume), and rests what is left at the touch to close in the last 2 hours (niche) / 15 minutes (hourly crypto).",
-      "fills": 11431,
-      "size": 15937,
-      "markets": 15427,
-      "pnl": -118.66,
-      "realized": -101.12,
-      "mtm": -17.54,
-      "fees": 0.28,
-      "pnl_per_size_c": -0.745,
-      "maker_notional": 7740.69,
-      "breakeven_rebate_bps": 153.3,
-      "resolved_contracts": 8706,
-      "realized_per_resolved_c": -1.16,
-      "passive_exit_share": 0.789,
+      "fills": 11536,
+      "size": 16070,
+      "markets": 15648,
+      "pnl": -117.11,
+      "realized": -100.68,
+      "mtm": -16.43,
+      "fees": 0.29,
+      "pnl_per_size_c": -0.729,
+      "maker_notional": 7807.96,
+      "breakeven_rebate_bps": 150.0,
+      "resolved_contracts": 8812,
+      "realized_per_resolved_c": -1.141,
+      "passive_exit_share": 0.786,
       "exits": {
         "passive": {
-          "contracts": 6867,
-          "pnl": 87.2,
-          "per_contract_c": 1.27
+          "contracts": 6924,
+          "pnl": 88.64,
+          "per_contract_c": 1.28
         },
         "settled": {
-          "contracts": 1839,
-          "pnl": -188.17,
-          "per_contract_c": -10.23
+          "contracts": 1888,
+          "pnl": -189.16,
+          "per_contract_c": -10.02
         }
       },
       "per_market_pnl_ci": [
-        -0.0116,
+        -0.0114,
         -0.0034
       ],
       "markouts_c": {
-        "3600": 0.607,
-        "300": 0.441
+        "3600": 0.553,
+        "300": 0.43
       },
       "live_markouts_c": {
-        "10": 1.204,
-        "60": 0.879,
-        "300": 0.638,
-        "3600": 0.601
+        "10": 1.201,
+        "60": 0.878,
+        "300": 0.629,
+        "3600": 0.561
       },
       "ladder": null,
-      "units": 38,
-      "pnl_per_unit": -2.507,
+      "units": 39,
+      "pnl_per_unit": -2.403,
       "pnl_per_unit_ci": [
-        -4.3132,
-        -0.95
+        -4.1497,
+        -0.8367
       ]
     },
     {
       "name": "v2_crypto",
       "role": "treatment",
       "description": "v2 engine on hourly BTC/ETH strike ladders, fair value from Binance anchored to the Kalshi book, exposure netted across strikes. Phase 3: quotes normally, goes reduce-only once its position could not be unwound in time (5x the time to trade it at 10% of the market's 24h volume), and rests what is left at the touch to close in the last 2 hours (niche) / 15 minutes (hourly crypto).",
-      "fills": 12711,
-      "size": 31468,
-      "markets": 5889,
-      "pnl": -171.57,
-      "realized": -171.99,
-      "mtm": 0.42,
+      "fills": 13068,
+      "size": 32359,
+      "markets": 6032,
+      "pnl": -189.57,
+      "realized": -177.9,
+      "mtm": -11.68,
       "fees": 0.0,
-      "pnl_per_size_c": -0.545,
-      "maker_notional": 16530.25,
-      "breakeven_rebate_bps": 103.8,
-      "resolved_contracts": 16949,
-      "realized_per_resolved_c": -1.015,
-      "passive_exit_share": 0.856,
+      "pnl_per_size_c": -0.586,
+      "maker_notional": 16975.24,
+      "breakeven_rebate_bps": 111.7,
+      "resolved_contracts": 17373,
+      "realized_per_resolved_c": -1.024,
+      "passive_exit_share": 0.859,
       "exits": {
         "settled": {
-          "contracts": 2436,
-          "pnl": 33.43,
-          "per_contract_c": 1.37
+          "contracts": 2457,
+          "pnl": 35.0,
+          "per_contract_c": 1.42
         },
         "passive": {
-          "contracts": 14513,
-          "pnl": -205.42,
-          "per_contract_c": -1.42
+          "contracts": 14916,
+          "pnl": -212.9,
+          "per_contract_c": -1.43
         }
       },
       "per_market_pnl_ci": [
-        -0.0456,
-        -0.0118
+        -0.0486,
+        -0.0152
       ],
       "markouts_c": {
-        "300": -1.314,
-        "3600": -0.163
+        "300": -1.331,
+        "3600": -0.213
       },
       "live_markouts_c": {
-        "10": -1.397,
-        "60": -1.49,
-        "300": -1.244,
-        "3600": 0.275
+        "10": -1.396,
+        "60": -1.487,
+        "300": -1.273,
+        "3600": 0.28
       },
       "ladder": null,
-      "units": 38,
-      "pnl_per_unit": -4.515,
+      "units": 39,
+      "pnl_per_unit": -4.861,
       "pnl_per_unit_ci": [
-        -8.1534,
-        -0.5608
+        -8.4428,
+        -1.0541
       ]
     },
     {
       "name": "v2_crypto_0ms",
       "role": "treatment",
       "description": "v2_crypto at 0ms order latency on a faster re-quote step (latency ladder). Phase 3: quotes normally, goes reduce-only once its position could not be unwound in time (5x the time to trade it at 10% of the market's 24h volume), and rests what is left at the touch to close in the last 2 hours (niche) / 15 minutes (hourly crypto).",
-      "fills": 12697,
-      "size": 32042,
-      "markets": 5883,
-      "pnl": -40.89,
-      "realized": -41.27,
-      "mtm": 0.38,
+      "fills": 13051,
+      "size": 32933,
+      "markets": 6026,
+      "pnl": -65.03,
+      "realized": -48.46,
+      "mtm": -16.57,
       "fees": 0.0,
-      "pnl_per_size_c": -0.128,
-      "maker_notional": 16742.85,
-      "breakeven_rebate_bps": 24.4,
-      "resolved_contracts": 17286,
-      "realized_per_resolved_c": -0.239,
-      "passive_exit_share": 0.853,
+      "pnl_per_size_c": -0.197,
+      "maker_notional": 17192.83,
+      "breakeven_rebate_bps": 37.8,
+      "resolved_contracts": 17696,
+      "realized_per_resolved_c": -0.274,
+      "passive_exit_share": 0.856,
       "exits": {
         "passive": {
-          "contracts": 14753,
-          "pnl": -110.04,
-          "per_contract_c": -0.75
+          "contracts": 15140,
+          "pnl": -116.56,
+          "per_contract_c": -0.77
         },
         "settled": {
-          "contracts": 2533,
-          "pnl": 68.77,
-          "per_contract_c": 2.71
+          "contracts": 2556,
+          "pnl": 68.1,
+          "per_contract_c": 2.66
         }
       },
       "per_market_pnl_ci": [
-        -0.0246,
-        0.0112
+        -0.0281,
+        0.0071
       ],
       "markouts_c": null,
       "live_markouts_c": {
-        "10": -1.018,
-        "60": -1.096,
-        "300": -0.653,
-        "3600": 0.024
+        "10": -1.013,
+        "60": -1.083,
+        "300": -0.669,
+        "3600": 0.041
       },
       "ladder": {
         "strategy": "v2_crypto",
         "latency_ms": 0
       },
-      "units": 38,
-      "pnl_per_unit": -1.076,
+      "units": 39,
+      "pnl_per_unit": -1.667,
       "pnl_per_unit_ci": [
-        -4.8487,
-        2.9866
+        -5.6141,
+        2.3528
       ]
     },
     {
       "name": "v2_crypto_125ms",
       "role": "treatment",
       "description": "v2_crypto at 125ms order latency on a faster re-quote step (latency ladder). Phase 3: quotes normally, goes reduce-only once its position could not be unwound in time (5x the time to trade it at 10% of the market's 24h volume), and rests what is left at the touch to close in the last 2 hours (niche) / 15 minutes (hourly crypto).",
-      "fills": 13084,
-      "size": 32904,
-      "markets": 5883,
-      "pnl": -51.07,
-      "realized": -51.44,
-      "mtm": 0.38,
+      "fills": 13457,
+      "size": 33821,
+      "markets": 6026,
+      "pnl": -70.42,
+      "realized": -57.39,
+      "mtm": -13.03,
       "fees": 0.0,
-      "pnl_per_size_c": -0.155,
-      "maker_notional": 17199.4,
-      "breakeven_rebate_bps": 29.7,
-      "resolved_contracts": 17746,
-      "realized_per_resolved_c": -0.29,
-      "passive_exit_share": 0.854,
+      "pnl_per_size_c": -0.208,
+      "maker_notional": 17656.88,
+      "breakeven_rebate_bps": 39.9,
+      "resolved_contracts": 18176,
+      "realized_per_resolved_c": -0.316,
+      "passive_exit_share": 0.856,
       "exits": {
         "settled": {
-          "contracts": 2591,
-          "pnl": 70.77,
-          "per_contract_c": 2.73
+          "contracts": 2614,
+          "pnl": 69.2,
+          "per_contract_c": 2.65
         },
         "passive": {
-          "contracts": 15155,
-          "pnl": -122.21,
+          "contracts": 15562,
+          "pnl": -126.59,
           "per_contract_c": -0.81
         }
       },
       "per_market_pnl_ci": [
-        -0.0264,
-        0.01
+        -0.0296,
+        0.006
       ],
       "markouts_c": null,
       "live_markouts_c": {
         "10": -1.106,
-        "60": -1.173,
-        "300": -0.696,
-        "3600": 0.188
+        "60": -1.158,
+        "300": -0.714,
+        "3600": 0.204
       },
       "ladder": {
         "strategy": "v2_crypto",
         "latency_ms": 125
       },
-      "units": 38,
-      "pnl_per_unit": -1.344,
+      "units": 39,
+      "pnl_per_unit": -1.806,
       "pnl_per_unit_ci": [
-        -5.2711,
-        2.5303
+        -5.5633,
+        2.2585
       ]
     },
     {
       "name": "v2_crypto_250ms",
       "role": "treatment",
       "description": "v2_crypto at 250ms order latency on a faster re-quote step (latency ladder). Phase 3: quotes normally, goes reduce-only once its position could not be unwound in time (5x the time to trade it at 10% of the market's 24h volume), and rests what is left at the touch to close in the last 2 hours (niche) / 15 minutes (hourly crypto).",
-      "fills": 13326,
-      "size": 33468,
-      "markets": 5883,
-      "pnl": -104.29,
-      "realized": -105.39,
-      "mtm": 1.09,
+      "fills": 13697,
+      "size": 34388,
+      "markets": 6026,
+      "pnl": -125.15,
+      "realized": -111.86,
+      "mtm": -13.29,
       "fees": 0.0,
-      "pnl_per_size_c": -0.312,
-      "maker_notional": 17521.67,
-      "breakeven_rebate_bps": 59.5,
-      "resolved_contracts": 18059,
-      "realized_per_resolved_c": -0.584,
-      "passive_exit_share": 0.852,
+      "pnl_per_size_c": -0.364,
+      "maker_notional": 17987.99,
+      "breakeven_rebate_bps": 69.6,
+      "resolved_contracts": 18506,
+      "realized_per_resolved_c": -0.604,
+      "passive_exit_share": 0.854,
       "exits": {
         "settled": {
-          "contracts": 2665,
-          "pnl": 69.9,
-          "per_contract_c": 2.62
+          "contracts": 2702,
+          "pnl": 68.4,
+          "per_contract_c": 2.53
         },
         "passive": {
-          "contracts": 15394,
-          "pnl": -175.29,
+          "contracts": 15804,
+          "pnl": -180.26,
           "per_contract_c": -1.14
         }
       },
       "per_market_pnl_ci": [
-        -0.0359,
-        0.0002
+        -0.0383,
+        -0.0028
       ],
       "markouts_c": null,
       "live_markouts_c": {
-        "10": -1.187,
-        "60": -1.301,
-        "300": -0.884,
-        "3600": 0.463
+        "10": -1.192,
+        "60": -1.288,
+        "300": -0.907,
+        "3600": 0.466
       },
       "ladder": {
         "strategy": "v2_crypto",
         "latency_ms": 250
       },
-      "units": 38,
-      "pnl_per_unit": -2.744,
+      "units": 39,
+      "pnl_per_unit": -3.209,
       "pnl_per_unit_ci": [
-        -6.7232,
-        1.4334
+        -7.1203,
+        0.8556
       ]
     },
     {
       "name": "v2_crypto_375ms",
       "role": "treatment",
       "description": "v2_crypto at 375ms order latency on a faster re-quote step (latency ladder). Phase 3: quotes normally, goes reduce-only once its position could not be unwound in time (5x the time to trade it at 10% of the market's 24h volume), and rests what is left at the touch to close in the last 2 hours (niche) / 15 minutes (hourly crypto).",
-      "fills": 13407,
-      "size": 33669,
-      "markets": 5883,
-      "pnl": -147.24,
-      "realized": -148.34,
-      "mtm": 1.09,
+      "fills": 13804,
+      "size": 34642,
+      "markets": 6026,
+      "pnl": -172.34,
+      "realized": -156.7,
+      "mtm": -15.63,
       "fees": 0.0,
-      "pnl_per_size_c": -0.437,
-      "maker_notional": 17619.66,
-      "breakeven_rebate_bps": 83.6,
-      "resolved_contracts": 18143,
-      "realized_per_resolved_c": -0.818,
-      "passive_exit_share": 0.855,
+      "pnl_per_size_c": -0.497,
+      "maker_notional": 18104.04,
+      "breakeven_rebate_bps": 95.2,
+      "resolved_contracts": 18608,
+      "realized_per_resolved_c": -0.842,
+      "passive_exit_share": 0.857,
       "exits": {
         "passive": {
-          "contracts": 15511,
-          "pnl": -179.2,
-          "per_contract_c": -1.16
+          "contracts": 15939,
+          "pnl": -186.06,
+          "per_contract_c": -1.17
         },
         "settled": {
-          "contracts": 2632,
-          "pnl": 30.86,
-          "per_contract_c": 1.17
+          "contracts": 2669,
+          "pnl": 29.36,
+          "per_contract_c": 1.1
         }
       },
       "per_market_pnl_ci": [
-        -0.0424,
-        -0.0069
+        -0.0453,
+        -0.0111
       ],
       "markouts_c": null,
       "live_markouts_c": {
-        "10": -1.216,
-        "60": -1.284,
-        "300": -1.06,
-        "3600": 0.357
+        "10": -1.222,
+        "60": -1.27,
+        "300": -1.08,
+        "3600": 0.365
       },
       "ladder": {
         "strategy": "v2_crypto",
         "latency_ms": 375
       },
-      "units": 38,
-      "pnl_per_unit": -3.875,
+      "units": 39,
+      "pnl_per_unit": -4.419,
       "pnl_per_unit_ci": [
-        -7.7192,
-        -0.0445
+        -8.1515,
+        -0.4856
       ]
     },
     {
       "name": "v2_crypto_500ms",
       "role": "treatment",
       "description": "v2_crypto at 500ms order latency on a faster re-quote step (latency ladder). Phase 3: quotes normally, goes reduce-only once its position could not be unwound in time (5x the time to trade it at 10% of the market's 24h volume), and rests what is left at the touch to close in the last 2 hours (niche) / 15 minutes (hourly crypto).",
-      "fills": 13628,
-      "size": 34289,
-      "markets": 5883,
-      "pnl": -136.64,
-      "realized": -137.72,
-      "mtm": 1.08,
+      "fills": 14011,
+      "size": 35262,
+      "markets": 6026,
+      "pnl": -161.18,
+      "realized": -143.12,
+      "mtm": -18.07,
       "fees": 0.0,
-      "pnl_per_size_c": -0.399,
-      "maker_notional": 18011.74,
-      "breakeven_rebate_bps": 75.9,
-      "resolved_contracts": 18469,
-      "realized_per_resolved_c": -0.746,
-      "passive_exit_share": 0.856,
+      "pnl_per_size_c": -0.457,
+      "maker_notional": 18507.5,
+      "breakeven_rebate_bps": 87.1,
+      "resolved_contracts": 18939,
+      "realized_per_resolved_c": -0.756,
+      "passive_exit_share": 0.858,
       "exits": {
         "passive": {
-          "contracts": 15808,
-          "pnl": -170.33,
-          "per_contract_c": -1.08
+          "contracts": 16241,
+          "pnl": -173.6,
+          "per_contract_c": -1.07
         },
         "settled": {
-          "contracts": 2661,
-          "pnl": 32.61,
-          "per_contract_c": 1.23
+          "contracts": 2698,
+          "pnl": 30.48,
+          "per_contract_c": 1.13
         }
       },
       "per_market_pnl_ci": [
-        -0.0409,
-        -0.0051
+        -0.0437,
+        -0.009
       ],
       "markouts_c": null,
       "live_markouts_c": {
-        "10": -1.297,
-        "60": -1.36,
-        "300": -1.162,
-        "3600": 0.242
+        "10": -1.304,
+        "60": -1.346,
+        "300": -1.2,
+        "3600": 0.226
       },
       "ladder": {
         "strategy": "v2_crypto",
         "latency_ms": 500
       },
-      "units": 38,
-      "pnl_per_unit": -3.596,
+      "units": 39,
+      "pnl_per_unit": -4.133,
       "pnl_per_unit_ci": [
-        -7.3803,
-        0.2092
+        -7.9282,
+        -0.4136
       ]
     },
     {
       "name": "v2_niche_0ms",
       "role": "treatment",
       "description": "v2_niche at 0ms order latency on a faster re-quote step (latency ladder). Phase 3: quotes normally, goes reduce-only once its position could not be unwound in time (5x the time to trade it at 10% of the market's 24h volume), and rests what is left at the touch to close in the last 2 hours (niche) / 15 minutes (hourly crypto).",
-      "fills": 11504,
-      "size": 16068,
-      "markets": 15436,
-      "pnl": -115.41,
-      "realized": -98.37,
-      "mtm": -17.04,
-      "fees": 0.28,
-      "pnl_per_size_c": -0.718,
-      "maker_notional": 7792.78,
-      "breakeven_rebate_bps": 148.1,
-      "resolved_contracts": 8773,
-      "realized_per_resolved_c": -1.12,
-      "passive_exit_share": 0.788,
+      "fills": 11609,
+      "size": 16203,
+      "markets": 15655,
+      "pnl": -112.66,
+      "realized": -95.41,
+      "mtm": -17.25,
+      "fees": 0.29,
+      "pnl_per_size_c": -0.695,
+      "maker_notional": 7862.75,
+      "breakeven_rebate_bps": 143.3,
+      "resolved_contracts": 8885,
+      "realized_per_resolved_c": -1.072,
+      "passive_exit_share": 0.784,
       "exits": {
         "passive": {
-          "contracts": 6910,
-          "pnl": 85.66,
-          "per_contract_c": 1.24
+          "contracts": 6970,
+          "pnl": 88.24,
+          "per_contract_c": 1.27
         },
         "settled": {
-          "contracts": 1863,
-          "pnl": -183.88,
-          "per_contract_c": -9.87
+          "contracts": 1915,
+          "pnl": -183.49,
+          "per_contract_c": -9.58
         }
       },
       "per_market_pnl_ci": [
-        -0.0114,
-        -0.0033
+        -0.0113,
+        -0.0031
       ],
       "markouts_c": null,
       "live_markouts_c": {
-        "10": 1.102,
-        "60": 0.755,
-        "300": 0.385,
-        "3600": 0.546
+        "10": 1.104,
+        "60": 0.756,
+        "300": 0.376,
+        "3600": 0.51
       },
       "ladder": {
         "strategy": "v2_niche",
         "latency_ms": 0
       },
-      "units": 38,
-      "pnl_per_unit": -2.611,
+      "units": 39,
+      "pnl_per_unit": -2.474,
       "pnl_per_unit_ci": [
-        -4.2232,
-        -1.0605
+        -4.0526,
+        -0.8792
       ]
     },
     {
       "name": "v2_niche_125ms",
       "role": "treatment",
       "description": "v2_niche at 125ms order latency on a faster re-quote step (latency ladder). Phase 3: quotes normally, goes reduce-only once its position could not be unwound in time (5x the time to trade it at 10% of the market's 24h volume), and rests what is left at the touch to close in the last 2 hours (niche) / 15 minutes (hourly crypto).",
-      "fills": 11504,
-      "size": 16068,
-      "markets": 15436,
-      "pnl": -115.41,
-      "realized": -98.37,
-      "mtm": -17.04,
-      "fees": 0.28,
-      "pnl_per_size_c": -0.718,
-      "maker_notional": 7792.78,
-      "breakeven_rebate_bps": 148.1,
-      "resolved_contracts": 8773,
-      "realized_per_resolved_c": -1.12,
-      "passive_exit_share": 0.788,
+      "fills": 11609,
+      "size": 16203,
+      "markets": 15655,
+      "pnl": -112.66,
+      "realized": -95.41,
+      "mtm": -17.25,
+      "fees": 0.29,
+      "pnl_per_size_c": -0.695,
+      "maker_notional": 7862.75,
+      "breakeven_rebate_bps": 143.3,
+      "resolved_contracts": 8885,
+      "realized_per_resolved_c": -1.072,
+      "passive_exit_share": 0.784,
       "exits": {
         "passive": {
-          "contracts": 6910,
-          "pnl": 85.66,
-          "per_contract_c": 1.24
+          "contracts": 6970,
+          "pnl": 88.24,
+          "per_contract_c": 1.27
         },
         "settled": {
-          "contracts": 1863,
-          "pnl": -183.88,
-          "per_contract_c": -9.87
+          "contracts": 1915,
+          "pnl": -183.49,
+          "per_contract_c": -9.58
         }
       },
       "per_market_pnl_ci": [
-        -0.0114,
-        -0.0033
+        -0.0113,
+        -0.0031
       ],
       "markouts_c": null,
       "live_markouts_c": {
-        "10": 1.102,
-        "60": 0.755,
-        "300": 0.385,
-        "3600": 0.546
+        "10": 1.104,
+        "60": 0.756,
+        "300": 0.376,
+        "3600": 0.51
       },
       "ladder": {
         "strategy": "v2_niche",
         "latency_ms": 125
       },
-      "units": 38,
-      "pnl_per_unit": -2.611,
+      "units": 39,
+      "pnl_per_unit": -2.474,
       "pnl_per_unit_ci": [
-        -4.2232,
-        -1.0605
+        -4.0526,
+        -0.8792
       ]
     },
     {
       "name": "v2_niche_250ms",
       "role": "treatment",
       "description": "v2_niche at 250ms order latency on a faster re-quote step (latency ladder). Phase 3: quotes normally, goes reduce-only once its position could not be unwound in time (5x the time to trade it at 10% of the market's 24h volume), and rests what is left at the touch to close in the last 2 hours (niche) / 15 minutes (hourly crypto).",
-      "fills": 11504,
-      "size": 16068,
-      "markets": 15436,
-      "pnl": -115.41,
-      "realized": -98.37,
-      "mtm": -17.04,
-      "fees": 0.28,
-      "pnl_per_size_c": -0.718,
-      "maker_notional": 7792.78,
-      "breakeven_rebate_bps": 148.1,
-      "resolved_contracts": 8773,
-      "realized_per_resolved_c": -1.12,
-      "passive_exit_share": 0.788,
+      "fills": 11609,
+      "size": 16203,
+      "markets": 15655,
+      "pnl": -112.66,
+      "realized": -95.41,
+      "mtm": -17.25,
+      "fees": 0.29,
+      "pnl_per_size_c": -0.695,
+      "maker_notional": 7862.75,
+      "breakeven_rebate_bps": 143.3,
+      "resolved_contracts": 8885,
+      "realized_per_resolved_c": -1.072,
+      "passive_exit_share": 0.784,
       "exits": {
         "passive": {
-          "contracts": 6910,
-          "pnl": 85.66,
-          "per_contract_c": 1.24
+          "contracts": 6970,
+          "pnl": 88.24,
+          "per_contract_c": 1.27
         },
         "settled": {
-          "contracts": 1863,
-          "pnl": -183.88,
-          "per_contract_c": -9.87
+          "contracts": 1915,
+          "pnl": -183.49,
+          "per_contract_c": -9.58
         }
       },
       "per_market_pnl_ci": [
-        -0.0114,
-        -0.0033
+        -0.0113,
+        -0.0031
       ],
       "markouts_c": null,
       "live_markouts_c": {
-        "10": 1.102,
-        "60": 0.755,
-        "300": 0.385,
-        "3600": 0.546
+        "10": 1.104,
+        "60": 0.756,
+        "300": 0.376,
+        "3600": 0.51
       },
       "ladder": {
         "strategy": "v2_niche",
         "latency_ms": 250
       },
-      "units": 38,
-      "pnl_per_unit": -2.611,
+      "units": 39,
+      "pnl_per_unit": -2.474,
       "pnl_per_unit_ci": [
-        -4.2232,
-        -1.0605
+        -4.0526,
+        -0.8792
       ]
     },
     {
       "name": "v2_niche_375ms",
       "role": "treatment",
       "description": "v2_niche at 375ms order latency on a faster re-quote step (latency ladder). Phase 3: quotes normally, goes reduce-only once its position could not be unwound in time (5x the time to trade it at 10% of the market's 24h volume), and rests what is left at the touch to close in the last 2 hours (niche) / 15 minutes (hourly crypto).",
-      "fills": 11504,
-      "size": 16068,
-      "markets": 15436,
-      "pnl": -115.41,
-      "realized": -98.37,
-      "mtm": -17.04,
-      "fees": 0.28,
-      "pnl_per_size_c": -0.718,
-      "maker_notional": 7792.78,
-      "breakeven_rebate_bps": 148.1,
-      "resolved_contracts": 8773,
-      "realized_per_resolved_c": -1.12,
-      "passive_exit_share": 0.788,
+      "fills": 11609,
+      "size": 16203,
+      "markets": 15655,
+      "pnl": -112.66,
+      "realized": -95.41,
+      "mtm": -17.25,
+      "fees": 0.29,
+      "pnl_per_size_c": -0.695,
+      "maker_notional": 7862.75,
+      "breakeven_rebate_bps": 143.3,
+      "resolved_contracts": 8885,
+      "realized_per_resolved_c": -1.072,
+      "passive_exit_share": 0.784,
       "exits": {
         "passive": {
-          "contracts": 6910,
-          "pnl": 85.66,
-          "per_contract_c": 1.24
+          "contracts": 6970,
+          "pnl": 88.24,
+          "per_contract_c": 1.27
         },
         "settled": {
-          "contracts": 1863,
-          "pnl": -183.88,
-          "per_contract_c": -9.87
+          "contracts": 1915,
+          "pnl": -183.49,
+          "per_contract_c": -9.58
         }
       },
       "per_market_pnl_ci": [
-        -0.0114,
-        -0.0033
+        -0.0113,
+        -0.0031
       ],
       "markouts_c": null,
       "live_markouts_c": {
-        "10": 1.102,
-        "60": 0.755,
-        "300": 0.385,
-        "3600": 0.546
+        "10": 1.104,
+        "60": 0.756,
+        "300": 0.376,
+        "3600": 0.51
       },
       "ladder": {
         "strategy": "v2_niche",
         "latency_ms": 375
       },
-      "units": 38,
-      "pnl_per_unit": -2.611,
+      "units": 39,
+      "pnl_per_unit": -2.474,
       "pnl_per_unit_ci": [
-        -4.2232,
-        -1.0605
+        -4.0526,
+        -0.8792
       ]
     },
     {
       "name": "v2_niche_500ms",
       "role": "treatment",
       "description": "v2_niche at 500ms order latency on a faster re-quote step (latency ladder). Phase 3: quotes normally, goes reduce-only once its position could not be unwound in time (5x the time to trade it at 10% of the market's 24h volume), and rests what is left at the touch to close in the last 2 hours (niche) / 15 minutes (hourly crypto).",
-      "fills": 11504,
-      "size": 16068,
-      "markets": 15436,
-      "pnl": -115.41,
-      "realized": -98.37,
-      "mtm": -17.04,
-      "fees": 0.28,
-      "pnl_per_size_c": -0.718,
-      "maker_notional": 7792.78,
-      "breakeven_rebate_bps": 148.1,
-      "resolved_contracts": 8773,
-      "realized_per_resolved_c": -1.12,
-      "passive_exit_share": 0.788,
+      "fills": 11609,
+      "size": 16203,
+      "markets": 15655,
+      "pnl": -112.66,
+      "realized": -95.41,
+      "mtm": -17.25,
+      "fees": 0.29,
+      "pnl_per_size_c": -0.695,
+      "maker_notional": 7862.75,
+      "breakeven_rebate_bps": 143.3,
+      "resolved_contracts": 8885,
+      "realized_per_resolved_c": -1.072,
+      "passive_exit_share": 0.784,
       "exits": {
         "passive": {
-          "contracts": 6910,
-          "pnl": 85.66,
-          "per_contract_c": 1.24
+          "contracts": 6970,
+          "pnl": 88.24,
+          "per_contract_c": 1.27
         },
         "settled": {
-          "contracts": 1863,
-          "pnl": -183.88,
-          "per_contract_c": -9.87
+          "contracts": 1915,
+          "pnl": -183.49,
+          "per_contract_c": -9.58
         }
       },
       "per_market_pnl_ci": [
-        -0.0114,
-        -0.0033
+        -0.0113,
+        -0.0031
       ],
       "markouts_c": null,
       "live_markouts_c": {
-        "10": 1.102,
-        "60": 0.755,
-        "300": 0.385,
-        "3600": 0.546
+        "10": 1.104,
+        "60": 0.756,
+        "300": 0.376,
+        "3600": 0.51
       },
       "ladder": {
         "strategy": "v2_niche",
         "latency_ms": 500
       },
-      "units": 38,
-      "pnl_per_unit": -2.611,
+      "units": 39,
+      "pnl_per_unit": -2.474,
       "pnl_per_unit_ci": [
-        -4.2232,
-        -1.0605
+        -4.0526,
+        -0.8792
       ]
     }
   ],
@@ -693,10 +693,10 @@
       "treatment": "v2_niche",
       "control": "baseline",
       "metric": "pnl_per_day",
-      "diff": -1.735,
+      "diff": -1.609,
       "ci": [
-        -3.7208,
-        0.0066
+        -3.5618,
+        0.1754
       ],
       "verdict": "indistinguishable"
     },
@@ -704,12 +704,12 @@
       "treatment": "v2_crypto",
       "control": "baseline",
       "metric": "pnl_per_day",
-      "diff": -3.743,
+      "diff": -4.067,
       "ci": [
-        -7.4563,
-        0.1811
+        -7.7038,
+        -0.1931
       ],
-      "verdict": "indistinguishable"
+      "verdict": "worse"
     }
   ],
   "daily": [
@@ -2238,6 +2238,39 @@
         "v2_niche_375ms": 1,
         "v2_niche_500ms": 1
       }
+    },
+    {
+      "date": "2026-12-20",
+      "pnl": {
+        "baseline": -1.65,
+        "v2_niche": 1.55,
+        "v2_crypto": -18.0,
+        "v2_crypto_0ms": -24.14,
+        "v2_crypto_125ms": -19.35,
+        "v2_crypto_250ms": -20.86,
+        "v2_crypto_375ms": -25.1,
+        "v2_crypto_500ms": -24.54,
+        "v2_niche_0ms": 2.75,
+        "v2_niche_125ms": 2.75,
+        "v2_niche_250ms": 2.75,
+        "v2_niche_375ms": 2.75,
+        "v2_niche_500ms": 2.75
+      },
+      "units": {
+        "baseline": 1,
+        "v2_niche": 1,
+        "v2_crypto": 1,
+        "v2_crypto_0ms": 1,
+        "v2_crypto_125ms": 1,
+        "v2_crypto_250ms": 1,
+        "v2_crypto_375ms": 1,
+        "v2_crypto_500ms": 1,
+        "v2_niche_0ms": 1,
+        "v2_niche_125ms": 1,
+        "v2_niche_250ms": 1,
+        "v2_niche_375ms": 1,
+        "v2_niche_500ms": 1
+      }
     }
   ],
   "latency_curve": [
@@ -2248,57 +2281,57 @@
         {
           "latency_ms": 0,
           "arm": "v2_crypto_0ms",
-          "fills": 12697,
-          "pnl": -40.89,
-          "breakeven_rebate_bps": 24.4,
-          "realized_per_resolved_c": -0.239,
-          "passive_per_contract_c": -0.75,
-          "settled_per_contract_c": 2.71,
-          "markout_c": -1.096
+          "fills": 13051,
+          "pnl": -65.03,
+          "breakeven_rebate_bps": 37.8,
+          "realized_per_resolved_c": -0.274,
+          "passive_per_contract_c": -0.77,
+          "settled_per_contract_c": 2.66,
+          "markout_c": -1.083
         },
         {
           "latency_ms": 125,
           "arm": "v2_crypto_125ms",
-          "fills": 13084,
-          "pnl": -51.07,
-          "breakeven_rebate_bps": 29.7,
-          "realized_per_resolved_c": -0.29,
+          "fills": 13457,
+          "pnl": -70.42,
+          "breakeven_rebate_bps": 39.9,
+          "realized_per_resolved_c": -0.316,
           "passive_per_contract_c": -0.81,
-          "settled_per_contract_c": 2.73,
-          "markout_c": -1.173
+          "settled_per_contract_c": 2.65,
+          "markout_c": -1.158
         },
         {
           "latency_ms": 250,
           "arm": "v2_crypto_250ms",
-          "fills": 13326,
-          "pnl": -104.29,
-          "breakeven_rebate_bps": 59.5,
-          "realized_per_resolved_c": -0.584,
+          "fills": 13697,
+          "pnl": -125.15,
+          "breakeven_rebate_bps": 69.6,
+          "realized_per_resolved_c": -0.604,
           "passive_per_contract_c": -1.14,
-          "settled_per_contract_c": 2.62,
-          "markout_c": -1.301
+          "settled_per_contract_c": 2.53,
+          "markout_c": -1.288
         },
         {
           "latency_ms": 375,
           "arm": "v2_crypto_375ms",
-          "fills": 13407,
-          "pnl": -147.24,
-          "breakeven_rebate_bps": 83.6,
-          "realized_per_resolved_c": -0.818,
-          "passive_per_contract_c": -1.16,
-          "settled_per_contract_c": 1.17,
-          "markout_c": -1.284
+          "fills": 13804,
+          "pnl": -172.34,
+          "breakeven_rebate_bps": 95.2,
+          "realized_per_resolved_c": -0.842,
+          "passive_per_contract_c": -1.17,
+          "settled_per_contract_c": 1.1,
+          "markout_c": -1.27
         },
         {
           "latency_ms": 500,
           "arm": "v2_crypto_500ms",
-          "fills": 13628,
-          "pnl": -136.64,
-          "breakeven_rebate_bps": 75.9,
-          "realized_per_resolved_c": -0.746,
-          "passive_per_contract_c": -1.08,
-          "settled_per_contract_c": 1.23,
-          "markout_c": -1.36
+          "fills": 14011,
+          "pnl": -161.18,
+          "breakeven_rebate_bps": 87.1,
+          "realized_per_resolved_c": -0.756,
+          "passive_per_contract_c": -1.07,
+          "settled_per_contract_c": 1.13,
+          "markout_c": -1.346
         }
       ]
     },
@@ -2309,57 +2342,57 @@
         {
           "latency_ms": 0,
           "arm": "v2_niche_0ms",
-          "fills": 11504,
-          "pnl": -115.41,
-          "breakeven_rebate_bps": 148.1,
-          "realized_per_resolved_c": -1.12,
-          "passive_per_contract_c": 1.24,
-          "settled_per_contract_c": -9.87,
-          "markout_c": 0.755
+          "fills": 11609,
+          "pnl": -112.66,
+          "breakeven_rebate_bps": 143.3,
+          "realized_per_resolved_c": -1.072,
+          "passive_per_contract_c": 1.27,
+          "settled_per_contract_c": -9.58,
+          "markout_c": 0.756
         },
         {
           "latency_ms": 125,
           "arm": "v2_niche_125ms",
-          "fills": 11504,
-          "pnl": -115.41,
-          "breakeven_rebate_bps": 148.1,
-          "realized_per_resolved_c": -1.12,
-          "passive_per_contract_c": 1.24,
-          "settled_per_contract_c": -9.87,
-          "markout_c": 0.755
+          "fills": 11609,
+          "pnl": -112.66,
+          "breakeven_rebate_bps": 143.3,
+          "realized_per_resolved_c": -1.072,
+          "passive_per_contract_c": 1.27,
+          "settled_per_contract_c": -9.58,
+          "markout_c": 0.756
         },
         {
           "latency_ms": 250,
           "arm": "v2_niche_250ms",
-          "fills": 11504,
-          "pnl": -115.41,
-          "breakeven_rebate_bps": 148.1,
-          "realized_per_resolved_c": -1.12,
-          "passive_per_contract_c": 1.24,
-          "settled_per_contract_c": -9.87,
-          "markout_c": 0.755
+          "fills": 11609,
+          "pnl": -112.66,
+          "breakeven_rebate_bps": 143.3,
+          "realized_per_resolved_c": -1.072,
+          "passive_per_contract_c": 1.27,
+          "settled_per_contract_c": -9.58,
+          "markout_c": 0.756
         },
         {
           "latency_ms": 375,
           "arm": "v2_niche_375ms",
-          "fills": 11504,
-          "pnl": -115.41,
-          "breakeven_rebate_bps": 148.1,
-          "realized_per_resolved_c": -1.12,
-          "passive_per_contract_c": 1.24,
-          "settled_per_contract_c": -9.87,
-          "markout_c": 0.755
+          "fills": 11609,
+          "pnl": -112.66,
+          "breakeven_rebate_bps": 143.3,
+          "realized_per_resolved_c": -1.072,
+          "passive_per_contract_c": 1.27,
+          "settled_per_contract_c": -9.58,
+          "markout_c": 0.756
         },
         {
           "latency_ms": 500,
           "arm": "v2_niche_500ms",
-          "fills": 11504,
-          "pnl": -115.41,
-          "breakeven_rebate_bps": 148.1,
-          "realized_per_resolved_c": -1.12,
-          "passive_per_contract_c": 1.24,
-          "settled_per_contract_c": -9.87,
-          "markout_c": 0.755
+          "fills": 11609,
+          "pnl": -112.66,
+          "breakeven_rebate_bps": 143.3,
+          "realized_per_resolved_c": -1.072,
+          "passive_per_contract_c": 1.27,
+          "settled_per_contract_c": -9.58,
+          "markout_c": 0.756
         }
       ]
     }
