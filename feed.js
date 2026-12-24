@@ -1319,7 +1319,7 @@ const SESSIONS = {
 // Stated probability against outcome for the picks already played. Any feed whose
 // published_record carries `calibration` gets this panel.
 function calibrationPanel(data) {
-    const c = (data.published_record || {}).calibration;
+    const c = (data.published_record || {}).calibration || (data.track_record || {}).calibration;
     if (!c || !Array.isArray(c.buckets) || !c.buckets.length) return '';
     const pct = x => `${(x * 100).toFixed(0)}%`;
     const row = (when, facts, r) => {
@@ -1347,9 +1347,10 @@ function calibrationPanel(data) {
     return '<h2 class="feed-sub">Calibration</h2>' + UI.calibration(c.buckets)
         + `<div class="prediction-content">${rows}`
         + '<div class="prediction-note">A pick rated 70% should win about 70% of the time. '
-        + 'Each row compares what the published picks said with what happened. Picks '
-        + `before ${P.esc(c.calibrated_from)} carried the model\u2019s raw probability; later `
-        + 'ones are calibrated on out-of-sample predictions first.</div></div>';
+        + 'Each row compares what the published picks said with what happened.'
+        + (c.calibrated_from ? ` Picks before ${P.esc(c.calibrated_from)} carried the model\u2019s raw `
+            + 'probability; later ones are calibrated on out-of-sample predictions first.' : '')
+        + '</div></div>';
 }
 
 function sessionsPanel(key, data) {
