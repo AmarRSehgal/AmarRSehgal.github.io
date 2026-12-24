@@ -1,8 +1,20 @@
 {
- "generated_at": "2026-12-24T09:49:32.766563+00:00",
+ "generated_at": "2026-12-24T09:51:15.912632+00:00",
  "fund": "drift",
  "paper": true,
- "strategy": "Funding vs realized drift: trade the side the funding rate is mispricing, exit on reversion or a stop",
+ "strategy": "24-hour perp momentum net of funding (the 'drift' signal): enter with the move, exit on a stop, a target or the signal fading",
+ "edge_test": {
+  "trades": 2321,
+  "trades_per_day": 76.6,
+  "win_rate": 0.3425,
+  "random_walk_win_rate": 0.3333,
+  "gross_per_trade": 1.87,
+  "gross_t": 1.1,
+  "fee_per_trade": 3.0,
+  "net_per_trade": -1.13,
+  "fees_pct_of_capital_per_day": 0.0328,
+  "verdict": "gross edge not distinguishable from zero (|t| < 2); fees decide the result"
+ },
  "started": "2026-11-24",
  "starting_equity": 7000.0,
  "equity": 4456.14,
