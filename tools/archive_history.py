@@ -47,6 +47,13 @@ FEEDS = {
 }
 
 
+# The paper books publish many times a session (stock-levels every tick), and one line per
+# run took that ledger to 50 MB on the way to GitHub's 100 MB file limit. A book's record
+# is where each day ended, so these keep the LAST run of each UTC day. Every intraday
+# payload is still in git at its own commit.
+DAILY = {"swing_book", "mf_book", "stock_levels"}
+
+
 def git(*args: str) -> str:
     return subprocess.run(("git", "-C", REPO, *args),
                           capture_output=True, text=True, check=True).stdout
@@ -58,10 +65,11 @@ def runs(feed: str) -> list[dict]:
     # Epoch, rendered in UTC: %aI carries whatever zone the Mac was set to that day, and a
     # laptop that travels left 2026-10-08..24 stamped +08:00 among the -07:00 rows.
     log = git("log", "--format=%H %at", "--reverse", "--", path).strip()
-    for line in log.split("\n"):
-        if not line.strip():
-            continue
-        sha, committed = line.split(None, 1)
+    commits = [line.split(None, 1) for line in log.split("\n") if line.strip()]
+    if feed in DAILY:
+        last = {datetime.fromtimestamp(int(t), timezone.utc).date(): (sha, t) for sha, t in commits}
+        commits = list(last.values())
+    for sha, committed in commits:
         try:
             data = json.loads(git("show", f"{sha}:{path}"))
         except Exception:

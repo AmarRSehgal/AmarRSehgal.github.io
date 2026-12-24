@@ -559,9 +559,6 @@ function renderFundingFull(data) {
 // one row renderer, so either feed's is the same function.
 const BOOK_ROWS = d => P.FEEDS.swing_book.render(d);
 
-const BOOK_COLOR = '#4a90e2';
-const BENCH_COLOR = '#c9679a';
-
 function equityChart(data) {
     const curve = (data.equity_curve || []).filter(p => p && p.equity);
     if (curve.length < 2) {
@@ -569,81 +566,95 @@ function equityChart(data) {
             + 'sessions. It starts the day after the book opens.')}</p>`;
     }
     const base = Number(data.starting_equity) || Number(curve[0].equity);
-    const book = curve.map(p => ({ date: p.date, v: Number(p.equity) / base - 1 }));
+    const series = [{ name: 'This book', values: curve.map(p => Number(p.equity) / base - 1) }];
+    // The benchmark's daily path when the payload carries it; otherwise only its endpoint
+    // is known, and it is drawn as a straight dashed line because inventing its daily
+    // shape would be inventing data.
+    const path = data.benchmark_curve;
+    const byDay = new Map((path || []).map(p => [String(p.date).slice(0, 10), Number(p.return_pct)]));
+    if (byDay.size > 1) {
+        let last = 0;
+        series.push({ name: data.benchmark || 'Benchmark', values: curve.map(p => {
+            const v = byDay.get(String(p.date).slice(0, 10));
+            return (last = Number.isFinite(v) ? v : last);
+        }) });
+    }
+    const endOnly = byDay.size <= 1 && data.benchmark_return_pct != null;
+    const neutral = Number(data.short_value) < 0;
+    return UI.chart({
+        labels: curve.map(p => String(p.date)), series, fmt: 'pct',
+        ref: endOnly ? { name: `${data.benchmark || 'SPY'} (endpoint only)`, end: Number(data.benchmark_return_pct) } : null,
+        title: 'Cumulative return since inception, indexed to zero',
+        note: 'Indexed to 0% at inception, so there is one axis and the comparison is real.'
+            + (endOnly ? ' The benchmark is drawn straight to its total return over the window: the '
+                + 'payload carries the endpoint, not the daily path.' : '')
+            + (neutral ? ' This book is dollar-neutral (long and short about equal), so the benchmark '
+                + 'is a reference for what the market did, not the target it is trying to beat.' : ''),
+    });
+}
 
-    // SPY is drawn as a straight line from 0 to its total return over the same window:
-    // the payload carries the endpoint, not the path. Shown dashed and labelled as
-    // such, because pretending to know its daily shape would be inventing data.
-    const benchEnd = data.benchmark_return_pct;
-    const hasBench = benchEnd != null;
+// Which sleeve made the money: each strategy replayed from its own signal, beside what
+// the account actually did. Published by stock-levels as `attribution`.
+function attributionPanel(data) {
+    const a = data.attribution;
+    if (!a || !Array.isArray(a.curve) || a.curve.length < 2) return '';
+    const names = a.sleeves.map(s => s.name);
+    const rows = a.sleeves.map(s => `
+            <div class="nba-game">
+                <div class="nba-matchup">
+                    <div class="nba-teams"><span class="pick-team">${esc(s.name)}</span></div>
+                    <div class="nba-meta">${esc(`${(s.alloc_pct * 100).toFixed(0)}% allocation | `
+                        + `${(s.vol_annual * 100).toFixed(1)}% annual vol | Sharpe ${s.sharpe == null ? 'n/a' : s.sharpe} | `
+                        + `${s.up_days} up days of ${s.days} | worst day ${UI.FMT.pct(s.worst_day_pct)}`)}</div>
+                </div>
+                <div class="nba-pick">
+                    <div class="nba-pick-label">Contribution</div>
+                    <div class="nba-confidence ${s.return_pct >= 0 ? 'confidence-high' : 'confidence-low'}">${esc(UI.FMT.pct(s.return_pct))}</div>
+                </div>
+            </div>`).join('');
+    return `<h2 class="feed-sub">Where the return came from</h2>`
+        + UI.chart({ labels: a.curve.map(p => p.date), fmt: 'pct',
+                     series: names.map(n => ({ name: n, values: a.curve.map(p => Number(p[n])) })),
+                     title: 'Cumulative contribution of each strategy sleeve to book return' })
+        + `<div class="prediction-slate">${esc(`account ${UI.FMT.pct(a.book_return_pct)} | `
+            + a.sleeves.map(s => `${s.name} ${UI.FMT.pct(s.return_pct)}`).join(' | ')
+            + ` | everything else ${UI.FMT.pct(a.other_pct)}`)}</div>`
+        + `<div class="prediction-content">${rows}<div class="prediction-note">${esc(a.basis)}.</div></div>`;
+}
 
-    // r is wide enough for the direct labels ("Book +12.3%"), which sit OUTSIDE the
-    // plot area. At r=56 they overflowed the viewBox and were clipped at the right edge.
-    const W = 640, H = 220, PAD = { t: 14, r: 92, b: 26, l: 48 };
-    const xs = (i) => PAD.l + i * (W - PAD.l - PAD.r) / (book.length - 1);
-    const vals = book.map(p => p.v).concat(hasBench ? [0, Number(benchEnd)] : [0]);
-    let lo = Math.min(...vals), hi = Math.max(...vals);
-    const span = (hi - lo) || 0.02;
-    lo -= span * 0.12; hi += span * 0.12;
-    const ys = (v) => PAD.t + (hi - v) * (H - PAD.t - PAD.b) / (hi - lo);
+// The published record as a curve: running accuracy against its baseline, and the running
+// flat-stake P&L against zero. Built from the same per-slate rows listed below it.
+function recordCharts(rows, labelOf, baseline, baselineLabel) {
+    const chron = rows.slice().sort((a, b) => (labelOf(a) < labelOf(b) ? -1 : 1));
+    if (chron.length < 3) return '';
+    let c = 0, g = 0, pnl = 0;
+    const acc = [], money = [];
+    chron.forEach(r => { c += r.correct; g += r.games; acc.push(c / g); pnl += Number(r.pnl) || 0; money.push(pnl); });
+    const labels = chron.map(r => String(labelOf(r)));
+    const series = [{ name: 'Model, running accuracy', values: acc }];
+    if (baseline != null) series.push({ name: baselineLabel || 'Baseline', values: acc.map(() => Number(baseline)) });
+    return UI.chart({ labels, series, fmt: 'rate', zero: false,
+                      title: 'Running accuracy of published picks against the baseline',
+                      note: 'Running accuracy over every graded pick to date. The early part moves a lot because it is few games.' })
+        + (chron.some(r => r.pnl != null) ? UI.chart({ labels, fmt: 'usd',
+            series: [{ name: 'Flat $100 stakes, running P&L', values: money }],
+            title: 'Running profit and loss of flat-stake bets on published picks',
+            note: 'Break-even is the zero line: a bookmaker\u2019s margin is already in every price.' }) : '');
+}
 
-    const path = book.map((p, i) => `${i ? 'L' : 'M'}${xs(i).toFixed(1)},${ys(p.v).toFixed(1)}`).join('');
-    const zeroY = ys(0).toFixed(1);
-    const fmt = v => `${v >= 0 ? '+' : ''}${(v * 100).toFixed(1)}%`;
-
-    // Recessive axis: the zero line (break-even) plus the two extremes. A full grid
-    // would out-weigh two thin lines.
-    const ticks = [hi, 0, lo].map(v => `
-        <line x1="${PAD.l}" x2="${W - PAD.r}" y1="${ys(v).toFixed(1)}" y2="${ys(v).toFixed(1)}"
-              stroke="#222" stroke-width="1" ${v === 0 ? '' : 'stroke-dasharray="2 4"'}/>
-        <text x="${PAD.l - 8}" y="${(ys(v) + 4).toFixed(1)}" text-anchor="end"
-              fill="#888" font-size="10">${esc(fmt(v))}</text>`).join('');
-
-    const benchLine = hasBench ? `
-        <line x1="${xs(0)}" y1="${zeroY}" x2="${xs(book.length - 1)}" y2="${ys(Number(benchEnd)).toFixed(1)}"
-              stroke="${BENCH_COLOR}" stroke-width="2" stroke-dasharray="5 4"
-              stroke-linecap="round"/>
-        <text x="${W - PAD.r + 6}" y="${(ys(Number(benchEnd)) + 4).toFixed(1)}"
-              fill="${BENCH_COLOR}" font-size="10">SPY ${esc(fmt(Number(benchEnd)))}</text>` : '';
-
-    const last = book[book.length - 1];
-    return `
-        <figure class="equity-figure">
-            <svg viewBox="0 0 ${W} ${H}" class="equity-chart" role="img"
-                 aria-label="Cumulative return of the book against SPY, both indexed to
-                 zero at inception. Book ${esc(fmt(last.v))}${hasBench
-                     ? `, SPY ${esc(fmt(Number(benchEnd)))}` : ''}.">
-                ${ticks}
-                ${benchLine}
-                <path d="${path}" fill="none" stroke="${BOOK_COLOR}" stroke-width="2"
-                      stroke-linejoin="round" stroke-linecap="round"/>
-                <circle cx="${xs(book.length - 1).toFixed(1)}" cy="${ys(last.v).toFixed(1)}"
-                        r="3.5" fill="${BOOK_COLOR}" stroke="#0a0a0a" stroke-width="2"/>
-                <text x="${W - PAD.r + 6}" y="${(ys(last.v) + 4).toFixed(1)}"
-                      fill="${BOOK_COLOR}" font-size="10">Book ${esc(fmt(last.v))}</text>
-                <text x="${PAD.l}" y="${H - 8}" fill="#888" font-size="10">${esc(book[0].date)}</text>
-                <text x="${W - PAD.r}" y="${H - 8}" text-anchor="end" fill="#888"
-                      font-size="10">${esc(last.date)}</text>
-            </svg>
-            <figcaption>
-                <span class="chart-key"><i style="background:${BOOK_COLOR}"></i>This book</span>
-                ${hasBench ? `<span class="chart-key"><i class="dashed"
-                    style="background:${BENCH_COLOR}"></i>SPY, endpoint only</span>` : ''}
-                ${hasBench ? `<span class="chart-note">Both indexed to 0% at inception, so there is one
-                    axis and the comparison is real. SPY is drawn straight to its total
-                    return over the window -- the payload carries the endpoint, not the
-                    daily path.${Number(data.short_value) < 0 ? ` This book is dollar-neutral
-                    (long and short about equal), so SPY is a reference for what the market
-                    did, not the target it is trying to beat.` : ''}</span>` : ''}
-            </figcaption>
-        </figure>
-        <details class="chart-table">
-            <summary>Equity curve as a table</summary>
-            <dl class="feed-facts">${book.map(p =>
-                `<div class="feed-fact"><dt>${esc(p.date)}</dt><dd>${esc(fmt(p.v))}</dd></div>`
-            ).join('')}</dl>
-        </details>
-    `;
+// The A/B as curves: the control and the three best treatments by total, cumulative.
+function paperChart(data) {
+    const days = data.daily;
+    if (!Array.isArray(days) || days.length < 3) return '';
+    const control = (data.arms.find(a => a.role === 'control') || {}).name;
+    const total = n => days.reduce((t, d) => t + (Number(d.pnl[n]) || 0), 0);
+    const names = Object.keys(days[days.length - 1].pnl).filter(n => !/_\d+ms$/.test(n) && n !== control)
+        .sort((a, b) => total(b) - total(a)).slice(0, 3);
+    const run = n => { let t = 0; return days.map(d => (t += Number(d.pnl[n]) || 0)); };
+    return UI.chart({ labels: days.map(d => d.date), fmt: 'usd',
+        series: [control].concat(names).filter(Boolean).map(n => ({ name: n === control ? `${n} (control)` : n, values: run(n) })),
+        title: 'Cumulative paper profit and loss by arm',
+        note: 'Cumulative paper P&L, net of fees. The control is the comparison every other arm is scored against.' });
 }
 
 function renderFundFull(data) {
@@ -693,6 +704,8 @@ function renderBookFull(data) {
     // positions differently.
     return equityChart(data)
         + (extra.length ? `<div class="prediction-slate">${esc(extra.join(' | '))}</div>` : '')
+        + attributionPanel(data)
+        + (data.attribution ? `<h2 class="feed-sub">Open positions</h2>` : '')
         + BOOK_ROWS(data);
 }
 
@@ -1295,7 +1308,7 @@ function calibrationPanel(data) {
     const m = c.vs_market;
     if (m) rows += row('Against the bookmaker', `${m.n} priced picks | model stated `
         + `${pct(m.model)}, the price implied ${pct(m.market)}`, { won: m.won, stated: m.model });
-    return '<h2 class="feed-sub">Calibration</h2>'
+    return '<h2 class="feed-sub">Calibration</h2>' + UI.calibration(c.buckets)
         + `<div class="prediction-content">${rows}`
         + '<div class="prediction-note">A pick rated 70% should win about 70% of the time. '
         + 'Each row compares what the published picks said with what happened. Picks '
@@ -1322,7 +1335,13 @@ function sessionsPanel(key, data) {
     // Named by the feed: "sessions" is right for a book that trades a day at a time and
     // wrong for a race calendar, and a heading that misnames its own rows is the kind of
     // small dishonesty the rest of this page is careful to avoid.
-    return `<h2 class="feed-sub">${P.esc(h.title || 'Session history')}</h2>`
+    const pr = data.published_record, tr = data.track_record;
+    const charts = { mlb: 1, nba: 1 }[key] && pr
+        ? recordCharts(pr.by_day || [], r => r.date, pr.baseline_accuracy, pr.baseline_label)
+        : key === 'nfl' && tr ? recordCharts(tr.by_week || [], r => `week ${String(r.week).padStart(2, '0')}`,
+                                              tr.baseline_accuracy, tr.baseline_label)
+        : SESSIONS[key] === paperDaily ? paperChart(data) : '';
+    return `<h2 class="feed-sub">${P.esc(h.title || 'Session history')}</h2>` + charts
         + `<div class="prediction-content">${rows}`
         + `<div class="prediction-note">${P.esc(h.note)}</div></div>`;
 }

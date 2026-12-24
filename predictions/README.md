@@ -856,3 +856,34 @@ Published every 6 hours by `publish_fund.sh` in `funding-rate-arb` and `funding-
 | `closes[]` | `coin`, `what`, `pnl`; `date` may be null |
 | `equity_curve[]`, `daily[]` | `date` string + `equity` number; hourly for the last 7 days, daily before |
 | `settlement` | object with a `note`: how much funding was settled from venue history vs estimated |
+
+## Optional blocks the site charts when present
+
+None of these is required and the validator ignores them; a feed that publishes one gets
+the panel, a feed that does not loses nothing.
+
+| key | published by | what the site draws |
+|---|---|---|
+| `equity_curve` `[{date, equity}]` | books, funds | cumulative return since inception, with a hover readout; a sparkline on the home card and the live board |
+| `benchmark_curve` `[{date, return_pct}]` | stock-levels | the benchmark's daily path on the same axis. Without it only `benchmark_return_pct` is known and the benchmark is a straight dashed line to that endpoint |
+| `attribution` `{sleeves, curve, other_pct, basis}` | stock-levels | cumulative contribution of each strategy sleeve, and the account's remainder |
+| `published_record.calibration` `{buckets, vs_market, before, since}` | nba | stated probability against how often it won, as a reliability diagram and rows |
+| `published_record.by_day`, `track_record.by_week` | nba, mlb, nfl | running accuracy against the baseline, and running flat-stake P&L against zero |
+| `daily[].pnl` per arm | paper A/B | cumulative P&L of the control and the three best treatments |
+
+## Front end, in four files
+
+`predictions.js` is the feed engine (freshness, staleness, the compact renderers).
+`feed.js` renders one feed in full. `ui.js` is the shared interface layer: the line chart
+and its crosshair readout, sparklines, the calibration diagram, the home page's live
+board, fact chips, and the command palette (`/` or Cmd-K). `style.css` holds the tokens.
+Charts are HTML strings made interactive by one delegated listener in `ui.js`, so a
+renderer only has to return `UI.chart({labels, series, fmt})`. After changing any of the
+three scripts, bump the `?v=` on the script tags in both HTML files and run
+`node tools/render_check.mjs`.
+
+## The run ledger keeps one run per day for the books
+
+`tools/archive_history.py` writes one line per published run, except for the three paper
+books (`DAILY`), which keep the last run of each UTC day. stock-levels publishes many
+times a session and its ledger had reached 50 MB.

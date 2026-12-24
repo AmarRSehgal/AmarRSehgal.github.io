@@ -1396,6 +1396,17 @@ function renderFunding(data) {
 // opts.full                    -- use the feed's fuller renderer where it has one
 // Returns the payload it rendered, or null. Callers on the detail page use that for
 // their own header; the home page ignores it.
+// One fetch per file per page load, shared by the cards and the live board. Resolves to
+// null for a 404 (never published) and rejects for anything else (could not be read).
+const _json = {};
+function getJson(file) {
+    return _json[file] || (_json[file] = fetch(file, { cache: 'no-cache' }).then(r => {
+        if (r.status === 404) return null;
+        if (!r.ok) throw new Error(String(r.status));
+        return r.json();
+    }));
+}
+
 async function loadFeed(key, opts) {
     opts = opts || {};
     const cfg = SPORTS[key];
@@ -1413,10 +1424,8 @@ async function loadFeed(key, opts) {
     // telling a reader it "may be down" invents an outage that is not happening.
     let missing = false;
     try {
-        const resp = await fetch(cfg.file, { cache: 'no-cache' });
-        if (resp.status === 404) { missing = true; throw new Error('404'); }
-        if (!resp.ok) throw new Error(String(resp.status));
-        data = await resp.json();
+        data = await getJson(cfg.file);
+        if (data === null) { missing = true; throw new Error('404'); }
     } catch (e) {
         data = null;
     }
@@ -1556,6 +1565,9 @@ async function loadFeed(key, opts) {
     const shown = hidden > 0 ? { ...data, [cfg.listKey]: items.slice(0, PREVIEW_ROWS) } : data;
     container.innerHTML = banner
         + (slate ? `<div class="prediction-slate">${esc(slate)}</div>` : '')
+        // The shape of the record at a glance; the full chart is on the feed's page.
+        + (!opts.full && window.UI && Array.isArray(data.equity_curve)
+            ? window.UI.spark(data.equity_curve.map(p => p.equity), 400, 44) : '')
         + render(shown)
         + (hidden > 0 ? `<a class="prediction-more" href="feed.html?feed=${esc(key)}">`
             + `+${hidden} more -- full output &rarr;</a>` : '');
@@ -1565,7 +1577,7 @@ async function loadFeed(key, opts) {
 window.Predictions = {
     FEEDS: SPORTS,
     LABEL: SPORT_LABEL,
-    load: loadFeed,
+    load: loadFeed, getJson,
     esc, note, formatStamp, formatDay, formatMoney, formatKickoff, fundDollars,
     relativeAge, parseIsoDay, formatSigned,
     MS_HOUR, MS_DAY,

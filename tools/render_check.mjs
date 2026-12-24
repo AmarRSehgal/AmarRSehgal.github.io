@@ -63,6 +63,7 @@ function check(name, ok, detail) {
 
 const predictionsSrc = read('predictions.js');
 const feedSrc = read('feed.js');
+const uiSrc = read('ui.js');
 
 // --- Home page: every feed, compact ---------------------------------------------
 {
@@ -84,11 +85,20 @@ for (const key of ['stock_levels', 'swing_book', 'mf_book', 'funding', 'nfl', 'n
                    'pm_btc_paper', 'kalshi_mm_paper']) {
     const els = freshDom(`?feed=${key}`);
     (0, eval)(predictionsSrc);
+    (0, eval)(uiSrc);
     (0, eval)(feedSrc);
     await new Promise(r => setTimeout(r, 0));
     const body = els['feed-content'].innerHTML;
     if (els['feed-content'].removed || !body) { check(`feed ${key}`, false, 'no content'); continue; }
     check(`feed ${key}`, !SUPPRESSED.test(body), text(body).slice(0, 70));
+
+    // Every book and fund page carries its performance chart against a baseline.
+    if (['stock_levels', 'swing_book', 'mf_book'].includes(key)) {
+        check(`feed ${key} chart`, /class="ichart"/.test(body) && /ich-line/.test(body), 'equity chart');
+    }
+    if (['nfl', 'nba', 'mlb', 'pm_btc_paper', 'kalshi_mm_paper'].includes(key)) {
+        check(`feed ${key} record chart`, /class="ichart"/.test(els['feed-sessions'].innerHTML), 'record chart');
+    }
 
     // The books are the reason the session panel exists; a silent regression there is
     // the panel quietly removing itself, which looks identical to a feed that has none.

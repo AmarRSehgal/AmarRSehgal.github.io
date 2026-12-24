@@ -13,7 +13,7 @@
     <meta property="og:url" content="https://amarrsehgal.github.io/">
     <meta name="twitter:card" content="summary">
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230a0a0a'/%3E%3Ctext x='16' y='22' font-family='monospace' font-size='16' font-weight='700' fill='%236ea8fe' text-anchor='middle'%3EAS%3C/text%3E%3C/svg%3E">
-    <link rel="stylesheet" href="style.css?v=20260928b">
+    <link rel="stylesheet" href="style.css?v=20261224a">
 </head>
 <body>
     <a href="#main" class="skip-link">Skip to content</a>
@@ -21,12 +21,12 @@
         <div class="nav-container">
             <a href="#" class="nav-logo">AS</a>
             <div class="nav-links" id="nav-links">
-                <a href="#about">About</a>
-                <a href="#experience">Experience</a>
-                <a href="#predictions">Predictions</a>
+                <a href="#predictions">Live models</a>
                 <a href="#projects">Projects</a>
+                <a href="#experience">Experience</a>
                 <a href="#education">Education</a>
                 <a href="#contact">Contact</a>
+                <button type="button" class="nav-search" data-palette aria-label="Search feeds and sections">Search <kbd>/</kbd></button>
             </div>
             <button class="nav-toggle" type="button" aria-label="Toggle menu" aria-controls="nav-links" aria-expanded="false">
                 <span></span>
@@ -40,142 +40,26 @@
 
     <!-- Hero -->
     <section id="hero">
-        <div class="container">
-            <p class="hero-greeting">Hi, I'm</p>
-            <h1>Amar Sehgal</h1>
-            <p class="hero-tagline">Quantitative Trader &amp; Operations Engineer</p>
-            <p class="hero-summary">
-                Trading and managing risk on a systematic crypto market-making book at
-                <a href="https://midpointmarkets.com" target="_blank" rel="noopener">Midpoint Technologies</a>,
-                where I own the price forecasts our systems quote against.
-                UC Berkeley EECS grad. Harvard MBA deferred admit. Based in San Francisco.
-            </p>
-            <div class="hero-links">
-                <a href="https://linkedin.com/in/amar-sehgal" target="_blank" rel="noopener">LinkedIn</a>
-                <a href="https://github.com/AmarRSehgal" target="_blank" rel="noopener">GitHub</a>
-                <a href="mailto:amarsehgal03@gmail.com">Email</a>
-            </div>
-        </div>
-    </section>
-
-    <!-- About -->
-    <section id="about">
-        <div class="container">
-            <h2>About</h2>
-            <div class="about-content">
-                <p>
-                    I'm a quantitative trader and operations engineer at Midpoint Technologies, a cryptocurrency
-                    market-making firm. I take and manage positions against a systematic book, own the production
-                    price forecasts our systems quote against, and manage market risk across two dozen venues around
-                    the clock. Alongside the trading, I do quantitative research into pricing, carry and execution
-                    quality, and build the infrastructure the desk runs on.
+        <div class="container hero-grid">
+            <div class="hero-copy">
+                <p class="hero-greeting">Quantitative Trader &amp; Operations Engineer &middot; San Francisco</p>
+                <h1>Amar Sehgal</h1>
+                <p class="hero-summary">
+                    I trade and manage risk on a systematic crypto market-making book at
+                    <a href="https://midpointmarkets.com" target="_blank" rel="noopener">Midpoint Technologies</a>,
+                    where I own the price forecasts our systems quote against. On my own time I build
+                    models and run them in public: every number on this page was published by a
+                    scheduled job before the outcome was known.
                 </p>
-                <p>
-                    I studied Electrical Engineering &amp; Computer Science at UC Berkeley with a minor in
-                    Data Science, and have a deferred admission to Harvard Business School. Previously, I've
-                    consulted for Liberty Mutual and Ford Motor Company, and co-founded a security startup that
-                    won the European Innovation Academy competition.
-                </p>
+                <div class="hero-links">
+                    <a class="primary" href="#predictions">See the live models</a>
+                    <a href="https://linkedin.com/in/amar-sehgal" target="_blank" rel="noopener">LinkedIn</a>
+                    <a href="https://github.com/AmarRSehgal" target="_blank" rel="noopener">GitHub</a>
+                    <a href="mailto:amarsehgal03@gmail.com">Email</a>
+                </div>
             </div>
-        </div>
-    </section>
-
-    <!-- Experience -->
-    <section id="experience">
-        <div class="container">
-            <h2>Experience</h2>
-            <div class="timeline">
-
-                <div class="timeline-item">
-                    <div class="timeline-date">Jun 2023 -- Present</div>
-                    <div class="timeline-content">
-                        <h3>Quantitative Trader &amp; Operations Engineer</h3>
-                        <p class="timeline-company">Midpoint Technologies LLC &middot; San Francisco, CA</p>
-                        <p class="timeline-role-note">Engineering Intern, then Part-Time Engineer (Jun 2023 -- Dec 2024), Full-time (Jan 2025 -- Present)</p>
-                        <ul>
-                            <li>Take and manage positions on a systematic crypto market-making book &mdash; hedges, directional holdings and event-driven trades sized and timed by hand, including positioning ahead of scheduled macro releases and trimming exposure into binary events</li>
-                            <li>Own the production price forecasts the firm's trading systems quote against, across commodities, equity indices, FX and crypto &mdash; the fair values that decide where we bid and offer, and the alpha the book is built on</li>
-                            <li>Lead live response to market-structure events across roughly 4,500 trading systems and two dozen venues &mdash; exchange incidents, contract rotations, delistings, funding settlements and session boundaries &mdash; making the call under time pressure on what to disable, resize or redeploy</li>
-                            <li>Manage market risk day to day: hedge coverage across inverse and linear perpetuals, position and exposure limits, and the drawdown safeguards that decide when a strategy stops trading</li>
-                            <li>Run post-trade research on how the book actually executed &mdash; fills, markouts and realized costs against the prices we quoted &mdash; and feed what it shows back into sizing, hedging and where we quote</li>
-                            <li>Build and maintain the trading infrastructure around all of it &mdash; measurement and monitoring, venue onboarding, and the orchestration that keeps the systems running</li>
-                        </ul>
-                    </div>
-                </div>
-
-                <div class="timeline-item">
-                    <div class="timeline-date">Aug 2023 -- Jun 2024</div>
-                    <div class="timeline-content">
-                        <h3>Strategy Consultant</h3>
-                        <p class="timeline-company">Liberty Mutual Insurance Group &middot; Berkeley, CA</p>
-                        <ul>
-                            <li>Advised Comparion business units on operational improvements, optimizing outreach processes and product placement to achieve increased market share</li>
-                            <li>Analyzed market data to create competitive solutions and strategic initiatives, scaled to a local B2C level, and presented to management with comprehensive implementation documentation</li>
-                        </ul>
-                    </div>
-                </div>
-
-                <div class="timeline-item">
-                    <div class="timeline-date">Jan 2023 -- Jun 2023</div>
-                    <div class="timeline-content">
-                        <h3>Business Development Consultant</h3>
-                        <p class="timeline-company">Ford Motor Company &middot; Berkeley, CA</p>
-                        <ul>
-                            <li>Conducted market research into the connected services industry and Ford's competitive landscape</li>
-                            <li>Analyzed Ford's offerings and differentiators within the OEM industry and generated GTM strategies, key communication channels, and market trends analysis</li>
-                        </ul>
-                    </div>
-                </div>
-
-                <div class="timeline-item">
-                    <div class="timeline-date">Jul 2022 -- May 2023</div>
-                    <div class="timeline-content">
-                        <h3>Co-Founder &amp; CTO</h3>
-                        <p class="timeline-company">Sotera Security (European Innovation Academy) &middot; Porto, Portugal</p>
-                        <ul>
-                            <li>Collaborated on product design and market analysis for a startup developing nonlethal autonomous security systems for rapid-response deployment</li>
-                            <li>Won the European Innovation Academy Start-up competition among 104 teams from 50+ nationalities</li>
-                        </ul>
-                    </div>
-                </div>
-
-            </div>
-        </div>
-    </section>
-
-    <!-- Leadership -->
-    <section id="leadership">
-        <div class="container">
-            <h2>Leadership</h2>
-            <div class="timeline">
-
-                <div class="timeline-item">
-                    <div class="timeline-date">Nov 2023 -- Nov 2024</div>
-                    <div class="timeline-content">
-                        <h3>President</h3>
-                        <p class="timeline-company">Interfraternity Council, UC Berkeley &middot; Berkeley, CA</p>
-                        <ul>
-                            <li>Chaired the Executive Board and Presidents' Council; guided University and City responses to campus issues</li>
-                            <li>Oversaw collaboration between the IFC, 30+ Greek chapters and 3000+ members, and external organizations</li>
-                            <li>Launched Cal Financial Literacy Initiative, mentoring 200+ students in budgeting, saving, and financial techniques</li>
-                        </ul>
-                    </div>
-                </div>
-
-                <div class="timeline-item">
-                    <div class="timeline-date">Jan 2022 -- Nov 2023</div>
-                    <div class="timeline-content">
-                        <h3>President &amp; Recruitment Chair</h3>
-                        <p class="timeline-company">Alpha Delta Phi International Fraternity, California Chapter &middot; Berkeley, CA</p>
-                        <ul>
-                            <li>Directed a 50+ person chapter, managed a $2.3M budget for social/housing expenses, restructured risk and safety practices</li>
-                            <li>Organized events with 400+ attendees; launched multimedia campaign resulting in 2x membership growth in 8 months</li>
-                            <li>Implemented a nationwide Alumni Capital Campaign with a projected fundraising goal of $4M by 2024</li>
-                            <li>Received Most Improved Chapter Award and Distinguished Member Award from the International Alumni Association</li>
-                        </ul>
-                    </div>
-                </div>
-
+            <div id="live-board" class="live-board" aria-label="Live model summary">
+                <div class="live-head"><span class="pulse off"></span><span>Loading live feeds&hellip;</span></div>
             </div>
         </div>
     </section>
@@ -407,6 +291,129 @@
             </div>
         </div>
     </section>
+
+    <!-- About -->
+    <section id="about">
+        <div class="container">
+            <h2>About</h2>
+            <div class="about-content">
+                <p>
+                    I'm a quantitative trader and operations engineer at Midpoint Technologies, a cryptocurrency
+                    market-making firm. I take and manage positions against a systematic book, own the production
+                    price forecasts our systems quote against, and manage market risk across two dozen venues around
+                    the clock. Alongside the trading, I do quantitative research into pricing, carry and execution
+                    quality, and build the infrastructure the desk runs on.
+                </p>
+                <p>
+                    I studied Electrical Engineering &amp; Computer Science at UC Berkeley with a minor in
+                    Data Science, and have a deferred admission to Harvard Business School. Previously, I've
+                    consulted for Liberty Mutual and Ford Motor Company, and co-founded a security startup that
+                    won the European Innovation Academy competition.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Experience -->
+    <section id="experience">
+        <div class="container">
+            <h2>Experience</h2>
+            <div class="timeline">
+
+                <div class="timeline-item">
+                    <div class="timeline-date">Jun 2023 -- Present</div>
+                    <div class="timeline-content">
+                        <h3>Quantitative Trader &amp; Operations Engineer</h3>
+                        <p class="timeline-company">Midpoint Technologies LLC &middot; San Francisco, CA</p>
+                        <p class="timeline-role-note">Engineering Intern, then Part-Time Engineer (Jun 2023 -- Dec 2024), Full-time (Jan 2025 -- Present)</p>
+                        <ul>
+                            <li>Take and manage positions on a systematic crypto market-making book &mdash; hedges, directional holdings and event-driven trades sized and timed by hand, including positioning ahead of scheduled macro releases and trimming exposure into binary events</li>
+                            <li>Own the production price forecasts the firm's trading systems quote against, across commodities, equity indices, FX and crypto &mdash; the fair values that decide where we bid and offer, and the alpha the book is built on</li>
+                            <li>Lead live response to market-structure events across roughly 4,500 trading systems and two dozen venues &mdash; exchange incidents, contract rotations, delistings, funding settlements and session boundaries &mdash; making the call under time pressure on what to disable, resize or redeploy</li>
+                            <li>Manage market risk day to day: hedge coverage across inverse and linear perpetuals, position and exposure limits, and the drawdown safeguards that decide when a strategy stops trading</li>
+                            <li>Run post-trade research on how the book actually executed &mdash; fills, markouts and realized costs against the prices we quoted &mdash; and feed what it shows back into sizing, hedging and where we quote</li>
+                            <li>Build and maintain the trading infrastructure around all of it &mdash; measurement and monitoring, venue onboarding, and the orchestration that keeps the systems running</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-date">Aug 2023 -- Jun 2024</div>
+                    <div class="timeline-content">
+                        <h3>Strategy Consultant</h3>
+                        <p class="timeline-company">Liberty Mutual Insurance Group &middot; Berkeley, CA</p>
+                        <ul>
+                            <li>Advised Comparion business units on operational improvements, optimizing outreach processes and product placement to achieve increased market share</li>
+                            <li>Analyzed market data to create competitive solutions and strategic initiatives, scaled to a local B2C level, and presented to management with comprehensive implementation documentation</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-date">Jan 2023 -- Jun 2023</div>
+                    <div class="timeline-content">
+                        <h3>Business Development Consultant</h3>
+                        <p class="timeline-company">Ford Motor Company &middot; Berkeley, CA</p>
+                        <ul>
+                            <li>Conducted market research into the connected services industry and Ford's competitive landscape</li>
+                            <li>Analyzed Ford's offerings and differentiators within the OEM industry and generated GTM strategies, key communication channels, and market trends analysis</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-date">Jul 2022 -- May 2023</div>
+                    <div class="timeline-content">
+                        <h3>Co-Founder &amp; CTO</h3>
+                        <p class="timeline-company">Sotera Security (European Innovation Academy) &middot; Porto, Portugal</p>
+                        <ul>
+                            <li>Collaborated on product design and market analysis for a startup developing nonlethal autonomous security systems for rapid-response deployment</li>
+                            <li>Won the European Innovation Academy Start-up competition among 104 teams from 50+ nationalities</li>
+                        </ul>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Leadership -->
+    <section id="leadership">
+        <div class="container">
+            <h2>Leadership</h2>
+            <div class="timeline">
+
+                <div class="timeline-item">
+                    <div class="timeline-date">Nov 2023 -- Nov 2024</div>
+                    <div class="timeline-content">
+                        <h3>President</h3>
+                        <p class="timeline-company">Interfraternity Council, UC Berkeley &middot; Berkeley, CA</p>
+                        <ul>
+                            <li>Chaired the Executive Board and Presidents' Council; guided University and City responses to campus issues</li>
+                            <li>Oversaw collaboration between the IFC, 30+ Greek chapters and 3000+ members, and external organizations</li>
+                            <li>Launched Cal Financial Literacy Initiative, mentoring 200+ students in budgeting, saving, and financial techniques</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-date">Jan 2022 -- Nov 2023</div>
+                    <div class="timeline-content">
+                        <h3>President &amp; Recruitment Chair</h3>
+                        <p class="timeline-company">Alpha Delta Phi International Fraternity, California Chapter &middot; Berkeley, CA</p>
+                        <ul>
+                            <li>Directed a 50+ person chapter, managed a $2.3M budget for social/housing expenses, restructured risk and safety practices</li>
+                            <li>Organized events with 400+ attendees; launched multimedia campaign resulting in 2x membership growth in 8 months</li>
+                            <li>Implemented a nationwide Alumni Capital Campaign with a projected fundraising goal of $4M by 2024</li>
+                            <li>Received Most Improved Chapter Award and Distinguished Member Award from the International Alumni Association</li>
+                        </ul>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
 
     <!-- Projects -->
     <section id="projects">
@@ -769,7 +776,8 @@
         </div>
     </footer>
 
-    <script src="predictions.js?v=20260928b"></script>
-    <script src="script.js?v=20260928b"></script>
+    <script src="predictions.js?v=20261224a"></script>
+    <script src="ui.js?v=20261224a"></script>
+    <script src="script.js?v=20261224a"></script>
 </body>
 </html>
