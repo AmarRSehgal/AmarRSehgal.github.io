@@ -711,8 +711,20 @@ function renderFundFull(data) {
                     <div class="nba-confidence ${c.pnl >= 0 ? 'confidence-high' : 'confidence-low'}">${esc(money(c.pnl))}</div>
                 </div>
             </div>`).join('');
+    // Is there an edge before fees? Win rate against what a driftless walk gives the same
+    // stop and target, and whether gross P&L per trade is distinguishable from zero.
+    const e = data.edge_test;
+    const c2 = v => (v >= 0 ? '+' : '-') + '$' + Math.abs(v).toFixed(2);
+    const edge = e ? `<h2 class="feed-sub">Edge test</h2><div class="prediction-slate">${esc([
+        `${e.trades} trades, ${e.trades_per_day} a day`,
+        `won ${(e.win_rate * 100).toFixed(1)}% vs ${(e.random_walk_win_rate * 100).toFixed(1)}% for a random walk`,
+        `${c2(e.gross_per_trade)} gross per trade (t = ${e.gross_t})`,
+        `${c2(-e.fee_per_trade)} fee per trade`,
+        `${c2(e.net_per_trade)} net per trade`,
+        `fees ${(e.fees_pct_of_capital_per_day * 100).toFixed(1)}% of capital a day`].join(' | '))}</div>`
+        + `<div class="prediction-note">${esc(e.verdict.charAt(0).toUpperCase() + e.verdict.slice(1))}.</div>` : '';
     return equityChart(data)
-        + `<div class="prediction-slate">${esc(facts.join(' | '))}</div>`
+        + `<div class="prediction-slate">${esc(facts.join(' | '))}</div>` + edge
         + `<h2 class="feed-sub">Open positions</h2>`
         + (data.positions.length ? P.FEEDS['crypto_fund_' + data.fund].render(data)
                                  : `<p class="prediction-none">${esc(P.FEEDS['crypto_fund_' + data.fund].emptyLabel)}</p>`)
