@@ -212,7 +212,9 @@
         ['nba', 'NBA picks, straight up', d => record(d.published_record)],
         ['crypto_fund_carry', 'Funding carry fund', d => book(d, ` · ${d.closed_trades} trades`)],
         ['pm_btc_paper', 'Polymarket: best maker vs taker', d => {
-            const best = (d.comparisons || []).reduce((a, c) => (!a || c.diff > a.diff ? c : a), null);
+            const control = (d.arms.find(a => a.role === 'control') || {}).name;
+            const best = (d.comparisons || []).filter(c => c.control === control && c.diff != null)
+                .reduce((a, c) => (!a || c.diff > a.diff ? c : a), null);
             if (!best) return null;
             let t = 0;
             return { value: `${best.diff >= 0 ? '+' : '−'}$${Math.abs(best.diff).toFixed(2)}`, tone: best.diff,
