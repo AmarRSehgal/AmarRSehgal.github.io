@@ -642,6 +642,42 @@ function recordCharts(rows, labelOf, baseline, baselineLabel) {
             note: 'Break-even is the zero line: a bookmaker\u2019s margin is already in every price.' }) : '');
 }
 
+// Book skew in the paper A/Bs: what fills earn when the book leans with them or against
+// them, and how the markouts move as the tilt's sensitivity is turned up.
+function skewPanel(data) {
+    const cents = v => (v == null ? 'no fills yet' : `${v >= 0 ? '+' : '−'}${Math.abs(v).toFixed(2)}c`);
+    const row = (when, facts, label, v) => `
+            <div class="nba-game">
+                <div class="nba-matchup">
+                    <div class="nba-teams"><span class="pick-team">${esc(when)}</span></div>
+                    <div class="nba-meta">${esc(facts)}</div>
+                </div>
+                <div class="nba-pick">
+                    <div class="nba-pick-label">${esc(label)}</div>
+                    <div class="nba-confidence ${v == null ? '' : v >= 0 ? 'confidence-high' : 'confidence-low'}">${esc(cents(v))}</div>
+                </div>
+            </div>`;
+    const BOOK = { pm: 'Polymarket book', spot: 'Binance book', book_imb3: 'Kalshi book', spot_imb20: 'Binance book' };
+    const lean = (data.skew_markouts || []).map(r => {
+        const h = r.horizon_s || r.with.horizon_s;
+        return ['with', 'against'].map(side => row(`${BOOK[r.book || r.feature] || r.feature}, lean ${side} the fill`,
+            `${r[side].fills} fills | ${h}s markout`, `${h}s markout`, r[side].markout_c)).join('');
+    }).join('');
+    const h = ((data.skew_config || {}).target_horizon_s) || 10;
+    const rungs = (data.skew_sensitivity || []).map(r => row(
+        `${r.tilt === 'pmskew' ? 'Polymarket-book' : 'Binance-book'} tilt at ${r.sensitivity}x`,
+        `${r.fills} fills over ${r.units} windows`
+            + (r.pnl_per_unit == null ? '' : ` | ${r.pnl_per_unit >= 0 ? '+' : '−'}$${Math.abs(r.pnl_per_unit).toFixed(3)} per window`)
+            + (r.markouts_c ? ' | markouts ' + Object.entries(r.markouts_c).map(([k, v]) => `${k}s ${cents(v)}`).join(', ') : ''),
+        `${h}s markout`, (r.markouts_c || {})[h])).join('');
+    if (!lean && !rungs) return '';
+    return '<h2 class="feed-sub">Book skew</h2><div class="prediction-content">' + lean + rungs
+        + '<div class="prediction-note">Skew is how lopsided the resting orders are. A fill made against the '
+        + 'lean is the one most likely to be run over, so the first two pairs show whether skew predicts that. '
+        + 'The tilt arms move fair value with the lean; each runs at several sensitivities so the effect of the '
+        + 'dial is measured. Positive markout is good for the maker. Arms added 2026-12-24.</div></div>';
+}
+
 // The A/B as curves: the control and the three best treatments by total, cumulative.
 function paperChart(data) {
     const days = data.daily;
@@ -1340,7 +1376,7 @@ function sessionsPanel(key, data) {
         ? recordCharts(pr.by_day || [], r => r.date, pr.baseline_accuracy, pr.baseline_label)
         : key === 'nfl' && tr ? recordCharts(tr.by_week || [], r => `week ${String(r.week).padStart(2, '0')}`,
                                               tr.baseline_accuracy, tr.baseline_label)
-        : SESSIONS[key] === paperDaily ? paperChart(data) : '';
+        : SESSIONS[key] === paperDaily ? paperChart(data) + skewPanel(data) : '';
     return `<h2 class="feed-sub">${P.esc(h.title || 'Session history')}</h2>` + charts
         + `<div class="prediction-content">${rows}`
         + `<div class="prediction-note">${P.esc(h.note)}</div></div>`;
