@@ -1,23 +1,17 @@
-// ===== feed.html: one feed, in full, with the notes behind it =====
+// feed.html: one feed in full, with the notes behind it, off ?feed=<key>. Rendering a
+// payload lives in predictions.js and is shared with the home page; here is the
+// per-project prose and the fuller renderers for feeds whose compact row drops data.
 //
-// One page serves all nine feeds off ?feed=<key>. The alternative was nine near-identical
-// HTML files, which is nine places for the nav, the footer and the freshness handling to
-// drift apart. Everything about rendering a payload lives in predictions.js and is shared
-// with the home page; what is here is the per-project prose and the fuller renderers for
-// the feeds whose compact row drops real data.
-//
-// Repos are private, so a project is NAMED here and not linked. A dead link to a 404 on
-// a portfolio page is worse than no link.
+// Repos are private, so a project is NAMED here and not linked.
 
-// Wrapped in an IIFE: script tags share ONE global scope, so a top-level `const esc`
-// here collides with predictions.js's `function esc` and the whole file dies with
-// "Identifier 'esc' has already been declared" -- a SyntaxError, so nothing on the page
-// renders at all. Caught by the render harness; it would have shipped a blank page.
+// An IIFE because script tags share ONE global scope: a top-level `const esc` here
+// collides with predictions.js's `function esc` and the whole file fails to parse.
 (function () {
 'use strict';
 
 const P = window.Predictions;
-const esc = P.esc;
+const { esc, row, pct, signedPct, signedCents } = P;
+const signedPct1 = v => (v >= 0 ? '+' : '') + (v * 100).toFixed(1) + '%';
 
 const PROJECTS = {
     crypto_fund_carry: {
@@ -539,25 +533,11 @@ function renderFundingFull(data) {
         + `that reprices every few hours and is not a return you can lock in.</div>`;
 }
 
-
-
 // --- Equity curve -------------------------------------------------------------
 //
-// Two series (the book, and SPY over the same window), both INDEXED TO PERCENT RETURN
-// FROM INCEPTION rather than plotted in dollars. That is deliberate and it is the one
-// rule worth stating: a book in dollars and an index level are different scales, and
-// putting them on two y-axes is the single most misleading thing a chart like this can
-// do -- the crossover point becomes an artefact of where you chose to start each axis.
-// Indexed to a common base there is one axis and the comparison is real.
-//
-// Palette is #4a90e2 / #c9679a, checked with the dataviz validator against this page's
-// #0a0a0a surface: lightness band, chroma floor, CVD separation (protan dE 11.5),
-// normal-vision separation (dE 20.7) and contrast all pass. Do not "tidy" these to the
-// site accent without re-running it -- the obvious pairing (#6ea8fe with a grey) fails
-// the normal-vision floor at dE 10.6.
-// Bound once at load, after predictions.js has registered the feeds. Both books share
-// one row renderer, so either feed's is the same function.
-const BOOK_ROWS = d => P.FEEDS.swing_book.render(d);
+// The book and its benchmark are both INDEXED TO PERCENT RETURN FROM INCEPTION rather
+// than plotted in dollars: a book in dollars and an index level are different scales,
+// and on two y-axes the crossover is an artefact of where each axis starts.
 
 function equityChart(data) {
     const curve = (data.equity_curve || []).filter(p => p && p.equity);
@@ -599,19 +579,12 @@ function attributionPanel(data) {
     const a = data.attribution;
     if (!a || !Array.isArray(a.curve) || a.curve.length < 2) return '';
     const names = a.sleeves.map(s => s.name);
-    const rows = a.sleeves.map(s => `
-            <div class="nba-game">
-                <div class="nba-matchup">
-                    <div class="nba-teams"><span class="pick-team">${esc(s.name)}</span></div>
-                    <div class="nba-meta">${esc(`${(s.alloc_pct * 100).toFixed(0)}% allocation | `
-                        + `${(s.vol_annual * 100).toFixed(1)}% annual vol | Sharpe ${s.sharpe == null ? 'n/a' : s.sharpe} | `
-                        + `${s.up_days} up days of ${s.days} | worst day ${UI.FMT.pct(s.worst_day_pct)}`)}</div>
-                </div>
-                <div class="nba-pick">
-                    <div class="nba-pick-label">Contribution</div>
-                    <div class="nba-confidence ${s.return_pct >= 0 ? 'confidence-high' : 'confidence-low'}">${esc(UI.FMT.pct(s.return_pct))}</div>
-                </div>
-            </div>`).join('');
+    const rows = a.sleeves.map(s => row(s.name,
+        `${(s.alloc_pct * 100).toFixed(0)}% allocation | `
+            + `${(s.vol_annual * 100).toFixed(1)}% annual vol | Sharpe ${s.sharpe == null ? 'n/a' : s.sharpe} | `
+            + `${s.up_days} up days of ${s.days} | worst day ${UI.FMT.pct(s.worst_day_pct)}`,
+        'Contribution', UI.FMT.pct(s.return_pct),
+        s.return_pct >= 0 ? 'confidence-high' : 'confidence-low')).join('');
     return `<h2 class="feed-sub">Where the return came from</h2>`
         + UI.chart({ labels: a.curve.map(p => p.date), fmt: 'pct',
                      series: names.map(n => ({ name: n, values: a.curve.map(p => Number(p[n])) })),
@@ -646,25 +619,16 @@ function recordCharts(rows, labelOf, baseline, baselineLabel) {
 // them, and how the markouts move as the tilt's sensitivity is turned up.
 function skewPanel(data) {
     const cents = v => (v == null ? 'no fills yet' : `${v >= 0 ? '+' : '−'}${Math.abs(v).toFixed(2)}c`);
-    const row = (when, facts, label, v) => `
-            <div class="nba-game">
-                <div class="nba-matchup">
-                    <div class="nba-teams"><span class="pick-team">${esc(when)}</span></div>
-                    <div class="nba-meta">${esc(facts)}</div>
-                </div>
-                <div class="nba-pick">
-                    <div class="nba-pick-label">${esc(label)}</div>
-                    <div class="nba-confidence ${v == null ? '' : v >= 0 ? 'confidence-high' : 'confidence-low'}">${esc(cents(v))}</div>
-                </div>
-            </div>`;
+    const skewRow = (when, facts, label, v) => row(when, facts, label, cents(v),
+        v == null ? '' : v >= 0 ? 'confidence-high' : 'confidence-low');
     const BOOK = { pm: 'Polymarket book', spot: 'Binance book', book_imb3: 'Kalshi book', spot_imb20: 'Binance book' };
     const lean = (data.skew_markouts || []).map(r => {
         const h = r.horizon_s || r.with.horizon_s;
-        return ['with', 'against'].map(side => row(`${BOOK[r.book || r.feature] || r.feature}, lean ${side} the fill`,
+        return ['with', 'against'].map(side => skewRow(`${BOOK[r.book || r.feature] || r.feature}, lean ${side} the fill`,
             `${r[side].fills} fills | ${h}s markout`, `${h}s markout`, r[side].markout_c)).join('');
     }).join('');
     const h = ((data.skew_config || {}).target_horizon_s) || 10;
-    const rungs = (data.skew_sensitivity || []).map(r => row(
+    const rungs = (data.skew_sensitivity || []).map(r => skewRow(
         `${r.tilt === 'pmskew' ? 'Polymarket-book' : 'Binance-book'} tilt at ${r.sensitivity}x`,
         `${r.fills} fills over ${r.units} windows`
             + (r.pnl_per_unit == null ? '' : ` | ${r.pnl_per_unit >= 0 ? '+' : '−'}$${Math.abs(r.pnl_per_unit).toFixed(3)} per window`)
@@ -694,23 +658,12 @@ function paperChart(data) {
 }
 
 function renderFundFull(data) {
-    const pct = v => (v >= 0 ? '+' : '') + (Number(v) * 100).toFixed(2) + '%';
-    const money = v => (Number(v) >= 0 ? '+' : '-') + P.fundDollars(Math.abs(Number(v) || 0));
-    const facts = [`${P.fundDollars(data.equity)} from ${P.fundDollars(data.starting_equity)} (${pct(data.return_pct)})`,
-                   `${money(data.realized_pnl)} realized`, `${money(data.unrealized_pnl)} open`,
+    const facts = [`${P.fundDollars(data.equity)} from ${P.fundDollars(data.starting_equity)} (${signedPct(data.return_pct)})`,
+                   `${P.fundMoney(data.realized_pnl)} realized`, `${P.fundMoney(data.unrealized_pnl)} open`,
                    `${P.fundDollars(data.fees)} fees`];
-    if (data.funding_pnl != null) facts.push(`${money(data.funding_pnl)} funding`);
-    const closes = (data.closes || []).map(c => `
-            <div class="nba-game">
-                <div class="nba-matchup">
-                    <div class="nba-teams"><span class="pick-team">${esc(c.coin)}</span></div>
-                    <div class="nba-meta">${esc((c.date ? c.date + ' UTC | ' : '') + c.what)}</div>
-                </div>
-                <div class="nba-pick">
-                    <div class="nba-pick-label">Closed</div>
-                    <div class="nba-confidence ${c.pnl >= 0 ? 'confidence-high' : 'confidence-low'}">${esc(money(c.pnl))}</div>
-                </div>
-            </div>`).join('');
+    if (data.funding_pnl != null) facts.push(`${P.fundMoney(data.funding_pnl)} funding`);
+    const closes = (data.closes || []).map(c => row(c.coin, (c.date ? c.date + ' UTC | ' : '') + c.what,
+        'Closed', P.fundMoney(c.pnl), c.pnl >= 0 ? 'confidence-high' : 'confidence-low')).join('');
     // Is there an edge before fees? Win rate against what a driftless walk gives the same
     // stop and target, and whether gross P&L per trade is distinguishable from zero.
     const e = data.edge_test;
@@ -747,25 +700,20 @@ function renderBookFull(data) {
         extra.push(`${data.days_live} days live`
             + (data.verdict_due ? ' -- past the review window' : ''));
     }
-    // The compact row renderer is shared with the home page, on purpose: the detail
-    // page adds the curve and the book-level facts above it, it does not restate the
-    // positions differently.
+    // The detail page adds the curve and the book-level facts; every book shares one
+    // row renderer with the home page.
     return equityChart(data)
         + (extra.length ? `<div class="prediction-slate">${esc(extra.join(' | '))}</div>` : '')
         + attributionPanel(data)
         + (data.attribution ? `<h2 class="feed-sub">Open positions</h2>` : '')
-        + BOOK_ROWS(data);
+        + P.FEEDS.swing_book.render(data);
 }
 
 // --- Measured history ----------------------------------------------------------
 //
-// Detail pages only: the home page shows what a model says now, this shows how it has
-// actually done. Every number here is read off the payload -- nothing is computed in
-// the browser and nothing is assumed. Five feeds have no measured record yet and say
-// so, because "no track record published" and "a track record too weak to mention" are
-// different statements and a blank panel would merge them.
-
-const pct = v => `${(Number(v) * 100).toFixed(1)}%`;
+// Detail pages only: how a model has actually done, read off the payload. A feed with
+// no measured record says why, because "no track record published" and "a track record
+// too weak to mention" are different statements and a blank panel would merge them.
 
 const NO_RECORD = {
     stock_signals: 'The signals themselves carry no separate record -- what happens when '
@@ -854,8 +802,8 @@ const HISTORY = {
                 ? ` Priced ${pr.betting.basis}.`
                 : '') };
     },
-    swing_book: d => bookHistory(d),
-    mf_book: d => bookHistory(d),
+    swing_book: bookHistory,
+    mf_book: bookHistory,
     nfl: d => {
         const t = d.track_record;
         if (!t) return null;
@@ -955,17 +903,16 @@ const HISTORY = {
     magic_formula: d => {
         const p = d.portfolio;
         if (!p) return null;
-        const sign = v => (v >= 0 ? '+' : '') + (v * 100).toFixed(1) + '%';
         const rows = [
             ['Positions', `${p.open_positions} open, ${p.closed_positions} closed`],
             ['Since', p.since],
             ['Invested', P.formatMoney(p.cost_basis)],
             ['Market value', P.formatMoney(p.market_value)],
-            ['Return', sign(p.return_pct)],
+            ['Return', signedPct1(p.return_pct)],
         ];
         if (p.benchmark_return_pct != null) {
-            rows.push([`${p.benchmark} over the same window`, sign(p.benchmark_return_pct)]);
-            rows.push(['Excess', sign(p.excess_return_pct)]);
+            rows.push([`${p.benchmark} over the same window`, signedPct1(p.benchmark_return_pct)]);
+            rows.push(['Excess', signedPct1(p.excess_return_pct)]);
         }
         if (p.realized_pnl) rows.push(['Realised PnL', P.formatMoney(p.realized_pnl)]);
         return { rows, note: 'This is the book, not the screen: real entries at real '
@@ -1026,23 +973,22 @@ const HISTORY = {
 };
 
 function bookHistory(d) {
-    const sign = v => (v >= 0 ? '+' : '') + (Number(v) * 100).toFixed(2) + '%';
     const rows = [
         ['Opened', d.started],
         ['Starting equity', P.formatMoney(d.starting_equity)],
         ['Equity now', P.formatMoney(d.equity)],
-        ['Return', sign(d.return_pct)],
+        ['Return', signedPct(d.return_pct)],
     ];
     if (d.benchmark_return_pct != null) {
-        rows.push(['SPY, same window', sign(d.benchmark_return_pct)]);
-        rows.push(['Excess', sign(d.excess_return_pct)]);
+        rows.push(['SPY, same window', signedPct(d.benchmark_return_pct)]);
+        rows.push(['Excess', signedPct(d.excess_return_pct)]);
     }
     const x = d.ex_downtime;
     if (x) {
-        rows.push(['Return, excluding downtime', sign(x.return_pct)]);
+        rows.push(['Return, excluding downtime', signedPct(x.return_pct)]);
         if (x.benchmark_return_pct != null) {
-            rows.push(['SPY, same sessions', sign(x.benchmark_return_pct)]);
-            rows.push(['Excess, excluding downtime', sign(x.excess_return_pct)]);
+            rows.push(['SPY, same sessions', signedPct(x.benchmark_return_pct)]);
+            rows.push(['Excess, excluding downtime', signedPct(x.excess_return_pct)]);
         }
     }
     if (d.dividends_total) rows.push(['Dividends credited', P.formatMoney(d.dividends_total)]);
@@ -1058,8 +1004,8 @@ function bookHistory(d) {
     }
     if (d.backtest) {
         const b = d.backtest;
-        rows.push(['Backtest return', sign(b.strategy_return)]);
-        rows.push(['Backtest benchmark', sign(b.benchmark_return)]);
+        rows.push(['Backtest return', signedPct(b.strategy_return)]);
+        rows.push(['Backtest benchmark', signedPct(b.benchmark_return)]);
         note += ' The backtest rows are the claim this book was opened to test: it lost '
               + 'to buy-and-hold there, and the live number is the check on whether that '
               + 'was the strategy or the simulation.';
@@ -1074,72 +1020,29 @@ function bookHistory(d) {
 
 // --- Session-by-session record --------------------------------------------------
 //
-// `historyPanel` above is a summary: where a book stands now. This is the series behind
-// it -- one row per session the book has traded, newest first -- because a single
-// aggregate return cannot be checked and a run of them can. It is read straight off the
-// payload, which already carries the series each book keeps for itself, so there is no
-// second source to drift from what the book believes.
-//
-// Detail pages only. The home page asserts "this is what the model says now"; a ledger
-// of past sessions is the opposite claim and does not belong beside it.
+// The series behind the summary above -- one row per session, newest first -- because a
+// single aggregate return cannot be checked and a run of them can. Detail pages only.
 
 const SESSION_NOTE = 'Every row was published on the day it happened and is kept '
     + 'afterwards. Paper accounts on simulated fills -- the record is of the decisions, '
     + 'not of money made.';
 
-// Per-session rows for the options book. It keeps its own history list, one entry per
-// trading session, so the day's PnL is `equity` against that session's OWN open rather
-// than a difference between two closes -- the two disagree whenever a session is missed,
-// and a missed session is exactly when the number is worth reading.
-function optionsSessions(data) {
-    const hist = (data.performance || {}).history;
-    if (!Array.isArray(hist) || !hist.length) return null;
-    const rows = hist.slice().reverse().map(h => {
-        const open = Number(h.equity_open) || 0;
-        const chg = open ? (Number(h.equity) - open) / open : null;
-        const facts = [];
-        facts.push(`${h.taken || 0} taken`);
-        if (h.closed) facts.push(`${h.closed} closed`);
-        if (h.open) facts.push(`${h.open} still open at the bell`);
-        if (h.rejected) facts.push(`${h.rejected} rejected`);
-        if (h.unfilled) facts.push(`${h.unfilled} unfilled`);
-        if (h.wins || h.losses) facts.push(`${h.wins || 0}W/${h.losses || 0}L`);
-        if (h.watchlist) facts.push(`${h.watchlist} on the watchlist`);
-        if (h.regime) facts.push(`regime ${h.regime}`);
-        return {
-            when: h.session,
-            facts: facts.join(' | '),
-            label: 'Day',
-            value: chg == null ? '--' : (chg >= 0 ? '+' : '') + (chg * 100).toFixed(2) + '%',
-            cls: chg == null ? '' : (chg >= 0 ? 'confidence-high' : 'confidence-low'),
-            sub: P.formatMoney(h.equity),
-        };
-    });
-    return { rows, note: SESSION_NOTE };
-}
-
-// Per-session rows for the two stock books, off the Alpaca equity curve. The day change
-// is a difference between consecutive published points, so it spans whatever gap sits
-// between them -- a weekend, or a session the job missed. Label it by both dates rather
-// than calling it a day, which would be a quiet lie on exactly those rows.
 // One row per session day, newest first: each arm's PnL that day, and how the best
 // treatment did against the control over the same windows/day.
 function paperDaily(data) {
     const days = data.daily;
     if (!Array.isArray(days) || !days.length) return null;
     const control = (data.arms.find(a => a.role === 'control') || {}).name;
-    // Cents matter at paper size: whole-dollar rounding showed +$0.33 as +$0.
-    const money = v => (Number(v) >= 0 ? '+' : '-') + '$' + Math.abs(Number(v) || 0).toFixed(2);
     const rows = days.slice().reverse().map(d => {
         const names = Object.keys(d.pnl).filter(n => !/_\d+ms$/.test(n));
-        const facts = names.map(n => `${n} ${money(d.pnl[n])}`).join(' | ');
+        const facts = names.map(n => `${n} ${signedCents(d.pnl[n])}`).join(' | ');
         const treat = names.filter(n => n !== control);
         const best = treat.length ? treat.reduce((x, y) => (d.pnl[y] > d.pnl[x] ? y : x)) : null;
         const diff = best != null && control in d.pnl ? d.pnl[best] - d.pnl[control] : null;
         return {
             when: d.date, facts,
             label: best ? `${best} vs ${control}` : 'Day',
-            value: diff == null ? '--' : money(diff),
+            value: diff == null ? '--' : signedCents(diff),
             cls: diff == null ? '' : (diff >= 0 ? 'confidence-high' : 'confidence-low'),
             sub: `${d.units[control] || 0} ${data.unit}s`,
         };
@@ -1147,7 +1050,9 @@ function paperDaily(data) {
     return { title: 'Daily PnL', rows, note: 'Paper PnL per session day, net of fees. A day is a '
         + 'running session, not a result; verdicts need the full pre-registered sample.' };
 }
-
+// The day change is a difference between consecutive published points, so it spans
+// whatever gap sits between them -- a weekend, or a session the job missed. Label it by
+// both dates rather than calling it a day.
 function curveSessions(data) {
     const curve = data.equity_curve;
     if (!Array.isArray(curve) || curve.length < 1) return null;
@@ -1206,14 +1111,16 @@ function f1Races(data) {
 // the selection is doing any work.
 function bettingRows(b) {
     if (!b) return [];
+    const games = n => `${n} game${n === 1 ? '' : 's'}`;
+    const head = label => [
+        [`${label}, ${b.record}`,
+         `${P.formatSigned(b.pnl)} on ${P.formatMoney(b.staked)} `
+         + `(${(b.roi * 100).toFixed(1)}% ROI)`],
+        ['Hit rate vs break-even',
+         `${(b.hit_rate * 100).toFixed(1)}% against ${(b.break_even_hit_rate * 100).toFixed(1)}% needed`],
+    ];
     if (b.strategy === 'every_pick') {
-        const rows = [
-            [`Bet every pick, ${b.record}`,
-             `${P.formatSigned(b.pnl)} on ${P.formatMoney(b.staked)} `
-             + `(${(b.roi * 100).toFixed(1)}% ROI)`],
-            ['Hit rate vs break-even',
-             `${(b.hit_rate * 100).toFixed(1)}% against ${(b.break_even_hit_rate * 100).toFixed(1)}% needed`],
-        ];
+        const rows = head('Bet every pick');
         if (b.value_rule) {
             rows.push(['Betting only on edge instead',
                        `${b.value_rule.record}, ${(b.value_rule.roi * 100).toFixed(1)}% ROI`]);
@@ -1221,20 +1128,11 @@ function bettingRows(b) {
         return rows;
     }
     if (!b.bets) {
-        return [['Bets placed', `none -- no side beat its price across `
-                 + `${b.skipped_no_edge} game${b.skipped_no_edge === 1 ? '' : 's'}`]];
+        return [['Bets placed', `none -- no side beat its price across ${games(b.skipped_no_edge)}`]];
     }
-    const rows = [
-        [`Bet on edge, ${b.record}`,
-         `${P.formatSigned(b.pnl)} on ${P.formatMoney(b.staked)} `
-         + `(${(b.roi * 100).toFixed(1)}% ROI)`],
-        ['Hit rate vs break-even',
-         `${(b.hit_rate * 100).toFixed(1)}% against ${(b.break_even_hit_rate * 100).toFixed(1)}% needed`],
-        ['Average edge claimed', `${(b.avg_edge * 100).toFixed(1)}% at ${b.avg_price} avg price`],
-    ];
-    if (b.skipped_no_edge) {
-        rows.push(['Passed on', `${b.skipped_no_edge} game${b.skipped_no_edge === 1 ? '' : 's'} with no edge`]);
-    }
+    const rows = head('Bet on edge');
+    rows.push(['Average edge claimed', `${(b.avg_edge * 100).toFixed(1)}% at ${b.avg_price} avg price`]);
+    if (b.skipped_no_edge) rows.push(['Passed on', `${games(b.skipped_no_edge)} with no edge`]);
     if (b.every_pick) {
         rows.push(['Backing every pick instead',
                    `${b.every_pick.record}, ${(b.every_pick.roi * 100).toFixed(1)}% ROI`]);
@@ -1242,27 +1140,26 @@ function bettingRows(b) {
     return rows;
 }
 
-// One row per week already played: the record, and what it returned.
+// One graded week or slate: the record, and what it returned.
+function recordRow(r, when, priced, digits) {
+    const facts = [`${r.correct} of ${r.games} correct`];
+    if (r.bets != null) facts.push(priced, `${P.formatSigned(r.pnl)} flat`);
+    const accuracy = `${(r.accuracy * 100).toFixed(digits)}%`;
+    return {
+        when,
+        facts: facts.join(' | '),
+        label: r.roi == null ? 'Accuracy' : 'Return',
+        value: r.roi == null ? accuracy : `${r.roi >= 0 ? '+' : ''}${(r.roi * 100).toFixed(1)}%`,
+        cls: r.roi == null ? '' : (r.roi >= 0 ? 'confidence-high' : 'confidence-low'),
+        sub: `${accuracy} straight up`,
+    };
+}
+
 function nflWeeks(data) {
     const t = data.track_record;
     if (!t || !Array.isArray(t.by_week) || !t.by_week.length) return null;
-    const rows = t.by_week.map(w => {
-        const facts = [`${w.correct} of ${w.games} correct`];
-        if (w.bets != null) {
-            facts.push(`${w.bets} bet${w.bets === 1 ? '' : 's'} priced`);
-            facts.push(`${P.formatSigned(w.pnl)} flat`);
-        }
-        const roi = w.roi;
-        return {
-            when: `Week ${w.week}`,
-            facts: facts.join(' | '),
-            label: roi == null ? 'Accuracy' : 'Return',
-            value: roi == null ? `${(w.accuracy * 100).toFixed(1)}%`
-                               : `${roi >= 0 ? '+' : ''}${(roi * 100).toFixed(1)}%`,
-            cls: roi == null ? '' : (roi >= 0 ? 'confidence-high' : 'confidence-low'),
-            sub: `${(w.accuracy * 100).toFixed(1)}% straight up`,
-        };
-    });
+    const rows = t.by_week.map(w => recordRow(w, `Week ${w.week}`,
+        `${w.bets} bet${w.bets === 1 ? '' : 's'} priced`, 1));
     return { title: 'Week by week', rows,
         note: 'Every pick was published to this page before kickoff. Accuracy counts all '
             + 'of them; return counts only the ones where the model\u2019s probability '
@@ -1270,28 +1167,12 @@ function nflWeeks(data) {
             + 'won on accuracy and lost on price, and often is.' };
 }
 
-// One row per slate already played: the record, and what it returned. Shared by
-// every daily-slate sport -- MLB and NBA publish an identical published_record.
+// MLB and NBA publish an identical published_record.
 function dailySlates(data) {
     const pr = data.published_record;
     if (!pr || !Array.isArray(pr.by_day) || !pr.by_day.length) return null;
-    const rows = pr.by_day.map(d => {
-        const facts = [`${d.correct} of ${d.games} correct`];
-        if (d.bets != null) {
-            facts.push(`${d.bets} priced`);
-            facts.push(`${P.formatSigned(d.pnl)} flat`);
-        }
-        const roi = d.roi;
-        return {
-            when: P.formatDay(P.parseIsoDay(d.date)),
-            facts: facts.join(' | '),
-            label: roi == null ? 'Accuracy' : 'Return',
-            value: roi == null ? `${(d.accuracy * 100).toFixed(0)}%`
-                               : `${roi >= 0 ? '+' : ''}${(roi * 100).toFixed(1)}%`,
-            cls: roi == null ? '' : (roi >= 0 ? 'confidence-high' : 'confidence-low'),
-            sub: `${(d.accuracy * 100).toFixed(0)}% straight up`,
-        };
-    });
+    const rows = pr.by_day.map(d => recordRow(d, P.formatDay(P.parseIsoDay(d.date)),
+        `${d.bets} priced`, 0));
     return { title: 'Slate by slate', rows,
         note: 'Every pick was published to this page before the game. Accuracy counts all '
             + 'of them; return counts only the ones where the model\u2019s probability '
@@ -1329,38 +1210,28 @@ const SESSIONS = {
 };
 
 // Stated probability against outcome for the picks already played. Any feed whose
-// published_record carries `calibration` gets this panel.
+// record carries `calibration` gets this panel.
 function calibrationPanel(data) {
     const c = (data.published_record || {}).calibration || (data.track_record || {}).calibration;
     if (!c || !Array.isArray(c.buckets) || !c.buckets.length) return '';
-    const pct = x => `${(x * 100).toFixed(0)}%`;
-    const row = (when, facts, r) => {
+    const whole = x => `${(x * 100).toFixed(0)}%`;
+    const line = (when, facts, r) => {
         const gap = (r.won - r.stated) * 100;
-        return `
-            <div class="nba-game">
-                <div class="nba-matchup">
-                    <div class="nba-teams"><span class="pick-team">${P.esc(when)}</span></div>
-                    <div class="nba-meta">${P.esc(facts)}</div>
-                </div>
-                <div class="nba-pick">
-                    <div class="nba-pick-label">Won</div>
-                    <div class="nba-confidence ${gap >= 0 ? 'confidence-high' : 'confidence-low'}">${pct(r.won)}</div>
-                    <div class="nba-meta">${gap >= 0 ? '+' : ''}${gap.toFixed(1)} pts vs stated</div>
-                </div>
-            </div>`;
+        return row(when, facts, 'Won', whole(r.won), gap >= 0 ? 'confidence-high' : 'confidence-low',
+            `${gap >= 0 ? '+' : ''}${gap.toFixed(1)} pts vs stated`);
     };
-    let rows = c.buckets.map(b => row(`Picks rated ${b.bucket}`,
-        `${b.n} games | stated ${pct(b.stated)} on average`, b)).join('');
-    if (c.since) rows += row(`Since calibration (${c.calibrated_from})`,
-        `${c.since.n} games | stated ${pct(c.since.stated)} on average`, c.since);
+    let rows = c.buckets.map(b => line(`Picks rated ${b.bucket}`,
+        `${b.n} games | stated ${whole(b.stated)} on average`, b)).join('');
+    if (c.since) rows += line(`Since calibration (${c.calibrated_from})`,
+        `${c.since.n} games | stated ${whole(c.since.stated)} on average`, c.since);
     const m = c.vs_market;
-    if (m) rows += row('Against the bookmaker', `${m.n} priced picks | model stated `
-        + `${pct(m.model)}, the price implied ${pct(m.market)}`, { won: m.won, stated: m.model });
+    if (m) rows += line('Against the bookmaker', `${m.n} priced picks | model stated `
+        + `${whole(m.model)}, the price implied ${whole(m.market)}`, { won: m.won, stated: m.model });
     return '<h2 class="feed-sub">Calibration</h2>' + UI.calibration(c.buckets)
         + `<div class="prediction-content">${rows}`
         + '<div class="prediction-note">A pick rated 70% should win about 70% of the time. '
         + 'Each row compares what the published picks said with what happened.'
-        + (c.calibrated_from ? ` Picks before ${P.esc(c.calibrated_from)} carried the model\u2019s raw `
+        + (c.calibrated_from ? ` Picks before ${esc(c.calibrated_from)} carried the model\u2019s raw `
             + 'probability; later ones are calibrated on out-of-sample predictions first.' : '')
         + '</div></div>';
 }
@@ -1369,32 +1240,17 @@ function sessionsPanel(key, data) {
     const build = SESSIONS[key];
     const h = build ? build(data) : null;
     if (!h || !h.rows.length) return '';
-    const rows = h.rows.map(r => `
-            <div class="nba-game">
-                <div class="nba-matchup">
-                    <div class="nba-teams"><span class="pick-team">${P.esc(r.when)}</span></div>
-                    <div class="nba-meta">${P.esc(r.facts)}</div>
-                </div>
-                <div class="nba-pick">
-                    <div class="nba-pick-label">${P.esc(r.label)}</div>
-                    <div class="nba-confidence ${r.cls}">${P.esc(r.value)}</div>
-                    <div class="nba-meta">${P.esc(r.sub)}</div>
-                </div>
-            </div>`).join('');
-    // Named by the feed: "sessions" is right for a book that trades a day at a time and
-    // wrong for a race calendar, and a heading that misnames its own rows is the kind of
-    // small dishonesty the rest of this page is careful to avoid.
+    const rows = h.rows.map(r => row(r.when, r.facts, r.label, r.value, r.cls, r.sub)).join('');
     const pr = data.published_record, tr = data.track_record;
     const charts = { mlb: 1, nba: 1 }[key] && pr
         ? recordCharts(pr.by_day || [], r => r.date, pr.baseline_accuracy, pr.baseline_label)
         : key === 'nfl' && tr ? recordCharts(tr.by_week || [], r => `week ${String(r.week).padStart(2, '0')}`,
                                               tr.baseline_accuracy, tr.baseline_label)
         : SESSIONS[key] === paperDaily ? paperChart(data) + skewPanel(data) : '';
-    return `<h2 class="feed-sub">${P.esc(h.title || 'Session history')}</h2>` + charts
+    return `<h2 class="feed-sub">${esc(h.title || 'Session history')}</h2>` + charts
         + `<div class="prediction-content">${rows}`
-        + `<div class="prediction-note">${P.esc(h.note)}</div></div>`;
+        + `<div class="prediction-note">${esc(h.note)}</div></div>`;
 }
-
 
 function historyPanel(key, data) {
     const build = HISTORY[key];
@@ -1411,13 +1267,11 @@ function historyPanel(key, data) {
         + `<p class="feed-norecord">${esc(h.note)}</p>`;
 }
 
-
 // A played game renders its score and a hit/miss mark beside the pick it was given.
 // `correct` comes off the payload rather than being recomputed here -- the validator
 // already checks it against the score, and two places deciding it is two places to
 // disagree.
 function renderGamesWithResults(data) {
-    const money = n => (n >= 0 ? '+' : '') + n;
     const rows = data.games.map(g => {
         const r = g.result;
         const conf = Number(g.confidence);
@@ -1510,8 +1364,6 @@ function betSummary(games) {
 // that can be wrong in a way that costs something.
 function renderPortfolio(port) {
     if (!port) return '';
-    const sign = v => (v >= 0 ? '+' : '') + (v * 100).toFixed(1) + '%';
-    const dollars = v => (v >= 0 ? '+' : '-') + P.formatMoney(Math.abs(v));
     const rows = port.positions.map(r => {
         const cls = r.price_unavailable ? 'confidence-med'
             : (r.return_pct >= 0 ? 'confidence-high' : 'confidence-low');
@@ -1528,31 +1380,27 @@ function renderPortfolio(port) {
                 <div class="nba-pick">
                     <div class="nba-pick-label">${r.open ? 'Unrealised' : 'Realised'}</div>
                     <div class="nba-confidence ${cls}">${r.price_unavailable
-                        ? 'no quote' : sign(r.return_pct)}</div>
-                    ${r.price_unavailable ? '' : `<div class="nba-meta">${esc(dollars(r.pnl))}</div>`}
+                        ? 'no quote' : signedPct1(r.return_pct)}</div>
+                    ${r.price_unavailable ? '' : `<div class="nba-meta">${esc(P.formatSigned(r.pnl))}</div>`}
                 </div>
             </div>
         `;
     }).join('');
     const bench = port.benchmark_return_pct != null
-        ? ` against ${sign(port.benchmark_return_pct)} for ${esc(port.benchmark)} over the `
-          + `same window -- ${sign(port.excess_return_pct)} excess`
+        ? ` against ${signedPct1(port.benchmark_return_pct)} for ${esc(port.benchmark)} over the `
+          + `same window -- ${signedPct1(port.excess_return_pct)} excess`
         : '';
     return `<h2 class="feed-sub feed-sub-spaced">The book</h2>`
         + `<div class="prediction-slate">${port.open_positions} open, `
         + `${port.closed_positions} closed since ${esc(port.since)} -- `
         + `${esc(P.formatMoney(port.cost_basis))} invested, now `
-        + `${esc(P.formatMoney(port.market_value))} (${sign(port.return_pct)})${bench}</div>`
+        + `${esc(P.formatMoney(port.market_value))} (${signedPct1(port.return_pct)})${bench}</div>`
         + rows
         + `<div class="prediction-note">Real entries at real prices from the screen, `
         + `marked against live quotes. Five positions is far too few to attribute to the `
         + `formula rather than to luck, and the benchmark is measured from the first buy `
         + `date so it is not comparing a book being built against an index already fully `
         + `invested.</div>`;
-}
-
-function renderMagicFormulaFull(data) {
-    return P.FEEDS.magic_formula.render(data) + renderPortfolio(data.portfolio);
 }
 
 // --- Panels -------------------------------------------------------------------
@@ -1583,10 +1431,8 @@ const fundFacts = d => [['Strategy', d.strategy], ['Started', d.started],
 const FACTS = {
     crypto_fund_carry: fundFacts,
     crypto_fund_drift: fundFacts,
-    pm_btc_paper: d => [['Status', d.status], ['Settled windows', d.arms.length ? d.arms[0].units : 0],
-                        ['Needed for a verdict', d.min_units_for_verdict], ['Phase', d.phase], ['Started', d.started]],
-    kalshi_mm_paper: d => [['Status', d.status], ['Paired days', d.arms.length ? d.arms[0].units : 0],
-                           ['Needed for a verdict', d.min_units_for_verdict], ['Phase', d.phase], ['Started', d.started]],
+    pm_btc_paper: paperFacts('Settled windows'),
+    kalshi_mm_paper: paperFacts('Paired days'),
     nfl: d => [['Season', d.season], ['Week', d.week], ['Games', len(d.games)]],
     nba: d => [['Slate', d.date], ['Games', len(d.games)]],
     mlb: d => [['Slate', d.date], ['Games', len(d.games)],
@@ -1615,6 +1461,11 @@ const FACTS = {
 };
 
 function len(v) { return Array.isArray(v) ? v.length : null; }
+
+function paperFacts(unitsLabel) {
+    return d => [['Status', d.status], [unitsLabel, d.arms.length ? d.arms[0].units : 0],
+                 ['Needed for a verdict', d.min_units_for_verdict], ['Phase', d.phase], ['Started', d.started]];
+}
 
 function factsPanel(key, data, cfg) {
     const build = FACTS[key];
@@ -1647,24 +1498,24 @@ toggle.addEventListener('click', () => {
     toggle.setAttribute('aria-expanded', String(open));
 });
 
-const yearEl = document.getElementById('footer-year');
-if (yearEl) yearEl.textContent = String(new Date().getFullYear());
+document.getElementById('footer-year').textContent = String(new Date().getFullYear());
 
-// The fuller renderers are attached to the shared registry rather than passed in, so
-// the home page keeps its compact rows and this page gets the detailed ones from the
-// same config object.
-if (P.FEEDS.f1) P.FEEDS.f1.renderFull = renderF1Full;
-if (P.FEEDS.funding) P.FEEDS.funding.renderFull = renderFundingFull;
-if (P.FEEDS.nfl) P.FEEDS.nfl.renderFull = renderGamesWithResults;
-if (P.FEEDS.nba) P.FEEDS.nba.renderFull = renderGamesWithResults;
-if (P.FEEDS.mlb) P.FEEDS.mlb.renderFull = d =>
-    P.FEEDS.mlb.render({ ...d, games: [] }) + renderGamesWithResults(d);
-if (P.FEEDS.magic_formula) P.FEEDS.magic_formula.renderFull = renderMagicFormulaFull;
-if (P.FEEDS.crypto_fund_carry) P.FEEDS.crypto_fund_carry.renderFull = renderFundFull;
-if (P.FEEDS.crypto_fund_drift) P.FEEDS.crypto_fund_drift.renderFull = renderFundFull;
-if (P.FEEDS.swing_book) P.FEEDS.swing_book.renderFull = renderBookFull;
-if (P.FEEDS.mf_book) P.FEEDS.mf_book.renderFull = renderBookFull;
-if (P.FEEDS.stock_levels) P.FEEDS.stock_levels.renderFull = renderBookFull;
+// The fuller renderers hang off the shared registry, so the home page keeps its compact
+// rows and this page gets the detailed ones from the same config object.
+const FULL = {
+    f1: renderF1Full,
+    funding: renderFundingFull,
+    nfl: renderGamesWithResults,
+    nba: renderGamesWithResults,
+    mlb: d => P.FEEDS.mlb.render({ ...d, games: [] }) + renderGamesWithResults(d),
+    magic_formula: d => P.FEEDS.magic_formula.render(d) + renderPortfolio(d.portfolio),
+    crypto_fund_carry: renderFundFull,
+    crypto_fund_drift: renderFundFull,
+    swing_book: renderBookFull,
+    mf_book: renderBookFull,
+    stock_levels: renderBookFull,
+};
+Object.keys(FULL).forEach(key => { P.FEEDS[key].renderFull = FULL[key]; });
 
 async function boot() {
     const key = new URLSearchParams(window.location.search).get('feed');

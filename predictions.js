@@ -1,20 +1,11 @@
-// ===== Prediction feeds: the shared engine =====
+// Feed registry, renderers and loader, shared by the home page (every feed, compact) and
+// feed.html (one feed, in full) so the two views cannot disagree about a payload.
+// Exposes window.Predictions.
 //
-// Loaded by BOTH the home page (which renders every feed compactly) and feed.html
-// (which renders one feed in full). It is one file because it was briefly two: the
-// detail page started as a copy of these renderers, and a copy is how the two views
-// drift into disagreeing about the same payload -- which on this site means one of
-// them quietly showing a stale slate the other one refuses to show.
-//
-// Exposes window.Predictions. No build step, no modules: the rest of the site is
-// plain script tags and this follows it.
-// ===== Live Predictions =====
-//
-// Three states this has to get right, because a portfolio site asserting something
-// false is worse than one asserting nothing:
+// Three states the loader has to keep apart:
 //   off-season  -> say when the season starts; never claim "no games today"
 //   stale       -> say when it was last published; do NOT show old numbers as current
-//   fresh+empty -> "no games scheduled" is now a real statement, so make it
+//   fresh+empty -> "no games scheduled" is a real statement, so make it
 //
 // Season windows are month/day so they recur every year without maintenance. They are
 // approximate on purpose; a payload may override with season_status/next_season_start.
@@ -34,7 +25,7 @@ const HEALTH_STATUS = {
     error: 'could not be read',
 };
 
-const SPORTS = {
+const FEEDS = {
     nba: {
         file: 'predictions/nba.json',
         container: 'nba-picks',
@@ -45,11 +36,7 @@ const SPORTS = {
         staleAfter: 36 * MS_HOUR,
         season: { startMonth: 10, startDay: 20, endMonth: 6, endDay: 30, startPhrase: 'late October' },
         emptyLabel: 'No games on the schedule today.',
-        slate: d => {
-            const day = parseIsoDay(d.date);
-            return isNaN(day) ? '' : `${day.toLocaleDateString('en-US',
-                { weekday: 'long', month: 'long', day: 'numeric' })} slate`;
-        },
+        slate: daySlate,
         render: renderTeamGames,
     },
     // MLB carries no pred_spread (win probability only) and its slate is published
@@ -65,11 +52,7 @@ const SPORTS = {
         staleAfter: 36 * MS_HOUR,
         season: { startMonth: 3, startDay: 20, endMonth: 11, endDay: 5, startPhrase: 'late March' },
         emptyLabel: 'No games on the schedule today.',
-        slate: d => {
-            const day = parseIsoDay(d.date);
-            return isNaN(day) ? '' : `${day.toLocaleDateString('en-US',
-                { weekday: 'long', month: 'long', day: 'numeric' })} slate`;
-        },
+        slate: daySlate,
         render: renderMlbGames,
     },
     nfl: {
@@ -79,10 +62,8 @@ const SPORTS = {
         cadence: 'weekly',
         noun: 'picks',
         listKey: 'games',
-                // 36h, not ten days. The slate only turns over weekly, but the job
-        // publishes DAILY since 2026-09-15, and a ten-day window cannot tell a
-        // healthy feed from one that died on a Tuesday -- which is exactly what
-        // happened, unnoticed, until it was spotted by eye.
+        // 36h although the slate turns over weekly: the job publishes daily, and a
+        // longer window cannot tell a healthy feed from one that died midweek.
         staleAfter: 36 * MS_HOUR,
         season: { startMonth: 9, startDay: 4, endMonth: 2, endDay: 15, startPhrase: 'early September' },
         emptyLabel: 'No games on the schedule this week.',
@@ -101,9 +82,7 @@ const SPORTS = {
         cadence: 'weekly',
         noun: 'predictions',
         listKey: 'predictions',
-                // 36h: this publishes daily now, including between race weekends when it
-        // says it is waiting on qualifying. A ten-day window was sized for the old
-        // Thursday-only job and would hide a dead one for a week and a half.
+        // 36h: this publishes daily, including between race weekends.
         staleAfter: 36 * MS_HOUR,
         season: { startMonth: 3, startDay: 1, endMonth: 12, endDay: 10, startPhrase: 'March' },
         // Between race weekends there is nothing to forecast yet: the model's features
@@ -112,8 +91,6 @@ const SPORTS = {
         // while a named Grand Prix sits days away reads as a broken feed.
         emptyLabel: d => {
             if (d.awaiting === 'qualifying' && d.race_name) {
-                // parseIsoDay first: formatDay takes a Date, and a bare YYYY-MM-DD
-                // string reaches it as a string and throws.
                 const day = d.race_date ? parseIsoDay(d.race_date) : null;
                 const when = day && !isNaN(day) ? formatDay(day) : null;
                 return `Next up: the ${d.race_name}${d.round ? ` (round ${d.round})` : ''}`
@@ -176,10 +153,7 @@ const SPORTS = {
         },
         render: renderWhales,
     },
-    // Real estate has no season -- omitting `season` means never off-season. It is
-    // also the one feed published from a local scheduled job rather than a GitHub
-    // Action, because the scan scrapes Realtor.com and takes ~20 minutes; a weekly
-    // cadence gives it a 10-day staleness window.
+    // No `season`, so never off-season. The scan is weekly, hence the 10-day window.
     real_estate: {
         file: 'predictions/real_estate.json',
         container: 'real-estate-deals',
@@ -195,11 +169,10 @@ const SPORTS = {
         },
         render: renderDeals,
     },
-    // Cross-source board. No season. Published by a local aggregator job that merely
-    // MERGES what each source repo already wrote, so it can be fresh while the sources
-    // beneath it are not -- which is exactly why each section carries its own age and
-    // the aggregator refuses to publish items for a section past its own budget.
-    // `listKey` is 'sources': the list holds sections, not opportunities.
+    // The cross-source board, merged by a local aggregator from what each scanner
+    // already published -- so it can be fresh while a source beneath it is not, which
+    // is why each section carries its own age. `listKey` is 'sources': the list holds
+    // sections, not opportunities.
     opportunities: {
         file: 'predictions/opportunities.json',
         container: 'opportunities-board',
@@ -218,9 +191,8 @@ const SPORTS = {
         },
         render: renderOpportunities,
     },
-    // Magic Formula stock screen. No season either, and published from a local weekly
-    // job like real estate. The `warn` is the part that matters: this feed has two
-    // independent staleness axes and `staleAfter` only covers one of them.
+    // Two independent staleness axes: `staleAfter` covers the weekly re-rank, `warn`
+    // covers the age of the universe being ranked.
     magic_formula: {
         file: 'predictions/magicformula.json',
         container: 'magic-formula-ideas',
@@ -238,18 +210,10 @@ const SPORTS = {
                 : '';
             return `Top ${n} of ${d.screened} ranked names${cap}`;
         },
-        // The screen re-ranks weekly, so `generated_at` is always fresh. But the
-        // universe it ranks is a list pasted in by hand from magicformulainvesting.com,
-        // and that site only re-screens when new quarterly filings land. A weekly
-        // re-rank of a two-quarter-old universe is a page that looks current and is
-        // not, and no amount of freshness on `generated_at` would reveal it.
-        //
-        // This used to suppress the screen entirely. It no longer does: a hidden screen
-        // and a broken feed look identical to a reader, the names are still real
-        // rankings of real fundamentals, and the one thing actually at stake -- that
-        // the universe behind them is old -- is better served by saying so loudly above
-        // the list than by showing nothing and explaining the absence. The warning is
-        // rendered above the rows, not instead of them.
+        // The universe is pasted in by hand from magicformulainvesting.com, which only
+        // re-screens on new quarterly filings, so a fresh `generated_at` says nothing
+        // about its age. The warning renders above the rows, not instead of them: a
+        // hidden screen and a broken feed look identical to a reader.
         warn: (d, now) => {
             const pulled = parseIsoDay(d.universe_pulled);
             if (isNaN(pulled)) {
@@ -279,17 +243,10 @@ const SPORTS = {
         },
         render: renderIdeas,
     },
-    // Small-business acquisition screen. No season. Published nightly by a local
-    // launchd job, and deliberately narrower than the screener's own CSVs: only the
-    // marketplaces that answer plain HTTP are in this feed. BizBuySell is
-    // Akamai-blocked and needs a manual pass, so its rows are months stale between
-    // sweeps and would decay into dead links on a page claiming to be current.
-    //
-    // staleAfter matches the generator's own data-freshness gate (3 days). That gate
-    // is why this feed needs no `warn` of its own: the generator refuses to write a
-    // payload at all when the sweep behind it has gone stale, so a fresh
-    // `generated_at` here really does imply fresh listings -- unlike the Magic Formula
-    // feed, where the re-rank and the universe age independently.
+    // Only the marketplaces that answer plain HTTP; BizBuySell needs a manual pass, so
+    // its rows would decay into dead links. staleAfter matches the generator's own
+    // freshness gate, which refuses to write a payload from a stale sweep -- so a fresh
+    // `generated_at` implies fresh listings and this feed needs no `warn`.
     business_hunter: {
         file: 'predictions/businesses.json',
         container: 'business-hunter-deals',
@@ -311,12 +268,9 @@ const SPORTS = {
         },
         render: renderBusinesses,
     },
-    // Cross-exchange funding carry, published hourly from a local job. The board is
-    // deliberately NOT the scanner's top rows -- those are whichever altcoin is mid
-    // funding spike, at four-figure APRs that are correct arithmetic and a false
-    // promise, because the rate reverts long before the hold completes. Only routes
-    // that stayed positive across most of the last day of scans are published, so a
-    // short or empty board is the normal honest state rather than a broken feed.
+    // Deliberately NOT the scanner's top rows, which are whichever altcoin is mid
+    // funding spike. Only routes that stayed positive across most of the last day of
+    // scans are published, so a short or empty board is the normal state.
     funding: {
         file: 'predictions/funding.json',
         container: 'funding-opportunities',
@@ -337,21 +291,10 @@ const SPORTS = {
         },
         render: renderFunding,
     },
-    // --- Board sections, promoted to panels of their own ---------------------
-    //
-    // These six live inside predictions/opportunities.json rather than in a file each:
-    // the aggregator merges what every scanner published and writes one payload. They
-    // used to render as one combined board, which meant six unrelated scanners shared a
-    // single "Updated:" line -- so a scanner that had gone quiet for a week looked as
-    // current as one that ran an hour ago.
-    //
-    // Split out, each panel reads its own section and uses that section's OWN `as_of`
-    // and status. A quiet source now says so in its own header instead of hiding behind
-    // the freshest one on the board. `section` is what tells the loader to unwrap.
-    //
-    // Sources whose repo already has a full panel here (magic_formula, real_estate,
-    // funding_rate_arb) are deliberately NOT promoted -- they would be the same repo
-    // twice, once in full and once as a three-row summary.
+    // Board sections with a panel of their own. Each reads its section of
+    // opportunities.json and uses that section's OWN `as_of` and status, so a scanner
+    // that has gone quiet says so instead of hiding behind the freshest one. Sources
+    // with a full feed above (magic_formula, real_estate, funding) are not repeated.
     funding_drift: boardSection('funding_drift', 'funding-drift',
         'No market currently shows a drift worth flagging.'),
     contracts: boardSection('contracts', 'contracts',
@@ -365,79 +308,52 @@ const SPORTS = {
     polymarket_btc: boardSection('polymarket_btc', 'polymarket-btc',
         'The model does not currently out-forecast the market, which is the finding.'),
 
-    // The two live paper books. Both on their own dedicated Alpaca paper account, both
-    // $100k, both publishing hourly-ish from a scheduled job. `staleAfter` is two
-    // sessions: a book that has not reported since the day before last is a broken
-    // job, not a quiet market.
-    swing_book: {
-        file: 'predictions/swing_book.json',
-        container: 'swing-book',
-        stamp: 'swing-book-updated',
-        cadence: 'daily',
-        noun: 'positions',
-        listKey: 'positions',
-        staleAfter: 4 * MS_DAY,
-        emptyLabel: 'The book is in cash -- no signal currently clears the entry bar.',
-        slate: d => bookSlate(d),
-        render: renderBook,
-    },
-    mf_book: {
-        file: 'predictions/mf_book.json',
-        container: 'mf-book',
-        stamp: 'mf-book-updated',
-        cadence: 'daily',
-        noun: 'positions',
-        listKey: 'positions',
-        staleAfter: 4 * MS_DAY,
-        emptyLabel: 'No tranche has been bought yet.',
-        slate: d => bookSlate(d),
-        render: renderBook,
-    },
-    // Third paper book, and the honest one: the strategy behind it backtested NEGATIVE
-    // before it was ever scheduled. It runs to gather out-of-sample evidence, not because
-    // it is expected to make money -- the renderer says so on every load. Levels are
-    // same-session only, so this expires overnight rather than after two days like the
-    // position books.
-    // Fourth paper book, successor to the options level feed. Five strategies in one
-    // account, two of them funded at zero on purpose -- the roster is published so the
-    // blended P&L cannot be read as though everything were live. Positions carry a cost
-    // basis, so this expires after two sessions like the other books rather than
-    // overnight like the levels feed it replaces.
-    stock_levels: {
-        file: 'predictions/stock_levels.json',
-        container: 'stock-levels',
-        stamp: 'stock-levels-updated',
-        cadence: 'daily',
-        noun: 'positions',
-        listKey: 'positions',
-        staleAfter: 4 * MS_DAY,
-        emptyLabel: 'The book is flat -- no sleeve is holding.',
-        slate: d => bookSlate(d),
-        render: renderBook,
-    },
-    // Two paper A/B experiments: the old market-making code against its rewrite, run
-    // side by side on the same markets and hours. Status is 'collecting' until the
-    // sample reaches the size fixed before the first fill; until then the renderer says
-    // the numbers are running totals, because they are.
+    // The paper books, each on its own $100k Alpaca paper account.
+    swing_book: bookFeed('predictions/swing_book.json', 'swing-book',
+        'The book is in cash -- no signal currently clears the entry bar.'),
+    mf_book: bookFeed('predictions/mf_book.json', 'mf-book',
+        'No tranche has been bought yet.'),
+    // Five strategies in one account, two funded at zero on purpose; the roster is
+    // published so the blended P&L cannot be read as though everything were live.
+    stock_levels: bookFeed('predictions/stock_levels.json', 'stock-levels',
+        'The book is flat -- no sleeve is holding.'),
+    // Paper A/B experiments. Status is 'collecting' until the sample reaches the size
+    // fixed before the first fill.
     pm_btc_paper: paperFeed('predictions/pm_btc_paper.json', 'pm-btc-paper'),
     kalshi_mm_paper: paperFeed('predictions/kalshi_mm_paper.json', 'kalshi-mm-paper'),
-    // The two crypto paper funds. Each steps hourly on the local machine and publishes
-    // every six hours; before every step it settles the time since the last one from the
-    // venues' own history (real funding; stops for drift), so hours the machine was
-    // asleep are settled rather than skipped. Stale after two days: a fund that has not
-    // reported since the day before yesterday is a broken job.
+    // The crypto paper funds. Before every hourly step each settles the time since the
+    // last one from the venues' own history, so hours the machine was asleep are
+    // settled rather than skipped.
     crypto_fund_carry: fundFeed('predictions/crypto_fund_carry.json', 'crypto-fund-carry',
         'The fund is flat -- no route currently clears its cost.'),
     crypto_fund_drift: fundFeed('predictions/crypto_fund_drift.json', 'crypto-fund-drift',
         'The fund is flat -- no market currently shows a drift past the entry threshold.'),
 };
 
+function daySlate(d) {
+    const day = parseIsoDay(d.date);
+    return isNaN(day) ? '' : `${day.toLocaleDateString('en-US',
+        { weekday: 'long', month: 'long', day: 'numeric' })} slate`;
+}
+
+// Stale after two sessions: a book that has not reported since the day before last is a
+// broken job, not a quiet market.
+function bookFeed(file, slug, emptyLabel) {
+    return {
+        file, container: slug, stamp: `${slug}-updated`,
+        cadence: 'daily', noun: 'positions', listKey: 'positions',
+        staleAfter: 4 * MS_DAY, emptyLabel,
+        slate: bookSlate,
+        render: renderBook,
+    };
+}
+
 function fundFeed(file, slug, emptyLabel) {
     return {
         file, container: `${slug}-rows`, stamp: `${slug}-updated`,
         cadence: 'every 6 hours', noun: 'positions', listKey: 'positions',
         staleAfter: 2 * MS_DAY, emptyLabel,
-        slate: d => fundSlate(d),
+        slate: fundSlate,
         render: renderFund,
     };
 }
@@ -454,8 +370,7 @@ function fundMoney(v) {
 }
 
 function fundSlate(d) {
-    const pct = v => (v >= 0 ? '+' : '') + (Number(v) * 100).toFixed(2) + '%';
-    const bits = [`${fundDollars(d.equity)} from ${fundDollars(d.starting_equity)}`, pct(d.return_pct),
+    const bits = [`${fundDollars(d.equity)} from ${fundDollars(d.starting_equity)}`, signedPct(d.return_pct),
                   `${fundMoney(d.realized_pnl)} realized`, `${fundMoney(d.unrealized_pnl)} open`];
     if (d.closed_trades) bits.push(`${d.closed_trades} closed`);
     return bits.join(' | ');
@@ -495,8 +410,6 @@ function paperFeed(file, slug) {
 }
 
 function renderPaperAB(data) {
-    // Cents matter at paper size: whole-dollar rounding showed +$0.33 as +$0.
-    const money = v => (Number(v) >= 0 ? '+' : '-') + '$' + Math.abs(Number(v) || 0).toFixed(2);
     const verdicts = {};
     (data.comparisons || []).forEach(c => { verdicts[c.treatment] = c; });
     const last = (data.daily || []).slice(-1)[0];
@@ -512,8 +425,8 @@ function renderPaperAB(data) {
         if (h != null) facts.push(`${Number(mk[h]).toFixed(2)}c markout at ${h}s`);
         if (a.pnl_per_unit != null) {
             const ci = a.pnl_per_unit_ci;
-            facts.push(`${money(a.pnl_per_unit)}/${data.unit}`
-                + (ci ? ` (95% CI ${money(ci[0])} to ${money(ci[1])})` : ''));
+            facts.push(`${signedCents(a.pnl_per_unit)}/${data.unit}`
+                + (ci ? ` (95% CI ${signedCents(ci[0])} to ${signedCents(ci[1])})` : ''));
         }
         const v = verdicts[a.name];
         const label = a.role === 'control' ? 'Control'
@@ -527,9 +440,9 @@ function renderPaperAB(data) {
                 </div>
                 <div class="nba-pick">
                     <div class="nba-pick-label">${esc(label)}</div>
-                    <div class="nba-confidence ${a.pnl >= 0 ? 'confidence-high' : 'confidence-low'}">${esc(money(a.pnl))}</div>
+                    <div class="nba-confidence ${a.pnl >= 0 ? 'confidence-high' : 'confidence-low'}">${esc(signedCents(a.pnl))}</div>
                     <div class="nba-meta">${esc(`${a.units} ${data.unit}s`
-                        + (last && last.pnl[a.name] != null ? ` | ${last.date}: ${money(last.pnl[a.name])}` : ''))}</div>
+                        + (last && last.pnl[a.name] != null ? ` | ${last.date}: ${signedCents(last.pnl[a.name])}` : ''))}</div>
                 </div>
             </div>`;
     }).join('');
@@ -538,37 +451,28 @@ function renderPaperAB(data) {
     const phase = data.phase ? `<div class="prediction-note">${esc(`Phase ${data.phase} since ${data.started}: `
         + `${data.phase_rule || ''}.`)}</div>`
         + prev.map(t => `<div class="prediction-note">${esc(t)}</div>`).join('') : '';
-    return phase + `<div class="prediction-note">${esc(data.headline)}</div>` + rows + renderLatencyCurve(data, money)
+    return phase + `<div class="prediction-note">${esc(data.headline)}</div>` + rows + renderLatencyCurve(data)
         + `<div class="prediction-note">${esc((data.caveats || []).join(' '))}</div>`;
 }
 
 // One row per strategy: the same strategy at each paper order latency, so how much
 // speed is worth reads straight across. The right-hand number is the fastest rung's
 // PnL minus the slowest's -- the value of being instant rather than where we are.
-function renderLatencyCurve(data, money) {
+function renderLatencyCurve(data) {
     const curves = data.latency_curve || [];
     if (!curves.length) return '';
     const unit = data.unit === 'window' ? 'window' : 'day';
     const rows = curves.map(c => {
         const r = c.rungs;
-        const facts = r.map(x => `${x.latency_ms}ms ${money(x.pnl)}`
+        const facts = r.map(x => `${x.latency_ms}ms ${signedCents(x.pnl)}`
             + (x.markout_c != null ? ` (${Number(x.markout_c).toFixed(2)}c)` : '')
             + (x.breakeven_rebate_bps > 0 ? ` needs ${Number(x.breakeven_rebate_bps).toFixed(0)}bp` : '')).join(' | ');
         const fast = r[0], slow = r[r.length - 1];
         const gain = fast.fills || slow.fills ? fast.pnl - slow.pnl : null;
-        return `
-            <div class="nba-game">
-                <div class="nba-matchup">
-                    <div class="nba-teams"><span class="pick-team">${esc(c.strategy)} by latency</span></div>
-                    <div class="nba-meta">${esc(facts)}</div>
-                </div>
-                <div class="nba-pick">
-                    <div class="nba-pick-label">${esc(`${fast.latency_ms}ms vs ${slow.latency_ms}ms`)}</div>
-                    <div class="nba-confidence ${gain == null ? '' : (gain >= 0 ? 'confidence-high' : 'confidence-low')}">${
-                        esc(gain == null ? '--' : money(gain))}</div>
-                    <div class="nba-meta">${esc(`${fast.units != null ? fast.units + ' ' + unit + 's' : ''}`)}</div>
-                </div>
-            </div>`;
+        return row(`${c.strategy} by latency`, facts, `${fast.latency_ms}ms vs ${slow.latency_ms}ms`,
+            gain == null ? '--' : signedCents(gain),
+            gain == null ? '' : (gain >= 0 ? 'confidence-high' : 'confidence-low'),
+            fast.units != null ? `${fast.units} ${unit}s` : '');
     }).join('');
     return `<div class="prediction-note">Latency ladder: each strategy re-run at several paper order `
         + `latencies on the same feed; markout in brackets at ${esc(curves[0].markout_horizon_s)}s; `
@@ -594,25 +498,19 @@ function boardSection(key, slug, emptyLabel) {
 }
 
 function renderSectionRows(data) {
-    const rows = data.opportunities.map(o => {
-        const link = o.link
-            ? `<a href="${esc(o.link)}" target="_blank" rel="noopener noreferrer">${esc(o.title)}</a>`
-            : esc(o.title);
-        return `
+    const rows = data.opportunities.map(o => `
             <div class="nba-game">
                 <div class="nba-matchup">
-                    <div class="nba-teams">${link}</div>
+                    <div class="nba-teams">${extLink(o.link, o.title)}</div>
                     <div class="nba-meta">${esc(o.detail || '')}</div>
                 </div>
                 <div class="nba-pick">
                     <div class="nba-confidence confidence-med">${esc(o.metric_display)}</div>
                 </div>
             </div>
-        `;
-    }).join('');
-    // The caveat travels with the rows, exactly as it did on the combined board.
-    // Several of these generators exist mainly to warn about their own output, and
-    // splitting the board apart must not be how that warning gets dropped.
+        `).join('');
+    // The caveat travels with the rows: several of these generators exist mainly to
+    // warn about their own output.
     return rows + (data.caveat
         ? `<div class="prediction-note">${esc(data.caveat)}</div>` : '');
 }
@@ -625,7 +523,7 @@ const SOURCE_LABEL = { empireflippers: 'Empire Flippers', flippa: 'Flippa',
 // quarter's numbers entirely.
 const UNIVERSE_STALE = 105 * MS_DAY;
 
-const SPORT_LABEL = { swing_book: 'Swing book', mf_book: 'Magic Formula book',
+const FEED_LABEL = { swing_book: 'Swing book', mf_book: 'Magic Formula book',
                       funding_drift: 'Funding drift scan', contracts: 'Federal lanes scan',
                       stock_signals: 'Swing signals', weather_risk: 'Severe weather scan',
                       ad_capital: 'AD Capital scan', polymarket_btc: 'Polymarket BTC scan',
@@ -643,6 +541,17 @@ function esc(v) {
         { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
     ));
 }
+
+function extLink(url, text) {
+    return url
+        ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(text)}</a>`
+        : esc(text);
+}
+
+const pct = v => `${(Number(v) * 100).toFixed(1)}%`;
+const signedPct = v => (v >= 0 ? '+' : '') + (Number(v) * 100).toFixed(2) + '%';
+// Cents matter at paper size: whole-dollar rounding showed +$0.33 as +$0.
+const signedCents = v => (Number(v) >= 0 ? '+' : '-') + '$' + Math.abs(Number(v) || 0).toFixed(2);
 
 function formatStamp(dateStr) {
     const d = new Date(dateStr);
@@ -706,6 +615,23 @@ function note(cls, text) {
     return `<p class="prediction-none ${cls}">${esc(text)}</p>`;
 }
 
+// The row most lists are built from: a name and its facts on the left, a labelled
+// figure on the right. `sub` adds a line under the figure.
+function row(name, facts, label, value, cls, sub) {
+    return `
+            <div class="nba-game">
+                <div class="nba-matchup">
+                    <div class="nba-teams"><span class="pick-team">${esc(name)}</span></div>
+                    <div class="nba-meta">${esc(facts)}</div>
+                </div>
+                <div class="nba-pick">
+                    <div class="nba-pick-label">${esc(label)}</div>
+                    <div class="nba-confidence ${cls}">${esc(value)}</div>${sub == null ? '' : `
+                    <div class="nba-meta">${esc(sub)}</div>`}
+                </div>
+            </div>`;
+}
+
 // --- Renderers ---
 
 function renderTeamGames(data) {
@@ -747,16 +673,11 @@ function renderTeamGames(data) {
 // MLB reuses the team-game rows and adds the two things that matter for a
 // baseball slate: who is starting, and what the model's record actually is.
 function renderMlbGames(data) {
-    const withStarters = {
-        ...data,
-        games: data.games.map(g => {
-            const sp = [g.away_starter, g.home_starter].filter(Boolean);
-            if (sp.length !== 2) return g;
-            return { ...g, pred_total: g.pred_total,
-                     kickoff: g.kickoff, _starters: `${sp[0]} vs ${sp[1]}` };
-        }),
-    };
-    return renderMlbRecord(data.track_record) + renderTeamGames(withStarters);
+    const games = data.games.map(g => {
+        const sp = [g.away_starter, g.home_starter].filter(Boolean);
+        return sp.length === 2 ? { ...g, _starters: `${sp[0]} vs ${sp[1]}` } : g;
+    });
+    return renderMlbRecord(data.track_record) + renderTeamGames({ ...data, games });
 }
 
 function renderMlbRecord(tr) {
@@ -764,10 +685,8 @@ function renderMlbRecord(tr) {
         return `<div class="deal-record">Track record not established for this `
             + `season yet.</div>`;
     }
-    const pct = v => `${(Number(v) * 100).toFixed(1)}%`;
-    const verdict = tr.beats_baseline
-        ? `beats that baseline (McNemar p=${esc(String(tr.mcnemar_p_vs_baseline))})`
-        : `does NOT beat that baseline (McNemar p=${esc(String(tr.mcnemar_p_vs_baseline))})`;
+    const verdict = `${tr.beats_baseline ? 'beats' : 'does NOT beat'} that baseline `
+        + `(McNemar p=${esc(String(tr.mcnemar_p_vs_baseline))})`;
     let calib = '';
     // The confident picks are the number that looks good and is not an edge:
     // they are lopsided matchups a book prices at short odds, where break-even
@@ -820,11 +739,8 @@ function formatMoney(v) {
     return `$${Math.round(n)}`;
 }
 
-// The model explains 9.5% of rank variance. Publishing its picks without saying so
-// would be the misrepresentation, so the track record renders above the list and the
-// payload is refused by the validator if it quotes a record it cannot support.
 function renderBusinesses(data) {
-    const note = `
+    const guide = `
         <div class="deal-record">
             <strong>How to read this:</strong> the multiple is judged against a
             fair-value band for that listing's <em>earnings definition and size</em>,
@@ -849,9 +765,7 @@ function renderBusinesses(data) {
         }
         (Array.isArray(b.traits) ? b.traits : [])
             .filter(t => t !== 'online').forEach(t => facts.push(t));
-        const title = b.url
-            ? `<a href="${esc(b.url)}" target="_blank" rel="noopener noreferrer">${esc(b.title)}</a>`
-            : esc(b.title);
+        const title = extLink(b.url, b.title);
         return `
             <div class="nba-game">
                 <div class="nba-matchup">
@@ -872,16 +786,15 @@ function renderBusinesses(data) {
             </div>
         `;
     }).join('');
-    return note + rows;
+    return guide + rows;
 }
 
-
+// Rendered above the list: the picks are not published without their measured record.
 function renderTrackRecord(tr) {
     if (!tr) {
         return `<div class="deal-record">Track record not established yet -- `
             + `fewer than 30 flagged listings have resolved.</div>`;
     }
-    const pct = v => `${(Number(v) * 100).toFixed(1)}%`;
     return `
         <div class="deal-record">
             <strong>Measured track record:</strong>
@@ -913,9 +826,7 @@ function renderDeals(data) {
             facts.push(`${d.reno_scope} reno${d.reno_mid != null ? ` ~${formatMoney(d.reno_mid)}` : ''}`);
         }
         const addr = `${d.address}, ${d.city}, ${d.state} ${d.zip_code || ''}`.trim();
-        const title = d.url
-            ? `<a href="${esc(d.url)}" target="_blank" rel="noopener noreferrer">${esc(addr)}</a>`
-            : esc(addr);
+        const title = extLink(d.url, addr);
         return `
             <div class="nba-game">
                 <div class="nba-matchup">
@@ -937,11 +848,8 @@ function renderDeals(data) {
     return renderTrackRecord(data.track_record) + rows;
 }
 
-// The board is the only NESTED feed: each entry is a per-source section that carries
-// its own freshness and its own caveat. The caveat is rendered as part of the section
-// rather than tucked into a footnote, because several of these generators exist mainly
-// to warn about their own output -- funding-drift's own study found its ranking is
-// ~99% price momentum. A board that stripped that would be actively misleading.
+// The only NESTED feed: each entry is a per-source section with its own freshness and
+// its own caveat, rendered as part of the section rather than in a footnote.
 function renderOpportunities(data) {
     const sections = Array.isArray(data.sources) ? data.sources : [];
     const quiet = { stale: 'went quiet', missing: 'has not run yet', error: 'could not be read' };
@@ -952,9 +860,7 @@ function renderOpportunities(data) {
         let body;
         if (items.length) {
             body = items.map(o => {
-                const link = o.link
-                    ? `<a href="${esc(o.link)}" target="_blank" rel="noopener noreferrer">${esc(o.title)}</a>`
-                    : esc(o.title);
+                const link = extLink(o.link, o.title);
                 return `
                     <div class="nba-game">
                         <div class="nba-matchup">
@@ -1016,28 +922,20 @@ function renderIdeas(data) {
     }).join('');
 }
 
-// Both books render identically -- they differ in strategy, not in shape, and a second
-// renderer would be a second place for the "this is paper" framing to fall out of.
 function bookSlate(d) {
-    const pct = v => (v >= 0 ? '+' : '') + (Number(v) * 100).toFixed(2) + '%';
     const bits = [`${formatMoney(d.equity)} from ${formatMoney(d.starting_equity)}`];
-    if (d.return_pct != null) bits.push(pct(d.return_pct));
+    if (d.return_pct != null) bits.push(signedPct(d.return_pct));
     if (d.benchmark_return_pct != null) {
-        bits.push(`SPY ${pct(d.benchmark_return_pct)}`);
+        bits.push(`SPY ${signedPct(d.benchmark_return_pct)}`);
     }
-    if (d.excess_return_pct != null) bits.push(`${pct(d.excess_return_pct)} excess`);
-    if (d.ex_downtime) bits.push(`${pct(d.ex_downtime.return_pct)} ex-downtime`);
+    if (d.excess_return_pct != null) bits.push(`${signedPct(d.excess_return_pct)} excess`);
+    if (d.ex_downtime) bits.push(`${signedPct(d.ex_downtime.return_pct)} ex-downtime`);
     return bits.join(' | ');
 }
 
 // Topics ranked by BREADTH of coverage, not by volume and not by sentiment. A story
 // carried by forty outlets is a story; the same count from one outlet's feed is not.
-const NEWS_TONE = {
-    positive: 'confidence-high',
-    negative: 'confidence-low',
-    mixed: '',
-    unknown: '',
-};
+const NEWS_TONE = { positive: 'confidence-high', negative: 'confidence-low' };
 
 function renderNews(data) {
     const rows = data.topics.map(t => {
@@ -1071,9 +969,6 @@ function renderNews(data) {
     return rows + `<div class="prediction-note">${esc(data.caveat || '')}</div>`;
 }
 
-// Wallets ranked by what they made in the window. `edge` is the audit verdict on the
-// wallet's OWN full order flow, and "insufficient-history" is the common and honest
-// answer -- a wallet seen for a day cannot be graded, and saying so beats a number.
 // Null is a real state -- nothing decided yet -- and must not render as "0%".
 function pctOf(rate) {
     return rate == null ? '' : ` (${Math.round(Number(rate) * 100)}%)`;
@@ -1086,7 +981,9 @@ const WHALE_EDGE_LABEL = {
     'unprofitable-overall': 'loses money across its full record',
     'insufficient-history': 'too little history to grade',
 };
-
+// Wallets ranked by what they made in the window. `edge` is the audit verdict on the
+// wallet's OWN full order flow, and "insufficient-history" is the common and honest
+// answer -- a wallet seen for a day cannot be graded, and saying so beats a number.
 function renderWhales(data) {
     const rows = data.traders.map(t => {
         const roi = Number(t.net_roi);
@@ -1101,28 +998,18 @@ function renderWhales(data) {
             facts.push(`trades ${t.median_secs_before_close}s before close (median)`);
         }
         facts.push(WHALE_EDGE_LABEL[t.edge] || t.edge);
-        return `
-            <div class="nba-game">
-                <div class="nba-matchup">
-                    <div class="nba-teams"><span class="pick-team">${esc(t.wallet)}</span></div>
-                    <div class="nba-meta">${esc(facts.join(' | '))}</div>
-                </div>
-                <div class="nba-pick">
-                    <div class="nba-pick-label">Window</div>
-                    <div class="nba-confidence ${t.window_pnl >= 0 ? 'confidence-high' : 'confidence-low'}">${
-                        esc((t.window_pnl >= 0 ? '+' : '-') + formatMoney(Math.abs(t.window_pnl || 0)))}</div>
-                    <div class="nba-meta">${esc(`${(Number(t.win_rate) * 100).toFixed(1)}% wins, `
-                        + `${roi >= 0 ? '+' : ''}${(roi * 100).toFixed(1)}% ROI`)}</div>
-                </div>
-            </div>`;
+        return row(t.wallet, facts.join(' | '), 'Window',
+            (t.window_pnl >= 0 ? '+' : '-') + formatMoney(Math.abs(t.window_pnl || 0)),
+            t.window_pnl >= 0 ? 'confidence-high' : 'confidence-low',
+            `${(Number(t.win_rate) * 100).toFixed(1)}% wins, `
+                + `${roi >= 0 ? '+' : ''}${(roi * 100).toFixed(1)}% ROI`);
     }).join('');
     // The disclaimer is rendered from the payload, not written here, so the page cannot
     // drift from the finding it is reporting.
     return rows + `<div class="prediction-note">${esc(data.disclaimer || '')}</div>`;
 }
-
+// Every book renders identically -- they differ in strategy, not in shape.
 function renderBook(data) {
-    const pct = v => (v >= 0 ? '+' : '') + (Number(v) * 100).toFixed(2) + '%';
     const rows = data.positions.map(p => {
         const cls = p.return_pct >= 0 ? 'confidence-high' : 'confidence-low';
         const facts = [`${p.qty} sh at ${formatMoney(p.avg_entry)}`,
@@ -1139,9 +1026,8 @@ function renderBook(data) {
                 </div>
                 <div class="nba-pick">
                     <div class="nba-pick-label">Position</div>
-                    <div class="nba-confidence ${cls}">${esc(pct(p.return_pct))}</div>
-                    <div class="nba-meta">${esc((p.pnl >= 0 ? '+' : '-')
-                        + formatMoney(Math.abs(p.pnl)))}</div>
+                    <div class="nba-confidence ${cls}">${esc(signedPct(p.return_pct))}</div>
+                    <div class="nba-meta">${esc(formatSigned(p.pnl))}</div>
                 </div>
             </div>
         `;
@@ -1150,211 +1036,6 @@ function renderBook(data) {
         + `paper does not model queue position or partial fills, so this is a large `
         + `improvement on a backtest and it is still not what a real book would have `
         + `done. Not advice, and nothing here is traded with real money.</div>`;
-}
-
-// The strategy this tracks was backtested to NEGATIVE expectancy before it was ever
-// scheduled (1.29M triggers, 2021-2026). It runs forward anyway, in observe mode, to
-// gather out-of-sample evidence -- so the page has to lead with that rather than bury it,
-// or it becomes a portfolio site implying an edge that the author's own research denies.
-function olMoney(v) {
-    const n = Number(v) || 0;
-    return (n >= 0 ? '+' : '-') + formatMoney(Math.abs(n));
-}
-
-function olBrief(data) {
-    const b = data.brief;
-    // Three states, and they are NOT the same thing. The brief is built once in the
-    // pre-market window and there is no backfill, so a null brief means the window was
-    // missed entirely -- on 2026-09-15 a four-hour DNS outage covered all of it, and the
-    // session then opened at 13:25 ET with no brief and said nothing about it. Returning
-    // '' here was the silent drop the `!b.ok` branch below was written to prevent.
-    if (!b) {
-        return note('prediction-note', 'No pre-market brief for this session -- it is '
-            + 'built once before the open and was not built, so the screen below ran '
-            + 'unfiltered. Nothing was excluded that a brief might have excluded.');
-    }
-    if (!b.ok) {
-        // The brief is advisory and fails soft. Say so rather than showing nothing,
-        // so a silently-missing brief is distinguishable from a quiet one.
-        return note('prediction-note', 'Pre-market brief unavailable today; the session '
-            + 'ran on the mechanical screen alone.');
-    }
-    const ev = (b.events || []).map(e =>
-        `<li>${esc(e.time_et)} ET &mdash; <strong>${esc(e.name)}</strong> ${esc(e.detail)}</li>`
-    ).join('');
-    const ex = (b.exclusions || []).map(e =>
-        `<li><strong>${esc(e.symbol)}</strong> excluded (${esc(e.reason)}) &mdash; ${esc(e.detail)}</li>`
-    ).join('');
-    return `
-        <div class="nba-game">
-            <div class="nba-matchup">
-                <div class="nba-teams"><span class="pick-team">Pre-market read</span>
-                    <span class="idea-name">${esc(b.regime || '')}</span></div>
-                <div class="nba-meta">${esc(b.expectations || '')}</div>
-                ${ev ? `<div class="nba-meta"><ul>${ev}</ul></div>` : ''}
-                ${ex ? `<div class="nba-meta"><ul>${ex}</ul></div>`
-                     : '<div class="nba-meta">No names excluded.</div>'}
-            </div>
-        </div>`;
-}
-
-function olLevels(data) {
-    return (data.levels || []).map(l => {
-        const t = (data.trades || []).find(x => x.symbol === l.symbol);
-        const cls = t ? (t.status === 'rejected' ? 'confidence-low' : 'confidence-high')
-                      : 'confidence-med';
-        const state = t ? `${esc(t.status)} ${esc(t.side || '')}`.trim() : 'watching';
-        const facts = [`OR ${Number(l.or_low).toFixed(2)}-${Number(l.or_high).toFixed(2)}`,
-                       `${(Number(l.width_pct) * 100).toFixed(2)}% wide`,
-                       `gap ${l.gap_pct >= 0 ? '+' : ''}${(Number(l.gap_pct) * 100).toFixed(2)}%`];
-        // Where a break in each direction would be heading. Published before any trade
-        // exists, so the page shows the idea rather than only reporting it afterwards.
-        const aim = [];
-        if (l.target_long != null) {
-            aim.push(`up &rarr; ${Number(l.target_long).toFixed(2)} `
-                   + `(${esc(l.target_long_name)}, ${(Number(l.target_long_pct) * 100).toFixed(2)}%)`);
-        }
-        if (l.target_short != null) {
-            aim.push(`down &rarr; ${Number(l.target_short).toFixed(2)} `
-                   + `(${esc(l.target_short_name)}, ${(Number(l.target_short_pct) * 100).toFixed(2)}%)`);
-        }
-        return `
-            <div class="nba-game">
-                <div class="nba-matchup">
-                    <div class="nba-teams"><span class="pick-team">${esc(l.symbol)}</span></div>
-                    <div class="nba-meta">${esc(facts.join(' | '))}</div>
-                    ${aim.length ? `<div class="nba-meta">${aim.join(' &nbsp;|&nbsp; ')}</div>` : ''}
-                </div>
-                <div class="nba-pick">
-                    <div class="nba-pick-label">long above / short below</div>
-                    <div class="nba-confidence ${cls}">${Number(l.long_trigger).toFixed(2)}
-                        / ${Number(l.short_trigger).toFixed(2)}</div>
-                    <div class="nba-pick-label">${esc(state)}</div>
-                </div>
-            </div>`;
-    }).join('');
-}
-
-// What the bell decided for this position, and why. A close is as much a decision as a
-// hold, so both are shown -- a page that only reports holds makes the gate look like it
-// never fires.
-function olHoldNote(t) {
-    const h = t.hold_decision;
-    if (!h) return '';
-    const ev = h.event && h.event.kind && h.event.kind !== 'none'
-        ? ` [${esc(h.event.kind)}: ${esc(h.event.detail || '')}]` : '';
-    const label = h.hold ? 'held overnight' : 'closed at the bell';
-    return `<div class="nba-meta">${esc(label)} &mdash; ${esc(h.reason || '')}${ev}</div>`;
-}
-
-function olTrades(data) {
-    const taken = (data.trades || []).filter(t => t.status !== 'rejected');
-    if (!taken.length) return '';
-    const rows = taken.map(t => {
-        const pnl = t.realized_pnl != null ? t.realized_pnl : t.unrealized_pnl;
-        const settled = t.realized_pnl != null;
-        const cls = (pnl || 0) >= 0 ? 'confidence-high' : 'confidence-low';
-        const facts = [`${esc(t.side || '')} ${t.contracts || ''}x`,
-                       esc(t.option_symbol || ''),
-                       t.entry_fill != null ? `in ${Number(t.entry_fill).toFixed(2)}` : 'entry pending',
-                       t.exit_fill != null ? `out ${Number(t.exit_fill).toFixed(2)}` : ''].filter(Boolean);
-        const gate = t.rule_zero_passed ? 'Rule Zero passed' : 'Rule Zero FAILED';
-        // The exit plan was fixed before the order went in and is never revised, so the
-        // thesis shown here is the one the trade was actually taken on -- not a
-        // reconstruction after the outcome was known.
-        const plan = (t.plan_target != null && t.plan_stop != null)
-            ? `target ${Number(t.plan_target).toFixed(2)}`
-              + `${t.target_level ? ` (${esc(t.target_level)})` : ''}`
-              + ` &middot; stop ${Number(t.plan_stop).toFixed(2)}`
-              + `${t.reward_risk != null ? ` &middot; R:R ${Number(t.reward_risk).toFixed(2)}` : ''}`
-            : '';
-        return `
-            <div class="nba-game">
-                <div class="nba-matchup">
-                    <div class="nba-teams"><span class="pick-team">${esc(t.symbol)}</span>
-                        <span class="idea-name">${esc(t.exit_reason || t.status)}</span></div>
-                    <div class="nba-meta">${esc(facts.join(' | '))}</div>
-                    ${plan ? `<div class="nba-meta">${plan}</div>` : ''}
-                    ${t.thesis ? `<div class="nba-meta"><em>${esc(t.thesis)}</em></div>` : ''}
-                    ${olHoldNote(t)}
-                    <div class="nba-meta">${esc(gate)}</div>
-                </div>
-                <div class="nba-pick">
-                    <div class="nba-pick-label">${settled ? 'realised' : 'open mark'}</div>
-                    <div class="nba-confidence ${cls}">${olMoney(pnl)}</div>
-                </div>
-            </div>`;
-    }).join('');
-    return `<div class="prediction-note"><strong>Trades today</strong></div>` + rows;
-}
-
-function olPerformance(data) {
-    const p = data.performance || {};
-    if (!p.sessions) return '';
-    const rows = (p.history || []).slice().reverse().slice(0, 15).map(h => {
-        const cls = (h.realized_pnl || 0) >= 0 ? 'confidence-high' : 'confidence-low';
-        const bits = [`${h.taken || 0} taken`, `${h.closed || 0} closed`,
-                      `${h.watchlist || 0} levels`];
-        if (h.regime) bits.push(esc(h.regime));
-        return `
-            <div class="nba-game">
-                <div class="nba-matchup">
-                    <div class="nba-teams"><span class="pick-team">${esc(h.session)}</span></div>
-                    <div class="nba-meta">${esc(bits.join(' | '))}</div>
-                </div>
-                <div class="nba-pick">
-                    <div class="nba-pick-label">realised</div>
-                    <div class="nba-confidence ${cls}">${olMoney(h.realized_pnl)}</div>
-                </div>
-            </div>`;
-    }).join('');
-    const hit = p.hit_rate != null
-        ? `${(p.hit_rate * 100).toFixed(0)}% hit rate on ${p.closed} closed`
-        : `${p.closed || 0} closed &mdash; too few to quote a hit rate`;
-    const head = `<div class="prediction-note"><strong>Performance</strong> &mdash; `
-        + `${p.sessions} session${p.sessions === 1 ? '' : 's'} since ${esc(p.since)}, `
-        + `${p.trades || 0} trades taken, ${hit}. Realised ${olMoney(p.realized_pnl)}; `
-        + `equity ${formatMoney(p.equity)} from ${formatMoney(p.starting_equity)}.</div>`;
-    return head + rows;
-}
-
-// The strategy this tracks was backtested to NEGATIVE expectancy before it was ever
-// scheduled (1.29M triggers, 2021-2026). It runs forward anyway, in observe mode, to
-// gather out-of-sample evidence -- so the page leads with that rather than burying it,
-// or it becomes a portfolio implying an edge the author's own research denies.
-function renderOptionsLevels(data) {
-    const b = data.backtest || {};
-    const g = data.gate_split || {};
-    let gateLine = '';
-    if (g.conclusive) {
-        gateLine = ` Rule Zero split so far: ${olMoney(g.passed_avg)}/trade when the gate `
-                 + `passed (n=${g.passed_n}) against ${olMoney(g.failed_avg)} when it failed `
-                 + `(n=${g.failed_n}).`;
-    } else if ((g.passed_n || 0) + (g.failed_n || 0) > 0) {
-        gateLine = ` Too few closed trades (${(g.passed_n || 0) + (g.failed_n || 0)}) to say `
-                 + `whether the Rule Zero gate discriminates.`;
-    }
-    const findings = (b.findings || []).map(f =>
-        `<li><strong>${esc(f.constraint)}</strong> &mdash; ${esc(f.fix)}: ${esc(f.result)}</li>`
-    ).join('');
-    return olBrief(data) + olLevels(data) + olTrades(data) + olPerformance(data)
-        + (findings ? `<div class="prediction-note"><strong>What the backtest found</strong>`
-            + `<ul>${findings}</ul>Each fix is real and uncovers the next binding `
-            + `constraint; the total never crosses zero. That is what a strategy with no `
-            + `edge looks like from the inside.</div>` : '')
-        + `<div class="prediction-note">`
-        + `<strong>This strategy tested negative.</strong> A sweep of ${esc(b.sets_swept)} `
-        + `parameter sets over ${esc(b.triggers_tested)} opening-range breaks (2021-2026) put `
-        + `the signal at about ${esc(b.edge_pct)}% per trade against a ${esc(b.hurdle_pct)}% `
-        + `option cost hurdle &mdash; short by ${esc(b.shortfall)}. Longer holds do not rescue `
-        + `it; the edge stops at the closing bell. The book runs forward in observe mode to `
-        + `collect out-of-sample evidence, which means trades are taken whether or not the `
-        + `Rule Zero gate approves them, and the verdict is recorded either way.${gateLine}`
-        + ` Intraday only, flat by 15:50 ET, expiries four weeks or less. Levels are computed `
-        + `from consolidated data that arrives ${esc(data.data_lag_minutes)} minutes late, so `
-        + `this is a deliberately lagged record, not a live signal. Alpaca paper account, `
-        + `simulated fills, free-tier option quotes that are indicative rather than real `
-        + `NBBO. Not advice, and nothing here is traded with real money.</div>`;
 }
 
 function renderFunding(data) {
@@ -1392,10 +1073,6 @@ function renderFunding(data) {
 
 // --- Loader ---
 
-// opts.container / opts.stamp  -- render into different element ids (feed.html)
-// opts.full                    -- use the feed's fuller renderer where it has one
-// Returns the payload it rendered, or null. Callers on the detail page use that for
-// their own header; the home page ignores it.
 // One fetch per file per page load, shared by the cards and the live board. Resolves to
 // null for a 404 (never published) and rejects for anything else (could not be read).
 const _json = {};
@@ -1407,54 +1084,46 @@ function getJson(file) {
     }));
 }
 
-async function loadFeed(key, opts) {
-    opts = opts || {};
-    const cfg = SPORTS[key];
-    if (!cfg) return null;
+// opts.container / opts.stamp -- render into different element ids (feed.html)
+// opts.full                   -- every row, through the feed's fuller renderer if it has one
+// Returns the payload it rendered, or null.
+async function loadFeed(key, opts = {}) {
+    const cfg = FEEDS[key];
     const container = document.getElementById(opts.container || cfg.container);
     const stampEl = document.getElementById(opts.stamp || cfg.stamp);
     if (!container || !stampEl) return null;
 
-    const label = SPORT_LABEL[key];
+    const label = FEED_LABEL[key];
     const now = new Date();
 
-    let data = null;
-    // 404 and "the fetch blew up" are different facts and the page says different
-    // things about them. A feed whose file does not exist yet has never published --
-    // telling a reader it "may be down" invents an outage that is not happening.
-    let missing = false;
+    // A 404 and a failed fetch are different facts: a feed whose file does not exist
+    // has never published, and saying it "may be down" invents an outage.
+    let data = null, missing = false;
     try {
         data = await getJson(cfg.file);
-        if (data === null) { missing = true; throw new Error('404'); }
+        missing = data === null;
     } catch (e) {
         data = null;
     }
 
-    // A section feed carries the whole board; unwrap to the one source this panel is
-    // for, and adopt that section's OWN as_of. Using the board's generated_at here is
-    // exactly the bug the split was made to fix -- the aggregator is fresh whenever it
-    // last ran, regardless of how long ago the scanner beneath it stopped.
+    // A section feed carries the whole board; unwrap to this panel's source and adopt
+    // that section's OWN as_of. The board's generated_at is fresh whenever the
+    // aggregator last ran, however long ago the scanner beneath it stopped.
     if (data && cfg.section) {
         const sec = (data.sources || []).find(x => x && x.source === cfg.section);
         data = sec ? { ...sec, generated_at: sec.as_of || data.generated_at } : null;
-        if (!data) missing = true;
+        missing = !data;
     }
 
-    // A payload may override the built-in (approximate) season window. A feed with
-    // no season window at all (real estate) is never off-season.
+    // A payload may override the built-in (approximate) season window. A feed with no
+    // window at all is never off-season.
     const status = data && data.season_status;
-    const off = status ? status !== 'in_season'
-        : (cfg.season ? !inSeason(cfg.season, now) : false);
+    const off = status ? status !== 'in_season' : (cfg.season && !inSeason(cfg.season, now));
 
     if (off) {
-        // An unparseable next_season_start must fall back to the computed window --
-        // the old code called getFullYear() on the Invalid Date and published
-        // "resume when the season starts, early September NaN".
-        const override = data && data.next_season_start
-            ? parseIsoDay(data.next_season_start)
-            : null;
-        const usable = override && !isNaN(override);
-        const when = usable
+        // An unparseable next_season_start falls back to the computed window.
+        const override = data && data.next_season_start ? parseIsoDay(data.next_season_start) : null;
+        const when = override && !isNaN(override)
             ? formatDay(override)
             : `${cfg.season.startPhrase} ${nextSeasonStart(cfg.season, now).getFullYear()}`;
         stampEl.textContent = 'Off-season';
@@ -1464,15 +1133,10 @@ async function loadFeed(key, opts) {
     }
 
     if (!data) {
-        if (missing) {
-            stampEl.textContent = 'Not published yet';
-            container.innerHTML = note('prediction-pending',
-                `The ${label} has not published to this page yet.`);
-            return null;
-        }
-        stampEl.textContent = 'Unavailable';
-        container.innerHTML = note('prediction-error',
-            `Could not load the ${label} model output. The feed may be down.`);
+        stampEl.textContent = missing ? 'Not published yet' : 'Unavailable';
+        container.innerHTML = missing
+            ? note('prediction-pending', `The ${label} has not published to this page yet.`)
+            : note('prediction-error', `Could not load the ${label} model output. The feed may be down.`);
         return null;
     }
 
@@ -1493,26 +1157,17 @@ async function loadFeed(key, opts) {
     const age = now - generated;
     stampEl.textContent = `Updated: ${formatStamp(data.generated_at)}`;
 
-    // Stale handling differs by surface, and the difference is the whole point.
-    //
-    // The home page asserts "this is current", so it must NOT render stale numbers --
-    // presenting an old slate as today's is the failure this block was written for.
-    //
-    // A detail page asserts nothing of the kind: it is that model's own page, where the
-    // last run is the record of what was forecast and is worth keeping. So it renders
-    // the rows under an explicit archive banner instead of throwing them away, up to a
-    // much longer window (`archiveAfter`). Discarding a past forecast is also how a
-    // model's history quietly stops being auditable.
-    const stale = age > cfg.staleAfter;
+    // The home page asserts "this is current", so it never renders a stale run. A detail
+    // page is that model's own record: it keeps the last run under an archive banner,
+    // up to twelve times the staleness window.
     let archived = null;
-    if (stale) {
+    if (age > cfg.staleAfter) {
         stampEl.textContent = `Last published ${relativeAge(age)}`;
-        const archiveAfter = cfg.archiveAfter || (cfg.staleAfter * 12);
-        if (!opts.full || age > archiveAfter) {
+        if (!opts.full || age > cfg.staleAfter * 12) {
             container.innerHTML = note('prediction-stale',
                 `${label} ${cfg.noun} are out of date -- last published ${relativeAge(age)} `
                 + `(${formatStamp(data.generated_at)}). Showing nothing rather than a stale slate.`
-                + (opts.full ? '' : ' The full run is kept on this feed\u2019s own page.'));
+                + (opts.full ? '' : ' The full run is kept on this feed’s own page.'));
             return data;
         }
         archived = `This is the LAST PUBLISHED run, from ${formatStamp(data.generated_at)} `
@@ -1520,18 +1175,9 @@ async function loadFeed(key, opts) {
             + `not current, and it is not on the home page for that reason.`;
     }
 
-    // A warning sits ABOVE the content rather than replacing it. Suppressing a feed and
-    // failing to load one look identical to a reader; saying what is wrong with output
-    // that is still on screen tells them more than an empty panel with an excuse.
-    // The aggregator already decided this section's status and publishes NO items for
-    // anything past its own budget. Surface its words rather than second-guessing them.
-    //
-    // Match ONLY the health vocabulary (validate_predictions.py SOURCE_STATUS). `status`
-    // is not reserved: some feeds publish a session state there
-    // (armed/in_position/closed/no_session) and funding publishes ok/building_history.
-    // Treating any unrecognised value as a health failure suppressed both feeds entirely
-    // -- a book holding five live option positions rendered as "This scanner is not
-    // reporting" while its own slate() was already written to describe that exact state.
+    // The aggregator already decided a section's status and publishes no items past its
+    // own budget; surface its words. Match ONLY the health vocabulary: `status` is not
+    // reserved, and a domain state read as a health failure hides a healthy feed.
     const unhealthy = HEALTH_STATUS[data.status];
     if (unhealthy) {
         stampEl.textContent = data.status === 'missing'
@@ -1542,30 +1188,29 @@ async function loadFeed(key, opts) {
         return data;
     }
 
+    // Banners sit ABOVE the content rather than replacing it: a suppressed feed and one
+    // that failed to load look identical to a reader.
     const warned = cfg.warn ? cfg.warn(data, now) : null;
     const banner = (archived ? `<p class="prediction-banner prediction-archived">${esc(archived)}</p>` : '')
         + (warned ? `<p class="prediction-banner ${warned.cls}">${esc(warned.text)}</p>` : '');
 
     const items = data[cfg.listKey];
     if (!Array.isArray(items) || items.length === 0) {
-        // A feed may compute its empty message from the payload: "nothing to show" and
-        // WHY there is nothing to show are different statements, and the second one is
-        // the useful one.
-        const label = typeof cfg.emptyLabel === 'function'
-            ? cfg.emptyLabel(data) : cfg.emptyLabel;
-        container.innerHTML = banner + note('', label);
+        // A feed may compute its empty message from the payload: WHY there is nothing
+        // to show is the useful statement.
+        const empty = typeof cfg.emptyLabel === 'function' ? cfg.emptyLabel(data) : cfg.emptyLabel;
+        container.innerHTML = banner + note('', empty);
         return data;
     }
 
     const slate = cfg.slate ? cfg.slate(data) : '';
     const render = (opts.full && cfg.renderFull) ? cfg.renderFull : cfg.render;
     // The home page is an index: a preview of the top rows, the rest on the feed's page.
-    // The slate above is computed from the full list, so its counts stay true.
+    // The slate is computed from the full list, so its counts stay true.
     const hidden = opts.full ? 0 : items.length - PREVIEW_ROWS;
     const shown = hidden > 0 ? { ...data, [cfg.listKey]: items.slice(0, PREVIEW_ROWS) } : data;
     container.innerHTML = banner
         + (slate ? `<div class="prediction-slate">${esc(slate)}</div>` : '')
-        // The shape of the record at a glance; the full chart is on the feed's page.
         + (!opts.full && window.UI && Array.isArray(data.equity_curve)
             ? window.UI.spark(data.equity_curve.map(p => p.equity), 400, 44) : '')
         + render(shown)
@@ -1575,10 +1220,10 @@ async function loadFeed(key, opts) {
 }
 
 window.Predictions = {
-    FEEDS: SPORTS,
-    LABEL: SPORT_LABEL,
+    FEEDS,
+    LABEL: FEED_LABEL,
     load: loadFeed, getJson,
-    esc, note, formatStamp, formatDay, formatMoney, formatKickoff, fundDollars,
-    relativeAge, parseIsoDay, formatSigned,
-    MS_HOUR, MS_DAY,
+    esc, note, row, pct, signedPct, signedCents,
+    formatStamp, formatDay, formatMoney, formatSigned, formatKickoff, fundDollars, fundMoney,
+    relativeAge, parseIsoDay,
 };
