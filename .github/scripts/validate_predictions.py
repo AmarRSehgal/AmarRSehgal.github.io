@@ -128,6 +128,11 @@ SPECS = {
     'polymarket_whales': (('generated_at', 'window', 'markets', 'headline',
                            'disclaimer', 'traders'), 'traders',
                           ('wallet', 'trades', 'win_rate', 'net_roi', 'edge')),
+    # A technical scan of a fixed universe. `scanned` and `universe_size` are required so
+    # a run that priced too few names cannot pass as "nothing qualifies today".
+    'ad_capital': (('generated_at', 'as_of', 'universe_size', 'scanned', 'qualifying',
+                    'min_score', 'max_score', 'opportunities'), 'opportunities',
+                   ('ticker', 'price', 'score', 'signal')),
     'business_hunter': (('generated_at', 'sources', 'screened', 'scored', 'refused',
                          'flagged', 'businesses'), 'businesses',
                         ('title', 'source', 'url', 'asking_price', 'cash_flow',
