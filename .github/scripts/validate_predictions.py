@@ -1415,6 +1415,13 @@ def validate(sport, data, now=None):
     elif sport == 'f1':
         require_int('<payload>', 'year', data['year'])
         require_str('<payload>', 'race_name', data['race_name'])
+    elif sport == 'ad_capital':
+        scanned = require_int('<payload>', 'scanned', data['scanned'])
+        universe = require_int('<payload>', 'universe_size', data['universe_size'])
+        if not 0 < scanned <= universe:
+            raise Invalid(f'scanned={scanned} must be between 1 and universe_size={universe}')
+        if len(data['opportunities']) > require_int('<payload>', 'qualifying', data['qualifying']):
+            raise Invalid('more opportunities published than qualified')
     else:
         # Was an `else` that assumed F1, so every feed added after it was silently
         # checked against F1's top-level keys and failed on a missing 'year'. An
@@ -1460,6 +1467,10 @@ def validate(sport, data, now=None):
             check_business(where, item)
         elif sport == 'real_estate':
             check_deal(where, item)
+        elif sport == 'ad_capital':
+            require_str(where, 'ticker', item['ticker'])
+            if isinstance(item['score'], bool) or not isinstance(item['score'], (int, float)):
+                raise Invalid(f'{where}.score must be a number')
         elif sport == 'mlb':
             check_team_game(where, item, spread_required=False)
             check_game_result(where, item)
