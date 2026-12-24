@@ -1515,6 +1515,24 @@ const FULL = {
     mf_book: renderBookFull,
     stock_levels: renderBookFull,
 };
+const TREND = {
+    opportunities: [['opportunities', 'Opportunities listed', 'num']],
+    business_hunter: [['median_multiple', 'Median asking multiple', 'num']],
+    contracts: [['biddable', 'Biddable notices', 'num']],
+    polymarket_whales: [['called_profitable_rate', 'Called wallets profitable', 'rate'],
+                        ['baseline_profitable_rate', 'all active wallets', 'rate']],
+};
+
+function trendChart(key, data) {
+    const rows = (Array.isArray(data.history) ? data.history : []).filter(r => r && typeof r.date === 'string');
+    const series = TREND[key].filter(([f]) => rows.some(r => Number.isFinite(r[f])))
+        .map(([f, name]) => ({ name, values: rows.map(r => r[f]) }));
+    if (rows.length < 2 || !series.length) return '';
+    return '<h2 class="feed-sub feed-sub-spaced">History</h2>'
+        + UI.chart({ labels: rows.map(r => r.date), series, fmt: TREND[key][0][2], zero: false,
+                     title: `${series.map(s => s.name).join(' and ')} by day` });
+}
+Object.keys(TREND).forEach(key => { FULL[key] = d => P.FEEDS[key].render(d) + trendChart(key, d); });
 Object.keys(FULL).forEach(key => { P.FEEDS[key].renderFull = FULL[key]; });
 
 async function boot() {

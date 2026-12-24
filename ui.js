@@ -19,6 +19,7 @@
         pct: v => `${v >= 0 ? '+' : '−'}${Math.abs(v * 100).toFixed(1)}%`,
         rate: v => `${(v * 100).toFixed(0)}%`,
         usd: v => `${v < 0 ? '−' : ''}$${Math.round(Math.abs(v)).toLocaleString('en-US')}`,
+        num: v => (Math.abs(v) < 100 ? +v.toFixed(2) : Math.round(v)).toLocaleString('en-US'),
     };
 
     // ---- sparkline: shape only, no axes; the number beside it carries the value ----
