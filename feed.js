@@ -315,15 +315,16 @@ const PROJECTS = {
         what: 'A pick and a predicted spread for every game on today’s schedule, '
             + 'refreshed each morning once the previous night has been finalised.',
         how: 'Margin-adjusted Elo plus rolling five, ten and twenty-game team four-factor '
-            + 'stats, rest days and win streak, fed to a LightGBM classifier. Player '
-            + 'injury impact is the only enhanced feature that survived ablation testing '
-            + '— schedule and travel features cost 1.1% accuracy and were removed, and '
-            + 'matchup history added noise.',
-        data: 'ESPN public API. 5,400 games and 90,000+ player box scores held locally.',
-        limits: 'Backtested at 65.5% over 1,075 games of the 2025-26 season, and 77.1% on '
-            + 'the subset it called at 70%+ confidence. That high-confidence number is '
-            + 'mostly lopsided matchups a book also prices short, not an edge over the '
-            + 'price. Model output, not a betting recommendation.',
+            + 'stats, rest days and win streak, fed to a LightGBM classifier. Its probability is not '
+            + 'published raw: a logistic layer, fit on predictions the classifier made for '
+            + 'games it had not seen, weighs it against Elo, because the raw number rated '
+            + 'its 70%+ picks at 80% and they won 75%. Player injury impact is the only '
+            + 'enhanced feature that survived ablation testing.',
+        data: 'ESPN public API. 5,900 games and 129,000+ player box scores held locally.',
+        limits: 'Walk-forward over 4,344 games since 2023 it picks 64.9% of winners, level with '
+            + 'plain Elo (65.0%): the classifier improves the probabilities, not the picks. '
+            + 'Picks rated 70%+ won 79.4% against 78.8% stated, mostly lopsided matchups a '
+            + 'book also prices short. Model output, not a betting recommendation.',
     },
     mlb: {
         title: 'MLB Moneyline Picks',
@@ -725,10 +726,8 @@ const NO_RECORD = {
        + 'reference: -$130 over ~4,400 paper fills, all of it in exits that crossed the spread.',
     weather_risk: 'Severe-weather outcomes are scored against NOAA Storm Events after the '
        + 'fact, but the job is currently off and no forecast has been graded.',
-    nba: 'The 2025-26 backtest scored 65.5% over 1,075 games, and 77.1% on picks it '
-       + 'called at 70%+ confidence -- but that is a backtest held in the repo, not an '
-       + 'out-of-sample record of the picks published here, so it is not quoted as one. '
-       + 'The NBA season restarts in late October; a live record starts accruing then.',
+    nba: 'No published pick has been graded yet. Backtests are held in the repo and are '
+       + 'not quoted here as a record.',
     news: 'Nothing to measure: this reports what is being covered, and coverage is an '
        + 'observation rather than a forecast. There is no call here to be graded. The '
        + 'sentiment direction is deliberately not scored either \u2014 VADER mis-reads '
@@ -1268,6 +1267,42 @@ const SESSIONS = {
     mf_book: curveSessions,
 };
 
+// Stated probability against outcome for the picks already played. Any feed whose
+// published_record carries `calibration` gets this panel.
+function calibrationPanel(data) {
+    const c = (data.published_record || {}).calibration;
+    if (!c || !Array.isArray(c.buckets) || !c.buckets.length) return '';
+    const pct = x => `${(x * 100).toFixed(0)}%`;
+    const row = (when, facts, r) => {
+        const gap = (r.won - r.stated) * 100;
+        return `
+            <div class="nba-game">
+                <div class="nba-matchup">
+                    <div class="nba-teams"><span class="pick-team">${P.esc(when)}</span></div>
+                    <div class="nba-meta">${P.esc(facts)}</div>
+                </div>
+                <div class="nba-pick">
+                    <div class="nba-pick-label">Won</div>
+                    <div class="nba-confidence ${gap >= 0 ? 'confidence-high' : 'confidence-low'}">${pct(r.won)}</div>
+                    <div class="nba-meta">${gap >= 0 ? '+' : ''}${gap.toFixed(1)} pts vs stated</div>
+                </div>
+            </div>`;
+    };
+    let rows = c.buckets.map(b => row(`Picks rated ${b.bucket}`,
+        `${b.n} games | stated ${pct(b.stated)} on average`, b)).join('');
+    if (c.since) rows += row(`Since calibration (${c.calibrated_from})`,
+        `${c.since.n} games | stated ${pct(c.since.stated)} on average`, c.since);
+    const m = c.vs_market;
+    if (m) rows += row('Against the bookmaker', `${m.n} priced picks | model stated `
+        + `${pct(m.model)}, the price implied ${pct(m.market)}`, { won: m.won, stated: m.model });
+    return '<h2 class="feed-sub">Calibration</h2>'
+        + `<div class="prediction-content">${rows}`
+        + '<div class="prediction-note">A pick rated 70% should win about 70% of the time. '
+        + 'Each row compares what the published picks said with what happened. Picks '
+        + `before ${P.esc(c.calibrated_from)} carried the model\u2019s raw probability; later `
+        + 'ones are calibrated on out-of-sample predictions first.</div></div>';
+}
+
 function sessionsPanel(key, data) {
     const build = SESSIONS[key];
     const h = build ? build(data) : null;
@@ -1599,7 +1634,7 @@ async function boot() {
         factsEl.innerHTML = factsPanel(key, data, cfg);
         const hist = historyPanel(key, data);
         if (hist) histEl.innerHTML = hist; else histEl.remove();
-        const sess = sessionsPanel(key, data);
+        const sess = calibrationPanel(data) + sessionsPanel(key, data);
         if (sess) sessEl.innerHTML = sess; else sessEl.remove();
     } else {
         factsEl.remove();
