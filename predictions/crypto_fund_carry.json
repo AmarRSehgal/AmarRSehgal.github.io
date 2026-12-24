@@ -1,18 +1,19 @@
 {
- "generated_at": "2026-12-24T23:00:17.832728+00:00",
+ "generated_at": "2026-12-24T23:45:29.526930+00:00",
  "fund": "carry",
  "paper": true,
  "strategy": "Cross-exchange funding carry: long one venue, short the same coin on another, collect the funding gap",
  "started": "2026-11-24",
  "starting_equity": 13000.0,
- "equity": 9915.51,
- "return_pct": -0.237268,
- "realized_pnl": 2911.0,
- "unrealized_pnl": -5995.48,
- "funding_pnl": 8811.11,
- "fees": 5855.94,
- "open_positions": 8,
- "closed_trades": 494,
+ "equity": 9808.69,
+ "return_pct": -0.245485,
+ "realized_pnl": -3200.09,
+ "unrealized_pnl": 8.78,
+ "funding_pnl": 8811.15,
+ "basis_pnl": -6135.58,
+ "fees": 5866.88,
+ "open_positions": 10,
+ "closed_trades": 496,
  "params": {
   "per_venue": 1000.0,
   "venues": 12,
@@ -743,13 +744,21 @@
   {
    "date": "2026-12-24 23:00",
    "equity": 9915.49
+  },
+  {
+   "date": "2026-12-24 23:45",
+   "equity": 9808.65
   }
  ],
+ "benchmark": {
+  "name": "BTC buy and hold",
+  "curve": []
+ },
  "daily": [
   {
    "date": "2026-12-24",
-   "equity": 9915.49,
-   "pnl": -78.95
+   "equity": 9808.65,
+   "pnl": -185.79
   },
   {
    "date": "2026-12-23",
@@ -904,196 +913,323 @@
  ],
  "positions": [
   {
-   "coin": "KAT",
-   "legs": "long OKX / short Crypto.com",
-   "side": null,
-   "margin": 2000.0,
-   "funding": 21.36,
-   "pnl": -6.72
-  },
-  {
-   "coin": "CAP",
-   "legs": "long Lighter / short Gate",
-   "side": null,
-   "margin": 2000.0,
-   "funding": 0.96,
-   "pnl": -43.96
-  },
-  {
    "coin": "BTW",
    "legs": "long KuCoin / short Aster",
    "side": null,
    "margin": 2000.0,
-   "funding": 389.93,
-   "pnl": -73.07
+   "notional": 3000.0,
+   "funding": 4.38,
+   "basis": -60.85,
+   "fees": 31.17,
+   "pnl": -87.64,
+   "held_hours": 82.8
+  },
+  {
+   "coin": "H100",
+   "legs": "long OKX / short Lighter",
+   "side": null,
+   "margin": 1981.86,
+   "notional": 2972.8,
+   "funding": 0.03,
+   "basis": -12.07,
+   "fees": 1.49,
+   "pnl": -13.52,
+   "held_hours": 0.0
   },
   {
    "coin": "KAITO",
    "legs": "long Lighter / short Pacifica",
    "side": null,
    "margin": 1385.7,
-   "funding": 0.81,
-   "pnl": -6.91
+   "notional": 2078.55,
+   "funding": 1.23,
+   "basis": -22.41,
+   "fees": 1.04,
+   "pnl": -22.23,
+   "held_hours": 41.8
+  },
+  {
+   "coin": "KSM",
+   "legs": "long Gate / short Crypto.com",
+   "side": null,
+   "margin": 1351.56,
+   "notional": 2027.34,
+   "funding": 0.0,
+   "basis": -1.93,
+   "fees": 2.53,
+   "pnl": -4.46,
+   "held_hours": 0.0
   },
   {
    "coin": "NVD",
    "legs": "long HTX / short Bitget",
    "side": null,
    "margin": 962.29,
-   "funding": 0.0,
-   "pnl": 9.03
+   "notional": 1443.44,
+   "funding": 0.03,
+   "basis": 14.19,
+   "fees": 0.67,
+   "pnl": 13.54,
+   "held_hours": 6.8
   },
   {
    "coin": "GALA",
    "legs": "long Bitget / short Hyperliquid",
    "side": null,
    "margin": 691.03,
-   "funding": -0.02,
-   "pnl": 4.89
+   "notional": 1036.55,
+   "funding": -0.01,
+   "basis": 7.34,
+   "fees": 2.48,
+   "pnl": 4.85,
+   "held_hours": 4.8
   },
   {
    "coin": "KORU",
-   "legs": "long GRVT / short Bitget",
+   "legs": "long Crypto.com / short Bitget",
    "side": null,
    "margin": 346.67,
-   "funding": 20.25,
-   "pnl": -22.41
+   "notional": 520.01,
+   "funding": 0.0,
+   "basis": -1.63,
+   "fees": 0.65,
+   "pnl": -2.28,
+   "held_hours": 0.0
+  },
+  {
+   "coin": "RUNE",
+   "legs": "long Crypto.com / short Gate",
+   "side": null,
+   "margin": 283.63,
+   "notional": 425.45,
+   "funding": 0.0,
+   "basis": -0.35,
+   "fees": 0.53,
+   "pnl": -0.88,
+   "held_hours": 0.0
+  },
+  {
+   "coin": "KAT",
+   "legs": "long OKX / short Crypto.com",
+   "side": null,
+   "margin": 18.14,
+   "notional": 27.2,
+   "funding": 10.75,
+   "basis": -24.24,
+   "fees": 9.47,
+   "pnl": -22.96,
+   "held_hours": 40.8
   },
   {
    "coin": "FF",
    "legs": "long Lighter / short Gate",
    "side": null,
    "margin": 18.14,
+   "notional": 27.2,
    "funding": -0.03,
-   "pnl": -1.01
+   "basis": 0.15,
+   "fees": 1.21,
+   "pnl": -1.09,
+   "held_hours": 2.8
   }
  ],
  "closes": [
   {
-   "date": null,
-   "coin": "JELLYJELLY",
-   "what": "voided: legs not priced as one coin",
-   "pnl": 3.66
+   "date": "2026-12-24",
+   "coin": "ONE",
+   "what": "closed: dropped out of the ranking",
+   "pnl": 22.15
   },
   {
-   "date": null,
-   "coin": "BERA",
-   "what": "voided: legs not priced as one coin",
-   "pnl": 0.01
-  },
-  {
-   "date": null,
+   "date": "2026-12-24",
    "coin": "INIT",
    "what": "voided: legs not priced as one coin",
-   "pnl": 81.43
+   "pnl": -0.72
   },
   {
-   "date": null,
+   "date": "2026-12-24",
    "coin": "INIT",
    "what": "voided: legs not priced as one coin",
-   "pnl": 44.46
+   "pnl": 16.01
   },
   {
-   "date": null,
-   "coin": "ARC",
-   "what": "voided: legs not priced as one coin",
-   "pnl": 17.01
-  },
-  {
-   "date": null,
-   "coin": "INIT",
-   "what": "voided: legs not priced as one coin",
-   "pnl": 3.93
-  },
-  {
-   "date": null,
-   "coin": "WEN",
-   "what": "voided: legs not priced as one coin",
-   "pnl": 2.1
-  },
-  {
-   "date": null,
-   "coin": "INIT",
-   "what": "voided: legs not priced as one coin",
-   "pnl": -6.6
-  },
-  {
-   "date": null,
-   "coin": "INIT",
-   "what": "voided: legs not priced as one coin",
-   "pnl": -6.6
-  },
-  {
-   "date": null,
-   "coin": "INIT",
-   "what": "voided: legs not priced as one coin",
-   "pnl": 31.08
-  },
-  {
-   "date": null,
-   "coin": "INIT",
-   "what": "voided: legs not priced as one coin",
-   "pnl": -1.02
-  },
-  {
-   "date": null,
-   "coin": "INIT",
-   "what": "voided: legs not priced as one coin",
-   "pnl": -4.16
-  },
-  {
-   "date": null,
-   "coin": "INIT",
-   "what": "voided: legs not priced as one coin",
-   "pnl": 42.92
-  },
-  {
-   "date": null,
-   "coin": "SECZ",
-   "what": "voided: legs not priced as one coin",
-   "pnl": -0.23
-  },
-  {
-   "date": null,
-   "coin": "INIT",
-   "what": "voided: legs not priced as one coin",
-   "pnl": 41.01
-  },
-  {
-   "date": null,
-   "coin": "INIT",
-   "what": "voided: legs not priced as one coin",
-   "pnl": 2.26
-  },
-  {
-   "date": null,
-   "coin": "LGELECTRONICS",
-   "what": "voided: legs not priced as one coin",
-   "pnl": 4.78
-  },
-  {
-   "date": null,
-   "coin": "INIT",
-   "what": "voided: legs not priced as one coin",
-   "pnl": 15.99
-  },
-  {
-   "date": null,
+   "date": "2026-12-24",
    "coin": "TOSHI",
    "what": "voided: legs not priced as one coin",
    "pnl": 5.59
   },
   {
-   "date": null,
+   "date": "2026-12-24",
+   "coin": "ANDD",
+   "what": "closed: dropped out of the ranking",
+   "pnl": -31.99
+  },
+  {
+   "date": "2026-12-24",
+   "coin": "BABY",
+   "what": "closed: dropped out of the ranking",
+   "pnl": -61.86
+  },
+  {
+   "date": "2026-12-24",
+   "coin": "GTLB",
+   "what": "closed: dropped out of the ranking",
+   "pnl": 0.54
+  },
+  {
+   "date": "2026-12-24",
+   "coin": "INIT",
+   "what": "closed: dropped out of the ranking",
+   "pnl": -4.07
+  },
+  {
+   "date": "2026-12-24",
+   "coin": "XTEN",
+   "what": "closed: dropped out of the ranking",
+   "pnl": 340.99
+  },
+  {
+   "date": "2026-12-24",
+   "coin": "CYPH",
+   "what": "closed: dropped out of the ranking",
+   "pnl": -69.84
+  },
+  {
+   "date": "2026-12-24",
+   "coin": "BWET",
+   "what": "closed: dropped out of the ranking",
+   "pnl": -159.1
+  },
+  {
+   "date": "2026-12-24",
+   "coin": "ARPA",
+   "what": "closed: dropped out of the ranking",
+   "pnl": -21.94
+  },
+  {
+   "date": "2026-12-24",
    "coin": "H100",
    "what": "voided: legs not priced as one coin",
-   "pnl": 134.34
+   "pnl": -26.16
+  },
+  {
+   "date": "2026-12-24",
+   "coin": "ANUU",
+   "what": "closed: dropped out of the ranking",
+   "pnl": -21.65
+  },
+  {
+   "date": "2026-12-24",
+   "coin": "KSM",
+   "what": "closed: dropped out of the ranking",
+   "pnl": -29.57
+  },
+  {
+   "date": "2026-12-24",
+   "coin": "TOSHI",
+   "what": "closed: dropped out of the ranking",
+   "pnl": 0.58
+  },
+  {
+   "date": "2026-12-24",
+   "coin": "RUNE",
+   "what": "closed: dropped out of the ranking",
+   "pnl": -29.39
+  },
+  {
+   "date": "2026-12-24",
+   "coin": "FOLKS",
+   "what": "closed: dropped out of the ranking",
+   "pnl": -31.62
+  },
+  {
+   "date": "2026-12-24",
+   "coin": "KORU",
+   "what": "closed: dropped out of the ranking",
+   "pnl": -22.91
+  },
+  {
+   "date": "2026-12-24",
+   "coin": "CAP",
+   "what": "closed: dropped out of the ranking",
+   "pnl": -87.4
   }
  ],
+ "edge_test": {
+  "trades": 496,
+  "win_rate": 0.5484,
+  "funding_per_trade": 17.73,
+  "basis_per_trade": -12.16,
+  "gross_per_trade": 5.57,
+  "gross_t": 2.05,
+  "fee_per_trade": 11.73,
+  "net_per_trade": -6.16,
+  "verdict": "gross edge is positive but smaller than fees"
+ },
+ "risk": {
+  "days": 31,
+  "daily_vol_pct": 2.326,
+  "sharpe_annualized": -7.21,
+  "max_drawdown_pct": -27.57,
+  "worst_day_pct": -6.97
+ },
+ "exposure": {
+  "venue_limit": 1000.0,
+  "venues": [
+   {
+    "venue": "Lighter",
+    "capital": 1692.85
+   },
+   {
+    "venue": "KuCoin",
+    "capital": 1000.0
+   },
+   {
+    "venue": "Aster",
+    "capital": 1000.0
+   },
+   {
+    "venue": "OKX",
+    "capital": 1000.0
+   },
+   {
+    "venue": "Crypto.com",
+    "capital": 1000.0
+   },
+   {
+    "venue": "Bitget",
+    "capital": 1000.0
+   },
+   {
+    "venue": "Gate",
+    "capital": 826.66
+   },
+   {
+    "venue": "Pacifica",
+    "capital": 692.85
+   },
+   {
+    "venue": "HTX",
+    "capital": 481.15
+   },
+   {
+    "venue": "Hyperliquid",
+    "capital": 345.52
+   }
+  ],
+  "gross_notional": 27117.07,
+  "largest_position_pct": 20.39
+ },
+ "funding_forecast": {
+  "since": "2026-12-24",
+  "forecast": 31.11,
+  "settled": 0.0,
+  "capture": 0.0
+ },
  "settlement": {
-  "real": 11425,
-  "estimated": 3337,
-  "note": "Funding is settled from each venue's own history; Lighter publishes none, so its legs use the last seen rate. Routes whose legs are more than 3% apart are never opened. No liquidations: margin is assumed to be moved between venues as needed, so hedged pairs are never force-closed."
+  "real": 11438,
+  "estimated": 3340,
+  "note": "Funding is settled from each venue's own history; Lighter publishes none, so its legs use the last seen rate. Routes whose legs are more than 3% apart are never opened. No liquidations: margin is assumed to be moved between venues as needed, so hedged pairs are never force-closed. Entries, exits and resizes pay taker fees at the quoted bid/ask; depth at the traded size is not checked."
  },
  "asleep_hours": 105.3,
  "excluded_hours": 0
