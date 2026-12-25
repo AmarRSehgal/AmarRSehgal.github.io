@@ -1,24 +1,58 @@
 {
-  "generated_at": "2026-12-24T23:32:48Z",
+  "generated_at": "2026-12-25T07:26:14Z",
   "sources": [
     {
       "source": "ad_capital",
       "label": "AD Capital universe scan",
-      "status": "empty",
-      "as_of": "2026-12-24T01:30:21Z",
-      "age_hours": 22.0,
-      "count": 0,
-      "caveat": "A mechanical factor scan of a 374-name universe, not a recommendation. The stop and target are volatility-sized bands, not predictions, and nothing here has had a fundamental read. The paper book running this signal is 6.15pp behind SPY since 2026-04-13 (0.06% vs 6.21%).",
-      "note": "Scan ran and found nothing that cleared the bar.",
-      "opportunities": [],
-      "new_count": 0
+      "status": "fresh",
+      "as_of": "2026-12-24T23:42:36Z",
+      "age_hours": 7.7,
+      "count": 10,
+      "caveat": "A mechanical factor scan of a 374-name universe, not a recommendation. The stop and target are volatility-sized bands, not predictions, and nothing here has had a fundamental read. The paper book running this signal is 6.39pp behind SPY since 2026-04-13 (1.5% vs 7.89%).",
+      "note": null,
+      "opportunities": [
+        {
+          "title": "CHTR - Communication Services",
+          "detail": "$184.47, stop 142.05 / target 269.32",
+          "metric_value": 5.5120000000000005,
+          "metric_display": "5/6 factors",
+          "link": null,
+          "rank": 1,
+          "source": "ad_capital",
+          "first_seen": "2026-12-25T07:26:14Z",
+          "new": true
+        },
+        {
+          "title": "BILL - Technology",
+          "detail": "$61.71, stop 59.24 / target 66.65",
+          "metric_value": 5.438,
+          "metric_display": "5/6 factors",
+          "link": null,
+          "rank": 2,
+          "source": "ad_capital",
+          "first_seen": "2026-11-27T05:30:05Z",
+          "new": true
+        },
+        {
+          "title": "REGN - Healthcare",
+          "detail": "$1049.51, stop 945.03 / target 1258.46",
+          "metric_value": 5.392,
+          "metric_display": "5/6 factors",
+          "link": null,
+          "rank": 3,
+          "source": "ad_capital",
+          "first_seen": "2026-12-25T07:26:14Z",
+          "new": true
+        }
+      ],
+      "new_count": 3
     },
     {
       "source": "funding_drift",
       "label": "Perp funding vs realized drift",
       "status": "fresh",
       "as_of": "2026-12-24T16:15:07Z",
-      "age_hours": 7.3,
+      "age_hours": 15.2,
       "count": 15,
       "caveat": "An observation, NOT a trade recommendation. This repo's own study found the ranking is ~99% price momentum (rank correlation 0.996 with plain return) and that the convergence reading of the funding term is backwards.",
       "note": null,
@@ -62,62 +96,28 @@
     {
       "source": "crypto_arb",
       "label": "Cross-exchange crypto arbs",
-      "status": "fresh",
-      "as_of": "2026-12-24T21:14:35Z",
-      "age_hours": 2.3,
-      "count": 3,
+      "status": "stale",
+      "as_of": "2026-12-24T23:37:11Z",
+      "age_hours": 7.8,
+      "count": 0,
       "caveat": "Observed, not executed. Each row is a spread that EXISTED between two venues for a few seconds of a 4-minute scan -- it is not a fill. Capturing it needs inventory already sitting on both venues, and the transfer time between them is far longer than the spread lasted.",
-      "note": null,
-      "opportunities": [
-        {
-          "title": "DOGE  MEXC -> KuCoin",
-          "detail": "spot | 24.2bp gross less 15.0bp fees | $391 at the touch | lived 4.5s | 1.9% of the scan",
-          "metric_value": 9.23,
-          "metric_display": "+9.2bp net",
-          "link": null,
-          "rank": 1,
-          "source": "crypto_arb",
-          "first_seen": "2026-12-24T17:30:05Z",
-          "new": true
-        },
-        {
-          "title": "DOGE  HTX -> KuCoin",
-          "detail": "spot | 36.9bp gross less 30.0bp fees | $383 at the touch | lived 9.2s | 3.9% of the scan",
-          "metric_value": 6.92,
-          "metric_display": "+6.9bp net",
-          "link": null,
-          "rank": 2,
-          "source": "crypto_arb",
-          "first_seen": "2026-12-24T23:30:05Z",
-          "new": true
-        },
-        {
-          "title": "DOGE  LBank -> KuCoin",
-          "detail": "spot | 26.2bp gross less 20.0bp fees | $382 at the touch | lived 3.2s | 1.4% of the scan",
-          "metric_value": 6.2,
-          "metric_display": "+6.2bp net",
-          "link": null,
-          "rank": 3,
-          "source": "crypto_arb",
-          "first_seen": "2026-12-24T23:30:05Z",
-          "new": true
-        }
-      ],
-      "new_count": 3
+      "note": "Last scan was 8h ago, past this source's 6h budget. Showing nothing rather than passing it off as current.",
+      "opportunities": [],
+      "new_count": 0
     },
     {
       "source": "funding_rate_arb",
       "label": "Funding-rate carry",
       "status": "fresh",
-      "as_of": "2026-12-24T23:00:15Z",
-      "age_hours": 0.5,
+      "as_of": "2026-12-25T00:00:16Z",
+      "age_hours": 7.4,
       "count": 8,
       "caveat": "Quoted APRs annualize the CURRENT funding rate, which reprices every few hours. They are not a return you can lock in, and they ignore execution, borrow limits and the capital tied up on both legs.",
       "note": null,
       "opportunities": [
         {
           "title": "INIT  OKX / Aster",
-          "detail": "long OKX perp, short Aster perp | annualises to ~5,804% | round trip 67bp | positive in 24/24 scans",
+          "detail": "long OKX perp, short Aster perp | annualises to ~5,804% | round trip 64bp | positive in 24/24 scans",
           "metric_value": 5.30057,
           "metric_display": "+5.301% per 8h hold",
           "link": null,
@@ -128,7 +128,7 @@
         },
         {
           "title": "INIT  Hyperliquid / Aster",
-          "detail": "long Hyperliquid perp, short Aster perp | annualises to ~3,617% | round trip 68bp | positive in 24/24 scans",
+          "detail": "long Hyperliquid perp, short Aster perp | annualises to ~3,617% | round trip 65bp | positive in 24/24 scans",
           "metric_value": 3.30307,
           "metric_display": "+3.303% per 8h hold",
           "link": null,
@@ -155,17 +155,17 @@
       "source": "magic_formula",
       "label": "Magic Formula screen",
       "status": "fresh",
-      "as_of": "2026-12-21T16:00:38Z",
-      "age_hours": 79.5,
+      "as_of": "2026-12-24T23:47:08Z",
+      "age_hours": 7.7,
       "count": 10,
       "caveat": "A mechanical rank of a hand-pasted universe. It says nothing about whether the business is sound, and nothing here is advice.",
       "note": null,
       "opportunities": [
         {
           "title": "ABUS - Arbutus Biopharma Corporation",
-          "detail": "ROC 248.6% | $624.7M | Healthcare",
+          "detail": "ROC 248.6% | $605.5M | Healthcare",
           "metric_value": -1.0,
-          "metric_display": "EY 73.6%",
+          "metric_display": "EY 81.1%",
           "link": null,
           "rank": 1,
           "source": "magic_formula",
@@ -173,21 +173,21 @@
           "new": false
         },
         {
-          "title": "AFMJF - Alphamin Resources Corp.",
-          "detail": "ROC 95.3% | $1.0B | Basic Materials",
+          "title": "SNDK - Sandisk Corporation",
+          "detail": "ROC 282.6% | $99.6B | Technology",
           "metric_value": -2.0,
-          "metric_display": "EY 50.3%",
+          "metric_display": "EY 23.5%",
           "link": null,
           "rank": 2,
           "source": "magic_formula",
-          "first_seen": "2026-09-26T04:30:04Z",
-          "new": false
+          "first_seen": "2026-12-25T07:26:14Z",
+          "new": true
         },
         {
-          "title": "IRWD - Ironwood Pharmaceuticals, Inc.",
-          "detail": "ROC 575.3% | $1.1B | Healthcare",
+          "title": "AFMJF - Alphamin Resources Corp.",
+          "detail": "ROC 95.3% | $1.1B | Basic Materials",
           "metric_value": -3.0,
-          "metric_display": "EY 19.9%",
+          "metric_display": "EY 45.5%",
           "link": null,
           "rank": 3,
           "source": "magic_formula",
@@ -195,14 +195,14 @@
           "new": false
         }
       ],
-      "new_count": 0
+      "new_count": 1
     },
     {
       "source": "real_estate",
       "label": "Real estate deal screen",
       "status": "fresh",
-      "as_of": "2026-12-20T16:12:43Z",
-      "age_hours": 103.3,
+      "as_of": "2026-12-24T23:44:14Z",
+      "age_hours": 7.7,
       "count": 12,
       "caveat": "Discounts are against comparable-sale estimates, not appraisals, and the screen has never seen the inside of any of these. Screening output only.",
       "note": null,
@@ -219,36 +219,36 @@
           "new": false
         },
         {
-          "title": "1 Central Park W Unit 316, Manhattan NY",
-          "detail": "listed $499.0K vs $1.2M comparable value",
-          "metric_value": 0.574,
-          "metric_display": "57% below comps",
-          "link": "https://www.realtor.com/realestateandhomes-detail/1-Central-Park-W-316_New-York_NY_10023_M49014-63537",
-          "rank": 2,
-          "source": "real_estate",
-          "first_seen": "2026-12-20T17:30:04Z",
-          "new": false
-        },
-        {
           "title": "3201 Benedict Canyon Dr, Beverly Hills CA",
           "detail": "listed $999.0K vs $2.3M comparable value",
           "metric_value": 0.5655,
           "metric_display": "57% below comps",
           "link": "https://www.realtor.com/realestateandhomes-detail/3201-Benedict-Canyon-Dr_Beverly-Hills_CA_90210_M23636-82209",
-          "rank": 3,
+          "rank": 2,
           "source": "real_estate",
           "first_seen": "2026-12-16T23:30:05Z",
           "new": false
+        },
+        {
+          "title": "8300 SW 46th St, Miami FL",
+          "detail": "listed $479.9K vs $1.1M comparable value",
+          "metric_value": 0.5645,
+          "metric_display": "56% below comps",
+          "link": "https://www.realtor.com/realestateandhomes-detail/8300-SW-46th-St_Miami_FL_33155_M52660-38757",
+          "rank": 3,
+          "source": "real_estate",
+          "first_seen": "2026-12-25T07:26:14Z",
+          "new": true
         }
       ],
-      "new_count": 0
+      "new_count": 1
     },
     {
       "source": "contracts",
       "label": "Federal resale lanes",
       "status": "fresh",
-      "as_of": "2026-12-24T16:00:19Z",
-      "age_hours": 7.5,
+      "as_of": "2026-12-24T23:33:50Z",
+      "age_hours": 7.9,
       "count": 8,
       "caveat": "Finding a lane is not winning one. SAM entity registration takes weeks and gates every bid, set-asides are hard gates, and the extract carries no line-item quantities -- so none of these carry a computed margin.",
       "note": null,
@@ -258,7 +258,7 @@
           "detail": "monthly | evidence OBSERVED",
           "metric_value": 5.0,
           "metric_display": "5 seen",
-          "link": "https://sam.gov/opp/89f5d01ea7cd4ee3ad8146c8755040c3/view",
+          "link": "https://sam.gov/opp/9576cfc8aee7406ca9a6eaa75c0e83f1/view",
           "rank": 1,
           "source": "contracts",
           "first_seen": "2026-11-03T17:30:05Z",
@@ -269,7 +269,7 @@
           "detail": "bimonthly | evidence OBSERVED",
           "metric_value": 4.0,
           "metric_display": "4 seen",
-          "link": "https://sam.gov/opp/bd21b8e7d71c4874b51d19d398f69cff/view",
+          "link": "https://sam.gov/opp/b54e42cbc3f241cd922ae336b1d2d32f/view",
           "rank": 2,
           "source": "contracts",
           "first_seen": "2026-12-18T17:30:05Z",
@@ -280,7 +280,7 @@
           "detail": "monthly | evidence OBSERVED",
           "metric_value": 4.0,
           "metric_display": "4 seen",
-          "link": "https://sam.gov/opp/3b2d38d9b72b4ba8a5e711f7a01d0408/view",
+          "link": "https://sam.gov/opp/3d200703a8cd466788d887b1a3dfe3d0/view",
           "rank": 3,
           "source": "contracts",
           "first_seen": "2026-11-11T17:30:05Z",
@@ -294,7 +294,7 @@
       "label": "Swing-trade signals",
       "status": "fresh",
       "as_of": "2026-12-24T22:00:08Z",
-      "age_hours": 1.5,
+      "age_hours": 9.4,
       "count": 12,
       "caveat": "Rule output on daily bars, not a recommendation. It carries no position sizing or risk limits, and most rows are positions already open rather than fresh buys. Measured on 12 broad and sector ETFs (survivorship-free) 2019-01-01..2025-07-01, this strategy returned 49.4% against 145.6% for simply holding the same universe, at Sharpe 0.47 against 0.80. It beat same-window buy-and-hold in 3 of 17 walk-forward windows. What does hold up is drawdown: -31.6% against -35.8% for the benchmark.",
       "note": null,
@@ -340,10 +340,10 @@
       "label": "Severe weather risk",
       "status": "stale",
       "as_of": "2026-09-14T14:01:40Z",
-      "age_hours": 2433.5,
+      "age_hours": 2441.4,
       "count": 0,
       "caveat": "Not a weather warning -- use the National Weather Service for those. The score is how much current conditions resemble the run-up to a severe event, not a probability that one occurs.",
-      "note": "Last scan was 2434h ago, past this source's 30h budget. Showing nothing rather than passing it off as current.",
+      "note": "Last scan was 2441h ago, past this source's 30h budget. Showing nothing rather than passing it off as current.",
       "opportunities": [],
       "new_count": 0
     },
@@ -352,7 +352,7 @@
       "label": "NBA value picks",
       "status": "empty",
       "as_of": "2026-12-24T19:45:14Z",
-      "age_hours": 3.8,
+      "age_hours": 11.7,
       "count": 0,
       "caveat": "Model output, not advice, and nothing here is a placed bet. The price was quoted hours before the game and will have moved; the edge is only as good as the model's probability. Measured: 315 settled flat-stake bets under the 'every_pick' rule went 205-110 for -0.7% ROI.",
       "note": "Scan ran and found nothing that cleared the bar.",
@@ -364,8 +364,8 @@
       "label": "NFL value picks",
       "status": "fresh",
       "as_of": "2026-12-24T17:30:07Z",
-      "age_hours": 6.0,
-      "count": 15,
+      "age_hours": 13.9,
+      "count": 14,
       "caveat": "Model output, not advice, and nothing here is a placed bet. The price was quoted hours before the game and will have moved; the edge is only as good as the model's probability. Measured: 183 settled flat-stake bets under the 'value' rule went 86-97 for 7.1% ROI.",
       "note": null,
       "opportunities": [
@@ -410,34 +410,16 @@
       "label": "Polymarket BTC 5-min binaries",
       "status": "stale",
       "as_of": "2026-11-02T15:46:13Z",
-      "age_hours": 1255.8,
+      "age_hours": 1263.7,
       "count": 0,
       "caveat": "Publishes an observation, not picks. The repo's own backtest on real fills found the market's own price forecasts the settlement BETTER than the model, and that what survives costs is feed latency rather than the pricing model. Simulation only -- the repo has no order-placement path.",
-      "note": "Last scan was 1256h ago, past this source's 30h budget. Showing nothing rather than passing it off as current.",
+      "note": "Last scan was 1264h ago, past this source's 30h budget. Showing nothing rather than passing it off as current.",
       "opportunities": [],
       "new_count": 0
     }
   ],
-  "new_opportunities": 12,
+  "new_opportunities": 14,
   "history": [
-    {
-      "date": "2026-11-23",
-      "fresh_sources": 7,
-      "sources": 10,
-      "opportunities": 62,
-      "counts": {
-        "ad_capital": 1,
-        "funding_drift": 0,
-        "crypto_arb": 11,
-        "funding_rate_arb": 8,
-        "magic_formula": 10,
-        "real_estate": 12,
-        "contracts": 8,
-        "stock_signals": 12,
-        "weather_risk": 0,
-        "polymarket_btc": 0
-      }
-    },
     {
       "date": "2026-11-24",
       "fresh_sources": 8,
@@ -961,9 +943,29 @@
         "nfl": 15,
         "polymarket_btc": 0
       }
+    },
+    {
+      "date": "2026-12-25",
+      "fresh_sources": 9,
+      "sources": 12,
+      "opportunities": 89,
+      "counts": {
+        "ad_capital": 10,
+        "funding_drift": 15,
+        "crypto_arb": 0,
+        "funding_rate_arb": 8,
+        "magic_formula": 10,
+        "real_estate": 12,
+        "contracts": 8,
+        "stock_signals": 12,
+        "weather_risk": 0,
+        "nba": 0,
+        "nfl": 14,
+        "polymarket_btc": 0
+      }
     }
   ],
   "total_opportunities": 24,
-  "fresh_sources": 10,
+  "fresh_sources": 9,
   "methodology": "A digest: the top 3 from each scanner, so one glance shows what is live right now. Each scanner runs on its own schedule and publishes its own full panel; this merges them and runs nothing itself, so a slow source can only make its own row go quiet. Items are ranked WITHIN a source and there is deliberately no cross-source score -- basis points, an earnings yield and a contract cadence are not commensurable, and one leaderboard over them would be invented. Every section carries its own caveat; read it before the numbers. Nothing here is advice, none of it is an executed trade, and a section that has gone stale shows nothing rather than yesterday's numbers. An item is marked new for a day when its source had not shown it in the 7 days before; first_seen reaches back at most 90 days."
 }
