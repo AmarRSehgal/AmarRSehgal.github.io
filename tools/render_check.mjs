@@ -138,6 +138,11 @@ for (const key of ['stock_levels', 'swing_book', 'mf_book', 'funding', 'nfl', 'n
 
     if (key === 'real_estate') {
         check(`feed ${key} underwriting`, /\d+ comparable sales put it at \$.* flip return [+-][\d.]+% .*before closing/.test(text(body)), 'flip line');
+        const trends = body.split('Sale price against list price')[1] || '';
+        const n = JSON.parse(read('predictions/real_estate.json')).market_trends.length;
+        check(`feed ${key} market trends`, n > 0 && (trends.match(/class="ichart"/g) || []).length === n
+              && new Set(trends.match(/stroke="#[0-9a-f]+"/g)).size === 1 && /, [\d,]+ sales/.test(text(trends)),
+              `${n} markets, one chart each`);
         const h = text(els['feed-history'].innerHTML);
         check(`feed ${key} quintiles`, /Score [\d.]+ to [\d.]+, \d+ sold [\d.-]+% mean discount/.test(h),
               (h.match(/Score [\d.]+ to.{0,40}/) || ['no quintile rows'])[0]);

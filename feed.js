@@ -1417,6 +1417,22 @@ function excessPanel(data) {
             UI.FMT.pct(t.mean_excess_return_pct), tone(t.mean_excess_return_pct))), t.note);
 }
 
+// One small chart per market on a shared y scale: five markets do not fit a four-colour
+// palette, and the comparison that matters is each market against list price.
+function marketTrends(data) {
+    const markets = (data.market_trends || []).filter(m => m.months.length > 1);
+    if (!markets.length) return '';
+    const all = markets.flatMap(m => m.months.map(x => x.sale_to_list - 1));
+    const range = [Math.min(...all), Math.max(...all)];
+    return '<h2 class="feed-sub">Sale price against list price, by market</h2><div class="ich-multiples">'
+        + markets.map(m => UI.chart({ labels: m.months.map(x => x.month), fmt: 'pct', size: [360, 190], range,
+            series: [{ name: `${m.market}, ${m.months.reduce((t, x) => t + x.sales, 0).toLocaleString('en-US')} sales`,
+                       values: m.months.map(x => x.sale_to_list - 1) }],
+            title: `${m.market}: monthly sale-to-list ratio` })).join('')
+        + '</div><div class="prediction-note">Monthly sale-to-list ratio less one, so zero is a sale at the asking '
+        + 'price; every chart shares one vertical scale. The latest month is partial.</div>';
+}
+
 function sessionsPanel(key, data) {
     const build = SESSIONS[key];
     const h = build ? build(data) : null;
@@ -1693,7 +1709,7 @@ const FULL = {
     nba: renderGamesWithResults,
     mlb: d => P.FEEDS.mlb.render({ ...d, games: [] }) + renderGamesWithResults(d),
     magic_formula: d => P.FEEDS.magic_formula.render(d) + renderPortfolio(d.portfolio),
-    real_estate: d => P.FEEDS.real_estate.render(d, true),
+    real_estate: d => P.FEEDS.real_estate.render(d, true) + marketTrends(d),
     crypto_fund_carry: renderFundFull,
     crypto_fund_drift: renderFundFull,
     swing_book: renderBookFull,

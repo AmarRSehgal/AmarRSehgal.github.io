@@ -38,15 +38,16 @@
     // ---- line chart with a crosshair readout ----
     // opts: { labels: [x labels], series: [{ name, values }], fmt: 'pct'|'rate'|'usd',
     //         ref: { name, end } (straight dashed line from 0 to `end`), zero: bool,
-    //         title (accessible name), note (caption) }
+    //         title (accessible name), note (caption),
+    //         size: [W, H] and range: [lo, hi] for small multiples on one y scale }
     function chart(opts) {
         const { labels, series } = opts;
         const fmt = FMT[opts.fmt || 'pct'];
         const n = labels.length;
         if (n < 2) return '';
-        const W = 720, H = 240, L = 52, R = 16, T = 12, B = 26;
+        const [W, H] = opts.size || [720, 240], L = 52, R = 16, T = 12, B = 26;
         const all = series.flatMap(s => s.values).filter(Number.isFinite)
-            .concat(opts.zero === false ? [] : [0], opts.ref ? [opts.ref.end] : []);
+            .concat(opts.zero === false ? [] : [0], opts.ref ? [opts.ref.end] : [], opts.range || []);
         let lo = Math.min(...all), hi = Math.max(...all);
         const pad = ((hi - lo) || Math.abs(hi) || 1) * 0.1;
         lo -= pad; hi += pad;

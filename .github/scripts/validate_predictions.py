@@ -1467,6 +1467,16 @@ def validate(sport, data, now=None):
         for i, m in enumerate(markets):
             require_str(f'markets[{i}]', 'value', m)
         check_track_record(data.get('track_record'))
+        for i, m in enumerate(data.get('market_trends') or []):
+            where = f'market_trends[{i}]'
+            require_str(where, 'market', m.get('market'))
+            if not isinstance(m.get('months'), list):
+                raise Invalid(f'{where}.months must be a list')
+            for x in m['months']:
+                check_date_string(where, 'month', f'{x.get("month")}-01')
+                if require_int(where, 'sales', x.get('sales')) < 1:
+                    raise Invalid(f'{where}: a month with no sales has no ratio to publish')
+                require_positive(where, 'sale_to_list', x.get('sale_to_list'))
     elif sport == 'opportunities':
         require_str('<payload>', 'methodology', data['methodology'])
         keys = [x.get('source') for x in data['sources'] if isinstance(x, dict)]

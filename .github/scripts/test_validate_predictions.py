@@ -1325,6 +1325,22 @@ class PaperAB(ContractBase):
             self.rejects('pm_btc_paper', d, msg)
 
 
+class MarketTrends(ContractBase):
+    MONTH = {'month': '2026-11', 'sales': 291, 'median_ppsf': 657, 'sale_to_list': 0.9857}
+
+    def trends(self, **over):
+        return payload(REAL_ESTATE, market_trends=[{'market': 'Boston, MA', 'months': [{**self.MONTH, **over}]}])
+
+    def test_trends_pass_and_are_optional(self):
+        self.ok('real_estate', self.trends())
+        self.ok('real_estate', payload(REAL_ESTATE))
+
+    def test_malformed_months_are_refused(self):
+        for over, msg in (({'month': 'Nov'}, 'ISO date'), ({'sales': 0}, 'no sales'),
+                          ({'sales': 2.5}, 'JSON integer'), ({'sale_to_list': None}, 'JSON number')):
+            self.rejects('real_estate', self.trends(**over), msg)
+
+
 class PaperABDaily(ContractBase):
     def test_daily_series(self):
         d = copy.deepcopy(PAPER_AB)
