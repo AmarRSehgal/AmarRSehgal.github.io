@@ -1273,6 +1273,57 @@ function calibrationPanel(data) {
         + '</div></div>';
 }
 
+const tone = v => v >= 0 ? 'confidence-high' : 'confidence-low';
+const titled = (title, rows, note) => `<h2 class="feed-sub">${title}</h2><div class="prediction-content">${rows}`
+    + (note ? `<div class="prediction-note">${esc(note)}</div>` : '') + '</div>';
+
+function whalesRecordPanel(data) {
+    const t = data.track_record;
+    if (!t || !Array.isArray(t.by_edge) || !t.by_edge.length) return '';
+    const p1 = v => `${(v * 100).toFixed(1)}%`;
+    const line = (name, n, unit, r) => row(name,
+        `${n} ${unit} | ${p1(r.profitable_rate)} profitable (95% CI ${p1(r.ci95[0])} to ${p1(r.ci95[1])})`,
+        'ROI', UI.FMT.pct(r.roi), tone(r.roi));
+    const b = t.baseline;
+    return titled('Next-day record',
+        t.by_edge.map(r => line(r.edge, r.calls, 'calls', r)).join('')
+        + (b ? line('Baseline: every active wallet', b.wallet_days, 'wallet-days', b) : ''), t.basis);
+}
+
+function marketPanel(data) {
+    const s = data.published_record || data.track_record || {}, m = s.market, c = s.clv;
+    if (!m && !c) return '';
+    const f = v => v.toFixed(4);
+    return titled('Against the market',
+        (m ? row('Log loss', `${m.n} priced games | model ${f(m.model_log_loss)}, market ${f(m.market_log_loss)}`
+            + ` | Brier ${f(m.model_brier)} vs ${f(m.market_brier)}`,
+            'Model minus market', `${m.log_loss_diff >= 0 ? '+' : '−'}${f(Math.abs(m.log_loss_diff))}`,
+            tone(-m.log_loss_diff), `95% CI ${f(m.ci_low)} to ${f(m.ci_high)}`) : '')
+        + (c ? row('Closing line value', `${c.n} bets | ${(c.beat_close * 100).toFixed(0)}% beat the close`,
+            'Mean CLV', UI.FMT.pct(c.mean), tone(c.mean),
+            `95% CI ${UI.FMT.pct(c.ci_low)} to ${UI.FMT.pct(c.ci_high)}`) : ''),
+        [m && m.basis, c && c.basis].filter(Boolean).join(' '));
+}
+
+function excessPanel(data) {
+    const t = data.track_record;
+    if (!t) return '';
+    const pts = v => `${v >= 0 ? '+' : '−'}${Math.abs(v).toFixed(2)}%`;
+    if (t.published || t.replay) {
+        const line = (name, r) => r ? row(name, `${r.picks} picks | ${r.n} dates`, 'Mean excess', pts(r.mean_pct),
+            tone(r.mean_pct), `95% CI ${pts(r.ci95_pct[0])} to ${pts(r.ci95_pct[1])}`) : '';
+        return titled('Record against the benchmark',
+            line('Published picks', t.published) + line('Replay on past bars', t.replay), t.note);
+    }
+    if (!Array.isArray(t.cohorts) || !t.cohorts.length) return '';
+    return titled('Weekly cohorts',
+        t.cohorts.map(r => row(r.date, `${r.names} names | return ${UI.FMT.pct(r.return_pct)}, `
+            + `benchmark ${UI.FMT.pct(r.benchmark_return_pct)}`, 'Excess', UI.FMT.pct(r.excess_return_pct),
+            tone(r.excess_return_pct))).join('')
+        + (t.mean_excess_return_pct == null ? '' : row('All cohorts', `${t.cohorts.length} cohorts`, 'Mean excess',
+            UI.FMT.pct(t.mean_excess_return_pct), tone(t.mean_excess_return_pct))), t.note);
+}
+
 function sessionsPanel(key, data) {
     const build = SESSIONS[key];
     const h = build ? build(data) : null;
@@ -1608,7 +1659,8 @@ async function boot() {
         factsEl.innerHTML = factsPanel(key, data, cfg);
         const hist = historyPanel(key, data);
         if (hist) histEl.innerHTML = hist; else histEl.remove();
-        const sess = calibrationPanel(data) + sessionsPanel(key, data);
+        const sess = calibrationPanel(data) + marketPanel(data) + whalesRecordPanel(data)
+            + excessPanel(data) + sessionsPanel(key, data);
         if (sess) sessEl.innerHTML = sess; else sessEl.remove();
     } else {
         factsEl.remove();

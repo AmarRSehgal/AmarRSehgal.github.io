@@ -134,5 +134,32 @@ for (const key of ['stock_levels', 'swing_book', 'mf_book', 'funding', 'nfl', 'n
           (body.match(/Risk gross.{0,60}/) || ['no risk panel'])[0]);
 }
 
+{
+    const els = freshDom('?feed=polymarket_whales');
+    (0, eval)(predictionsSrc);
+    (0, eval)(uiSrc);
+    (0, eval)(feedSrc);
+    await new Promise(r => setTimeout(r, 0));
+    const sess = text(els['feed-sessions'].innerHTML);
+    check('feed polymarket_whales record', /Next-day record.*calls \| .*profitable \(95% CI.*Baseline.*wallet-days/.test(sess),
+          (sess.match(/Next-day record.{0,60}/) || ['no record panel'])[0]);
+}
+
+// The market panel, on a payload shaped like the scorer's: the live file may not carry it yet.
+{
+    const els = freshDom('?feed=nba', { published_record: {
+        ...JSON.parse(read('predictions/nba.json')).published_record,
+        market: { n: 300, basis: 'b', model_log_loss: 0.61, market_log_loss: 0.6, log_loss_diff: 0.01,
+                  ci_low: -0.005, ci_high: 0.025, model_brier: 0.21, market_brier: 0.2 },
+        clv: { n: 280, mean: 0.004, ci_low: -0.002, ci_high: 0.01, beat_close: 0.53, basis: 'c' } } });
+    (0, eval)(predictionsSrc);
+    (0, eval)(uiSrc);
+    (0, eval)(feedSrc);
+    await new Promise(r => setTimeout(r, 0));
+    const sess = text(els['feed-sessions'].innerHTML);
+    check('feed nba market', /Against the market.*model 0\.6100, market 0\.6000.*\+0\.0100.*53% beat the close/.test(sess),
+          (sess.match(/Against the market.{0,60}/) || ['no market panel'])[0]);
+}
+
 console.log(failures ? `\n${failures} FAILED` : '\nall rendered');
 process.exit(failures ? 1 : 0);
