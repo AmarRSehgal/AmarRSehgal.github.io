@@ -120,6 +120,18 @@ for (const key of ['stock_levels', 'swing_book', 'mf_book', 'funding', 'nfl', 'n
         check(`feed ${key} record chart`, /class="ichart"/.test(els['feed-sessions'].innerHTML), 'record chart');
     }
 
+    if (['pm_btc_paper', 'kalshi_mm_paper'].includes(key)) {
+        const t = text(els['feed-sessions'].innerHTML);
+        check(`feed ${key} power`,
+              /Statistical power .* vs .*\d+ (day|window)s \| p [<=] [\d.]+ \|.*could detect \$[\d.]+ per.*95% CI.*\d+ comparisons were tested together.*Bonferroni/.test(t),
+              (t.match(/Statistical power.{0,90}/) || ['no power panel'])[0]);
+    }
+    if (key === 'pm_btc_paper') {
+        const t = text(els['feed-sessions'].innerHTML);
+        check(`feed ${key} decomposition`, /Where the P&amp;L came from .*\d+ fills over \d+ windows \| spread .*adverse selection .*Net P&amp;L/.test(t),
+              (t.match(/Where the P&amp;L came from.{0,90}/) || ['no decomposition panel'])[0]);
+    }
+
     // The books are the reason the session panel exists; a silent regression there is
     // the panel quietly removing itself, which looks identical to a feed that has none.
     if (['stock_levels', 'swing_book', 'mf_book', 'f1', 'nfl', 'mlb', 'pm_btc_paper', 'kalshi_mm_paper'].includes(key)) {

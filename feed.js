@@ -681,18 +681,68 @@ function skewPanel(data) {
 }
 
 // The A/B as curves: the control and the three best treatments by total, cumulative.
+const LATENCY_RUNG = /_\d+ms$/;
+
 function paperChart(data) {
     const days = data.daily;
     if (!Array.isArray(days) || days.length < 3) return '';
     const control = (data.arms.find(a => a.role === 'control') || {}).name;
     const total = n => days.reduce((t, d) => t + (Number(d.pnl[n]) || 0), 0);
-    const names = Object.keys(days[days.length - 1].pnl).filter(n => !/_\d+ms$/.test(n) && n !== control)
+    const names = Object.keys(days[days.length - 1].pnl).filter(n => !LATENCY_RUNG.test(n) && n !== control)
         .sort((a, b) => total(b) - total(a)).slice(0, 3);
     const run = n => { let t = 0; return days.map(d => (t += Number(d.pnl[n]) || 0)); };
     return UI.chart({ labels: days.map(d => d.date), fmt: 'usd',
         series: [control].concat(names).filter(Boolean).map(n => ({ name: n === control ? `${n} (control)` : n, values: run(n) })),
         title: 'Cumulative paper profit and loss by arm',
         note: 'Cumulative paper P&L, net of fees. The control is the comparison every other arm is scored against.' });
+}
+
+// What each comparison can and cannot show. A difference is toned only when it survives
+// the correction for every comparison run at once; the rest is printed neutral, because
+// with this many arms a few p < 0.05 results arrive by chance.
+function powerPanel(data) {
+    const mc = data.multiple_comparisons;
+    const tested = (data.comparisons || []).filter(c => c.p_value != null && !LATENCY_RUNG.test(c.treatment));
+    if (!mc || !tested.length) return '';
+    const units = Object.fromEntries(data.arms.map(a => [a.name, a.units]));
+    const rows = tested.map(c => {
+        const survives = mc.survive_bonferroni.includes(`${c.treatment} vs ${c.control}`);
+        return row(`${c.treatment} vs ${c.control}`,
+            `${units[c.treatment]} ${data.unit}s | p ${c.p_value < 0.0001 ? '< 0.0001' : '= ' + c.p_value} | `
+                + (survives ? 'survives correction' : c.p_value < mc.alpha
+                    ? 'below 0.05 alone, does not survive correction' : 'not distinguishable from zero')
+                + ` | could detect ${signedCents(c.mde).slice(1)} per ${data.unit}`
+                + (c.sessions_to_detect ? ` | ${c.sessions_to_detect.toLocaleString('en-US')} more sessions to confirm a difference this size` : ''),
+            `Difference per ${data.unit}`, signedCents(c.diff), survives ? tone(c.diff) : '',
+            `95% CI ${signedCents(c.ci[0])} to ${signedCents(c.ci[1])}`);
+    }).join('');
+    return titled('Statistical power', rows,
+        `${mc.tests} comparisons were tested together`
+        + (mc.tests > tested.length ? ' (the latency rungs are counted but not listed)' : '')
+        + `: ${mc.nominal.length} below p = ${mc.alpha} taken one at a time, where about `
+        + `${mc.expected_false_positives} would be by chance alone, and ${mc.survive_bonferroni.length} below the `
+        + `Bonferroni bar of p < ${mc.bonferroni_alpha.toPrecision(2)}. `
+        + '"Could detect" is the smallest true difference this sample would find 80% of the time at the 5% '
+        + 'level; a smaller real difference would look like nothing here.');
+}
+
+// Maker P&L split at the fill: spread captured against the mid, what the mid then did
+// to the position (adverse selection), and the drift from there to settlement.
+function decompositionPanel(data) {
+    const q = (data.quote_uptime || {}).quoting || {};
+    const rows = data.arms.filter(a => a.decomposition && !LATENCY_RUNG.test(a.name)).map(a => {
+        const d = a.decomposition, v = a.inventory, f = a.fill_stats;
+        return row(a.name, [`${a.fills} fills over ${a.units} ${data.unit}s`,
+            `spread ${signedCents(d.spread)}`, `adverse selection ${signedCents(d.adverse)}`,
+            `carry to settlement ${signedCents(d.carry)}`, `unattributed ${signedCents(d.unattributed)}`,
+            f ? `median fill after ${f.median_age_s}s resting` : '',
+            v ? `mean inventory ${v.mean_abs} of ${v.limit}, at the limit ${(v.time_at_limit * 100).toFixed(1)}% of the time` : '',
+            q[a.name] == null ? '' : `quoting ${(q[a.name] * 100).toFixed(0)}% of the time`,
+        ].filter(Boolean).join(' | '), 'Net P&L', signedCents(a.pnl), tone(a.pnl));
+    }).join('');
+    return rows ? titled('Where the P&amp;L came from', rows,
+        `Adverse selection is measured ${data.arms.find(a => a.decomposition).decomposition.horizon_s} seconds after each fill; `
+        + 'the four parts sum to the net. Quoting time covers the last runner process only.') : '';
 }
 
 function renderFundFull(data) {
@@ -728,11 +778,12 @@ function renderFundFull(data) {
     // The same per-trade test cut by symbol, side and hour. Cutting a null result into
     // enough buckets always turns up a few |t| > 2, so each is held to the Bonferroni bar.
     const b = data.edge_by_bucket;
-    const buckets = b ? titled('Edge by bucket', b.rows.filter(r => Math.abs(r.t) >= 2).map(r => row(
-        `${r.by} ${r.bucket}`,
-        `${r.n} trades | ${c2(r.gross)} gross per trade | t = ${r.t} | `
-            + (b.survive_bonferroni.includes(`${r.by}=${r.bucket}`) ? 'survives correction' : 'does not survive correction'),
-        'Net per trade', c2(r.net), tone(r.net), `95% CI ${c2(r.ci95[0])} to ${c2(r.ci95[1])}`)).join(''),
+    const buckets = b ? titled('Edge by bucket', b.rows.filter(r => Math.abs(r.t) >= 2).map(r => {
+        const survives = b.survive_bonferroni.includes(`${r.by}=${r.bucket}`);
+        return row(`${r.by} ${r.bucket}`, `${r.n} trades | ${c2(r.gross)} gross per trade | t = ${r.t} | `
+            + (survives ? 'survives correction' : 'does not survive correction'),
+            'Net per trade', c2(r.net), survives ? tone(r.net) : '', `95% CI ${c2(r.ci95[0])} to ${c2(r.ci95[1])}`);
+    }).join(''),
         `${b.trades} trades cut into ${b.cells} buckets. Across that many tests a bucket needs |t| of `
         + `${b.bonferroni_t} or more to count, and ${b.survive_bonferroni.length || 'none'} of them `
         + `reach${b.survive_bonferroni.length === 1 ? 'es' : ''} it. The rows shown pass |t| of 2 alone, which `
@@ -1104,7 +1155,7 @@ function paperDaily(data) {
     if (!Array.isArray(days) || !days.length) return null;
     const control = (data.arms.find(a => a.role === 'control') || {}).name;
     const rows = days.slice().reverse().map(d => {
-        const names = Object.keys(d.pnl).filter(n => !/_\d+ms$/.test(n));
+        const names = Object.keys(d.pnl).filter(n => !LATENCY_RUNG.test(n));
         const facts = names.map(n => `${n} ${signedCents(d.pnl[n])}`).join(' | ');
         const treat = names.filter(n => n !== control);
         const best = treat.length ? treat.reduce((x, y) => (d.pnl[y] > d.pnl[x] ? y : x)) : null;
@@ -1367,7 +1418,7 @@ function sessionsPanel(key, data) {
         ? recordCharts(pr.by_day || [], r => r.date, pr.baseline_accuracy, pr.baseline_label)
         : key === 'nfl' && tr ? recordCharts(tr.by_week || [], r => `week ${String(r.week).padStart(2, '0')}`,
                                               tr.baseline_accuracy, tr.baseline_label)
-        : SESSIONS[key] === paperDaily ? paperChart(data) + skewPanel(data) : '';
+        : SESSIONS[key] === paperDaily ? paperChart(data) + powerPanel(data) + decompositionPanel(data) + skewPanel(data) : '';
     return `<h2 class="feed-sub">${esc(h.title || 'Session history')}</h2>` + charts
         + `<div class="prediction-content">${rows}`
         + `<div class="prediction-note">${esc(h.note)}</div></div>`;

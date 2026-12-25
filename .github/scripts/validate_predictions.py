@@ -1122,6 +1122,53 @@ def check_fund_extras(data):
             require_number('funding_forecast', 'capture', ff['capture'])
 
 
+def check_paper_power(data):
+    """The power figures and P&L split the A/B page draws when present."""
+    p_of = {}
+    for c in data['comparisons']:
+        where = f'{c.get("treatment")} vs {c.get("control")}'
+        if c.get('p_value') is not None:
+            p_of[where] = require_probability(where, 'p_value', c['p_value'])
+            check_interval(where, 'ci', c.get('ci'))
+            require_number(where, 'diff', c.get('diff'))
+            if require_number(where, 'mde', c.get('mde')) < 0:
+                raise Invalid(f'{where}.mde={c["mde"]} cannot be negative')
+        if c.get('sessions_to_detect') is not None and require_int(where, 'sessions_to_detect', c['sessions_to_detect']) < 0:
+            raise Invalid(f'{where}.sessions_to_detect={c["sessions_to_detect"]} cannot be negative')
+    mc = data.get('multiple_comparisons')
+    if mc is not None:
+        require_int('multiple_comparisons', 'tests', mc.get('tests'))
+        for k in ('alpha', 'expected_false_positives'):
+            require_number('multiple_comparisons', k, mc.get(k))
+        bar = require_probability('multiple_comparisons', 'bonferroni_alpha', mc.get('bonferroni_alpha'))
+        for k in ('nominal', 'survive_bonferroni'):
+            if not isinstance(mc.get(k), list):
+                raise Invalid(f'multiple_comparisons.{k} must be a list')
+        # The page tones a difference as real only for these; one above the bar is a false claim.
+        for name in mc['survive_bonferroni']:
+            if p_of.get(name, 1.0) >= bar:
+                raise Invalid(f'multiple_comparisons: {name!r} is listed as surviving Bonferroni '
+                              f'but its p-value is not below {bar}')
+    for a in data['arms']:
+        name = a.get('name', '<arm>')
+        d = a.get('decomposition')
+        if d is not None:
+            require_int(name, 'decomposition.horizon_s', d.get('horizon_s'))
+            parts = sum(require_number(name, f'decomposition.{k}', d.get(k))
+                        for k in ('spread', 'adverse', 'carry', 'unattributed'))
+            if abs(parts - a['pnl']) > 0.05:
+                raise Invalid(f'{name}: decomposition sums to {parts:.2f}, not its pnl {a["pnl"]}')
+        inv = a.get('inventory')
+        if inv is not None:
+            for k in ('mean_abs', 'limit'):
+                require_number(name, f'inventory.{k}', inv.get(k))
+            require_probability(name, 'inventory.time_at_limit', inv.get('time_at_limit'))
+        if a.get('fill_stats') is not None:
+            require_number(name, 'fill_stats.median_age_s', a['fill_stats'].get('median_age_s'))
+    for name, v in ((data.get('quote_uptime') or {}).get('quoting') or {}).items():
+        require_probability('quote_uptime.quoting', name, v)
+
+
 def check_interval(where, key, val):
     if not isinstance(val, list) or len(val) != 2:
         raise Invalid(f'{where}.{key}={val!r} must be [low, high]')
@@ -1311,6 +1358,7 @@ def check_paper_ab(data):
                           f'below the pre-registered {need}')
         if data['status'] == 'collecting' and c['verdict'] != 'collecting':
             raise Invalid('status=collecting but a comparison carries a verdict')
+    check_paper_power(data)
     daily = data.get('daily', [])
     if not isinstance(daily, list):
         raise Invalid('daily must be a list')

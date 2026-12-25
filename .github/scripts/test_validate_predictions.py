@@ -1244,6 +1244,45 @@ class PaperAB(ContractBase):
         d['paper'] = False
         self.rejects('pm_btc_paper', d, 'paper=true')
 
+    def powered(self):
+        d = copy.deepcopy(PAPER_AB)
+        d['comparisons'][0].update(diff=0.2, ci=[0.1, 0.3], p_value=0.001, mde=0.05, sessions_to_detect=0)
+        d['multiple_comparisons'] = {'tests': 2, 'alpha': 0.05, 'bonferroni_alpha': 0.025, 'expected_false_positives': 0.1,
+                                     'nominal': ['maker_mid vs taker_v1'], 'survive_bonferroni': ['maker_mid vs taker_v1']}
+        d['arms'][1].update(decomposition={'horizon_s': 5, 'spread': 0.5, 'adverse': -0.2, 'carry': 0.1, 'unattributed': 0.0},
+                            inventory={'mean_abs': 2.0, 'limit': 10.0, 'time_at_limit': 0.1},
+                            fill_stats={'median_age_s': 0.8})
+        d['quote_uptime'] = {'quoting': {'maker_mid': 0.6}}
+        return d
+
+    def test_power_blocks_pass(self):
+        self.ok('pm_btc_paper', self.powered())
+
+    def test_a_survivor_must_clear_the_bonferroni_bar(self):
+        d = self.powered()
+        d['comparisons'][0]['p_value'] = 0.03
+        self.rejects('pm_btc_paper', d, 'surviving Bonferroni')
+
+    def test_decomposition_must_sum_to_the_arm_pnl(self):
+        d = self.powered()
+        d['arms'][1]['decomposition']['adverse'] = -1.2
+        self.rejects('pm_btc_paper', d, 'decomposition sums to')
+
+    def test_malformed_power_figures_are_refused(self):
+        for path, bad, msg in ((('comparisons', 0, 'p_value'), 1.2, 'probability'),
+                               (('comparisons', 0, 'ci'), [0.3, 0.1], 'low above high'),
+                               (('comparisons', 0, 'mde'), -1, 'cannot be negative'),
+                               (('comparisons', 0, 'sessions_to_detect'), 3.5, 'JSON integer'),
+                               (('multiple_comparisons', 'nominal'), None, 'must be a list'),
+                               (('arms', 1, 'inventory', 'time_at_limit'), 2, 'probability'),
+                               (('quote_uptime', 'quoting', 'maker_mid'), 61, 'probability')):
+            d = self.powered()
+            node = d
+            for k in path[:-1]:
+                node = node[k]
+            node[path[-1]] = bad
+            self.rejects('pm_btc_paper', d, msg)
+
 
 class PaperABDaily(ContractBase):
     def test_daily_series(self):
