@@ -1325,6 +1325,39 @@ class CryptoFundTest(unittest.TestCase):
         with self.assertRaises(Invalid):
             validate("crypto_fund_drift", self._payload(open_positions=3), now=NOW)
 
+    EXTRAS = {
+        "price_pnl": 12.0, "funding_pnl": 3.0,
+        "benchmark": {"name": "BTC buy and hold", "curve": [{"date": "2026-09-08 01:00", "equity": 7000.0},
+                                                             {"date": "2026-09-09 01:00", "equity": 7010.0}]},
+        "edge_by_bucket": {"trades": 90, "cells": 2, "bonferroni_t": 2.24, "survive_bonferroni": ["side=long"],
+                           "rows": [{"by": "side", "bucket": "long", "n": 50, "gross": 4.0, "net": 3.0, "t": 2.9, "ci95": [1.0, 5.0]},
+                                    {"by": "side", "bucket": "short", "n": 40, "gross": 1.0, "net": 0.1, "t": 0.2, "ci95": [-2.0, 2.2]}]},
+        "exposure": {"gross_notional": 2000.0, "largest_position_pct": 14.1, "venue_limit": 1000.0},
+        "funding_forecast": {"since": "2026-09-08", "forecast": 10.0, "settled": 2.0, "capture": 0.2},
+    }
+
+    def _extras(self, block, **over):
+        d = self._payload(**copy.deepcopy(self.EXTRAS))
+        d[block].update(over)
+        return d
+
+    def test_extra_blocks_pass_and_null_ones_are_absent(self):
+        validate("crypto_fund_drift", self._payload(**self.EXTRAS), now=NOW)
+        validate("crypto_fund_drift", self._payload(funding_forecast=None, benchmark=None), now=NOW)
+
+    def test_malformed_extra_blocks_are_refused(self):
+        row = dict(self.EXTRAS["edge_by_bucket"]["rows"][0])
+        for bad in (self._payload(price_pnl="12"),
+                    self._extras("benchmark", curve=[{"date": "2026-09-09", "equity": 1.0}, {"date": "2026-09-08", "equity": 1.0}]),
+                    self._extras("benchmark", curve=[{"date": "2026-09-09", "equity": 0}]),
+                    self._extras("edge_by_bucket", survive_bonferroni=["side=short"]),
+                    self._extras("edge_by_bucket", rows=[{**row, "n": 1}]),
+                    self._extras("edge_by_bucket", rows=[{**row, "ci95": [5.0, 1.0]}]),
+                    self._extras("exposure", gross_notional=None),
+                    self._extras("funding_forecast", settled="2")):
+            with self.assertRaises(Invalid):
+                validate("crypto_fund_drift", bad, now=NOW)
+
     def test_fund_must_match_the_feed_it_is_published_as(self):
         with self.assertRaises(Invalid):
             validate("crypto_fund_carry", self._payload(), now=NOW)

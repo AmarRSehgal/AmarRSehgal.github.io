@@ -1068,6 +1068,66 @@ def check_fund_payload(data, sport):
     if not isinstance(data['settlement'], dict):
         raise Invalid('settlement must be an object')
     require_str('settlement', 'note', data['settlement'].get('note'))
+    check_fund_extras(data)
+
+
+def check_fund_extras(data):
+    """Blocks the fund page draws when present: absent or null is fine, malformed is not."""
+    for k in ('price_pnl', 'basis_pnl', 'funding_pnl'):
+        if data.get(k) is not None:
+            require_number('<payload>', k, data[k])
+    bench = data.get('benchmark')
+    if bench is not None:
+        require_str('benchmark', 'name', bench.get('name'))
+        dates = [require_str(f'benchmark.curve[{i}]', 'date', pt.get('date'))
+                 for i, pt in enumerate(bench.get('curve') or [])]
+        for i, pt in enumerate(bench.get('curve') or []):
+            require_positive(f'benchmark.curve[{i}]', 'equity', pt.get('equity'))
+        # The page walks this curve in step with the equity curve, so order is load-bearing.
+        if dates != sorted(dates):
+            raise Invalid('benchmark.curve must be ascending by date')
+    eb = data.get('edge_by_bucket')
+    if eb is not None:
+        for k in ('trades', 'cells'):
+            require_int('edge_by_bucket', k, eb.get(k))
+        bar = require_number('edge_by_bucket', 'bonferroni_t', eb.get('bonferroni_t'))
+        t_of = {}
+        for i, r in enumerate(eb.get('rows') or []):
+            where = f'edge_by_bucket.rows[{i}]'
+            for k in ('by', 'bucket'):
+                require_str(where, k, r.get(k))
+            if require_int(where, 'n', r.get('n')) < 2:
+                raise Invalid(f'{where}.n={r["n"]}: a t-stat needs at least two trades')
+            for k in ('gross', 'net'):
+                require_number(where, k, r.get(k))
+            t_of[f'{r["by"]}={r["bucket"]}'] = require_number(where, 't', r.get('t'))
+            check_interval(where, 'ci95', r.get('ci95'))
+        if not isinstance(eb.get('survive_bonferroni'), list):
+            raise Invalid('edge_by_bucket.survive_bonferroni must be a list')
+        # The page calls these buckets evidence; one below the bar is a false claim.
+        for name in eb['survive_bonferroni']:
+            if abs(t_of.get(name, 0.0)) < bar:
+                raise Invalid(f'edge_by_bucket: {name!r} is listed as surviving Bonferroni '
+                              f'but its |t| is below {bar}')
+    ex = data.get('exposure')
+    if ex is not None:
+        for k in ('gross_notional', 'largest_position_pct', 'venue_limit'):
+            require_number('exposure', k, ex.get(k))
+    ff = data.get('funding_forecast')
+    if ff is not None:
+        require_str('funding_forecast', 'since', ff.get('since'))
+        for k in ('forecast', 'settled'):
+            require_number('funding_forecast', k, ff.get(k))
+        if ff.get('capture') is not None:
+            require_number('funding_forecast', 'capture', ff['capture'])
+
+
+def check_interval(where, key, val):
+    if not isinstance(val, list) or len(val) != 2:
+        raise Invalid(f'{where}.{key}={val!r} must be [low, high]')
+    low, high = (require_number(where, key, v) for v in val)
+    if low > high:
+        raise Invalid(f'{where}.{key}={val!r} has low above high')
 
 
 def check_fund_position(where, pos):

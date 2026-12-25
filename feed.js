@@ -550,22 +550,32 @@ function equityChart(data) {
     // The benchmark's daily path when the payload carries it; otherwise only its endpoint
     // is known, and it is drawn as a straight dashed line because inventing its daily
     // shape would be inventing data.
-    const path = data.benchmark_curve;
-    const byDay = new Map((path || []).map(p => [String(p.date).slice(0, 10), Number(p.return_pct)]));
-    if (byDay.size > 1) {
+    const byDay = new Map((data.benchmark_curve || []).map(p => [String(p.date).slice(0, 10), Number(p.return_pct)]));
+    // The funds publish theirs in dollars, seeded at the fund's own equity on the hour
+    // tracking began, so it is indexed to the same base and is blank before that hour.
+    const fund = (data.benchmark || {}).curve;
+    if (fund && fund.length > 1) {
+        let i = 0, last = NaN;
+        series.push({ name: data.benchmark.name, values: curve.map(p => {
+            while (i < fund.length && fund[i].date <= p.date) last = Number(fund[i++].equity) / base - 1;
+            return last;
+        }) });
+    } else if (byDay.size > 1) {
         let last = 0;
         series.push({ name: data.benchmark || 'Benchmark', values: curve.map(p => {
             const v = byDay.get(String(p.date).slice(0, 10));
             return (last = Number.isFinite(v) ? v : last);
         }) });
     }
-    const endOnly = byDay.size <= 1 && data.benchmark_return_pct != null;
+    const endOnly = !fund && byDay.size <= 1 && data.benchmark_return_pct != null;
     const neutral = Number(data.short_value) < 0;
     return UI.chart({
         labels: curve.map(p => String(p.date)), series, fmt: 'pct',
         ref: endOnly ? { name: `${data.benchmark || 'SPY'} (endpoint only)`, end: Number(data.benchmark_return_pct) } : null,
         title: 'Cumulative return since inception, indexed to zero',
         note: 'Indexed to 0% at inception, so there is one axis and the comparison is real.'
+            + (fund && fund.length > 1 ? ` ${data.benchmark.name} starts at the fund's own equity on ${fund[0].date} UTC, `
+                + 'when its tracking began; there is no benchmark before that.' : '')
             + (endOnly ? ' The benchmark is drawn straight to its total return over the window: the '
                 + 'payload carries the endpoint, not the daily path.' : '')
             + (neutral ? ' This book is dollar-neutral (long and short about equal), so the benchmark '
@@ -689,7 +699,9 @@ function renderFundFull(data) {
     const facts = [`${P.fundDollars(data.equity)} from ${P.fundDollars(data.starting_equity)} (${signedPct(data.return_pct)})`,
                    `${P.fundMoney(data.realized_pnl)} realized`, `${P.fundMoney(data.unrealized_pnl)} open`,
                    `${P.fundDollars(data.fees)} fees`];
-    if (data.funding_pnl != null) facts.push(`${P.fundMoney(data.funding_pnl)} funding`);
+    ['funding', 'price', 'basis'].forEach(k => {
+        if (data[k + '_pnl'] != null) facts.push(`${P.fundMoney(data[k + '_pnl'])} ${k}`);
+    });
     const closes = (data.closes || []).map(c => row(c.coin, (c.date ? c.date + ' UTC | ' : '') + c.what,
         'Closed', P.fundMoney(c.pnl), c.pnl >= 0 ? 'confidence-high' : 'confidence-low')).join('');
     // Is there an edge before fees? Win rate against what a driftless walk gives the same
@@ -700,6 +712,7 @@ function renderFundFull(data) {
         `${e.trades} trades` + (e.trades_per_day == null ? '' : `, ${e.trades_per_day} a day`),
         `won ${(e.win_rate * 100).toFixed(1)}%`
             + (e.random_walk_win_rate == null ? '' : ` vs ${(e.random_walk_win_rate * 100).toFixed(1)}% for a random walk`),
+        e.price_per_trade == null ? '' : `${c2(e.price_per_trade)} price per trade`,
         e.funding_per_trade == null ? '' : `${c2(e.funding_per_trade)} funding per trade`,
         e.basis_per_trade == null ? '' : `${c2(e.basis_per_trade)} basis per trade`,
         `${c2(e.gross_per_trade)} gross per trade (t = ${e.gross_t})`,
@@ -712,8 +725,28 @@ function renderFundFull(data) {
     const risk = k ? `<h2 class="feed-sub">Risk</h2><div class="prediction-slate">${esc([
         `${k.days} days`, `daily vol ${k.daily_vol_pct}%`, `Sharpe ${k.sharpe_annualized} annualised`,
         `max drawdown ${k.max_drawdown_pct}%`, `worst day ${k.worst_day_pct}%`].join(' | '))}</div>` : '';
+    // The same per-trade test cut by symbol, side and hour. Cutting a null result into
+    // enough buckets always turns up a few |t| > 2, so each is held to the Bonferroni bar.
+    const b = data.edge_by_bucket;
+    const buckets = b ? titled('Edge by bucket', b.rows.filter(r => Math.abs(r.t) >= 2).map(r => row(
+        `${r.by} ${r.bucket}`,
+        `${r.n} trades | ${c2(r.gross)} gross per trade | t = ${r.t} | `
+            + (b.survive_bonferroni.includes(`${r.by}=${r.bucket}`) ? 'survives correction' : 'does not survive correction'),
+        'Net per trade', c2(r.net), tone(r.net), `95% CI ${c2(r.ci95[0])} to ${c2(r.ci95[1])}`)).join(''),
+        `${b.trades} trades cut into ${b.cells} buckets. Across that many tests a bucket needs |t| of `
+        + `${b.bonferroni_t} or more to count, and ${b.survive_bonferroni.length || 'none'} of them `
+        + `reach${b.survive_bonferroni.length === 1 ? 'es' : ''} it. The rows shown pass |t| of 2 alone, which `
+        + 'chance produces at this many tests; none is evidence of an edge unless marked as surviving.') : '';
+    const x = data.exposure, f = data.funding_forecast;
+    const exposure = x ? `<h2 class="feed-sub">Exposure</h2><div class="prediction-slate">${esc([
+        `${data.positions.length} positions`, `${P.fundDollars(x.gross_notional)} gross notional across both legs`,
+        `largest margin ${x.largest_position_pct}% of equity`,
+        `${P.fundDollars(x.venue_limit)} cap per venue`,
+        f && f.capture != null ? `funding since ${f.since}: ${P.fundDollars(f.settled)} settled of `
+            + `${P.fundDollars(f.forecast)} forecast (${(f.capture * 100).toFixed(1)}% captured)` : '',
+    ].filter(Boolean).join(' | '))}</div>` : '';
     return equityChart(data)
-        + `<div class="prediction-slate">${esc(facts.join(' | '))}</div>` + edge + risk
+        + `<div class="prediction-slate">${esc(facts.join(' | '))}</div>` + edge + buckets + risk + exposure
         + `<h2 class="feed-sub">Open positions</h2>`
         + (data.positions.length ? P.FEEDS['crypto_fund_' + data.fund].render(data)
                                  : `<p class="prediction-none">${esc(P.FEEDS['crypto_fund_' + data.fund].emptyLabel)}</p>`)

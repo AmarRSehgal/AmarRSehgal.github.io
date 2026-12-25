@@ -82,7 +82,7 @@ const uiSrc = read('ui.js');
 // --- Detail page: every feed, in full, through feed.js's own boot ----------------
 for (const key of ['stock_levels', 'swing_book', 'mf_book', 'funding', 'nfl', 'nba',
                    'mlb', 'f1', 'real_estate', 'magic_formula', 'polymarket_whales', 'news', 'opportunities', 'contracts',
-                   'pm_btc_paper', 'kalshi_mm_paper']) {
+                   'pm_btc_paper', 'kalshi_mm_paper', 'crypto_fund_carry', 'crypto_fund_drift']) {
     const els = freshDom(`?feed=${key}`);
     (0, eval)(predictionsSrc);
     (0, eval)(uiSrc);
@@ -95,6 +95,19 @@ for (const key of ['stock_levels', 'swing_book', 'mf_book', 'funding', 'nfl', 'n
     // Every book and fund page carries its performance chart against a baseline.
     if (['stock_levels', 'swing_book', 'mf_book'].includes(key)) {
         check(`feed ${key} chart`, /class="ichart"/.test(body) && /ich-line/.test(body), 'equity chart');
+    }
+    if (key.startsWith('crypto_fund_')) {
+        const t = text(body);
+        check(`feed ${key} benchmark`, /ich-line[\s\S]*ich-line/.test(body) && /BTC buy and hold starts at the fund/.test(t), 'benchmark line');
+        check(`feed ${key} attribution`, /\$[\d,.]+ funding \| [+-]\$[\d,.]+ (price|basis)/.test(t),
+              (t.match(/[+-]\$[\d,.]+ funding.{0,30}/) || ['no attribution'])[0]);
+        check(`feed ${key} edge test`, /Edge test \d+ trades.*gross per trade \(t = /.test(t), 'edge test with n and t');
+    }
+    if (key === 'crypto_fund_drift') {
+        check(`feed ${key} buckets`, /Edge by bucket.*\d+ trades \|.*95% CI.*trades cut into \d+ buckets/.test(text(body)), 'buckets');
+    }
+    if (key === 'crypto_fund_carry') {
+        check(`feed ${key} exposure`, /Exposure \d+ positions \|.*gross notional.*cap per venue/.test(text(body)), 'exposure');
     }
     if (key === 'opportunities') {
         check(`feed ${key} history chart`, /History<.h2><figure class="ichart"/.test(body), 'history chart');
