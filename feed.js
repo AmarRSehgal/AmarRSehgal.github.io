@@ -1418,6 +1418,41 @@ function marketPanel(data) {
         [m && m.basis, c && c.basis].filter(Boolean).join(' '));
 }
 
+// Model and closing line in the same 20-point buckets. An ECE near its noise floor (what a
+// perfectly calibrated forecaster averages on these games) is no evidence of miscalibration.
+function reliabilityPanel(data) {
+    const r = ((data.published_record || {}).market || {}).reliability;
+    if (!r) return '';
+    const p1 = v => `${(v * 100).toFixed(1)}%`;
+    const of = (s, label) => s.buckets.find(b => b.bucket === label);
+    const side = (name, b) => b ? `${name}: ${b.n} games, stated ${p1(b.stated)}, won ${p1(b.won)}` : `${name}: no games`;
+    const ece = (name, s) => `${name} ${p1(s.ece)} against a noise floor of ${p1(s.ece_if_calibrated)}`;
+    const games = s => s.buckets.reduce((t, b) => t + b.n, 0);
+    return titled('Reliability against the close',
+        [...new Set([...r.model.buckets, ...r.market.buckets].map(b => b.bucket))].sort().map(label => {
+            const m = of(r.model, label);
+            return row(`Home win rated ${label}`, `${side('model', m)} | ${side('close', of(r.market, label))}`,
+                'Model won less stated', m ? UI.FMT.pct(m.won - m.stated) : '', '');
+        }).join('')
+        + row('Expected calibration error', `${games(r.model)} games | ${ece('model', r.model)} | ${ece('close', r.market)}`,
+            'Model ECE', p1(r.model.ece), '', `noise floor ${p1(r.model.ece_if_calibrated)}`),
+        'Each side is bucketed on its own stated home-win probability. The noise floor is the error a forecaster '
+        + 'whose probabilities were exactly right would average on these games; an ECE near it is not evidence of miscalibration.');
+}
+
+// Subsets of the staked picks fixed before the results were seen. Coloured only when both
+// corrected intervals sit above zero.
+function disagreementPanel(data) {
+    const d = (data.published_record || {}).disagreement;
+    if (!d || !d.subsets.length) return '';
+    const pc = UI.FMT.pct;
+    return titled('Where the model disagrees with the price', d.subsets.map(s => row(s.subset,
+        `${s.n} bets | won ${(s.won * 100).toFixed(0)}% | CLV ${pc(s.clv)} (${pc(s.clv_ci[0])} to ${pc(s.clv_ci[1])}) | `
+        + (s.survives ? 'survives correction' : 'not significant after correction'),
+        'ROI', pc(s.roi), s.survives ? tone(s.roi) : '', `${pc(s.roi_ci[0])} to ${pc(s.roi_ci[1])}`)).join(''),
+        `${d.n} staked picks, ${d.subsets_tried} subsets tried. Intervals: ${d.interval}. Basis: ${d.basis}.`);
+}
+
 function excessPanel(data) {
     const t = data.track_record;
     if (!t) return '';
@@ -1800,7 +1835,8 @@ async function boot() {
         // AD Capital and contracts are sections of the opportunities board; the record and
         // the history each one charts are in its own feed.
         const own = OWN_FEED[key] ? await P.getJson(OWN_FEED[key]).catch(() => null) : data;
-        const sess = calibrationPanel(data) + marketPanel(data) + whalesRecordPanel(data)
+        const sess = calibrationPanel(data) + marketPanel(data) + reliabilityPanel(data) + disagreementPanel(data)
+            + whalesRecordPanel(data)
             + excessPanel(own || data) + (key === 'contracts' && own ? trendChart(key, own) : '')
             + sessionsPanel(key, data);
         if (sess) sessEl.innerHTML = sess; else sessEl.remove();

@@ -1214,6 +1214,44 @@ def check_roi_intervals(betting):
                 raise Invalid(f'{where}: roi={b["roi"]} is outside its own roi_ci95 {b["roi_ci95"]}')
 
 
+def check_reliability(where, r):
+    """Model and closing-line reliability side by side, each ECE beside its noise floor."""
+    for side in ('model', 'market'):
+        s = r.get(side)
+        if not isinstance(s, dict) or not isinstance(s.get('buckets'), list):
+            raise Invalid(f'{where}.{side} must be an object with a buckets list')
+        for k in ('ece', 'ece_if_calibrated'):
+            require_probability(f'{where}.{side}', k, s.get(k))
+        for i, b in enumerate(s['buckets']):
+            w = f'{where}.{side}.buckets[{i}]'
+            require_str(w, 'bucket', b.get('bucket'))
+            if require_int(w, 'n', b.get('n')) < 1:
+                raise Invalid(f'{w}.n={b["n"]}: an empty bucket has no rate')
+            for k in ('stated', 'won'):
+                require_probability(w, k, b.get(k))
+
+
+def check_disagreement(d):
+    n = require_int('disagreement', 'n', d.get('n'))
+    tried = require_int('disagreement', 'subsets_tried', d.get('subsets_tried'))
+    for k in ('interval', 'basis'):
+        require_str('disagreement', k, d.get(k))
+    if not isinstance(d.get('subsets'), list) or len(d['subsets']) > tried:
+        raise Invalid(f'disagreement.subsets must list at most subsets_tried={tried} subsets')
+    for i, s in enumerate(d['subsets']):
+        w = f'disagreement.subsets[{i}]'
+        require_str(w, 'subset', s.get('subset'))
+        if not 1 <= require_int(w, 'n', s.get('n')) <= n:
+            raise Invalid(f'{w}.n={s["n"]} is not between 1 and the {n} staked picks')
+        require_probability(w, 'won', s.get('won'))
+        for k in ('clv', 'roi'):
+            require_number(w, k, s.get(k))
+            check_interval(w, f'{k}_ci', s.get(f'{k}_ci'))
+        # The page colours a surviving subset as a finding; the flag must be the intervals'.
+        if s.get('survives') is not (s['clv_ci'][0] > 0 and s['roi_ci'][0] > 0):
+            raise Invalid(f'{w}.survives={s.get("survives")!r} disagrees with its corrected intervals')
+
+
 def check_event_study(e):
     require_str('event_study', 'ticker', e.get('ticker'))
     for leg in ('above', 'below', 'all'):
@@ -1472,7 +1510,12 @@ def validate(sport, data, now=None):
                           f'while saying it has no basis for one')
     elif sport == 'nba':
         check_date_string('<payload>', 'date', data['date'])
-        check_roi_intervals((data.get('published_record') or {}).get('betting'))
+        pr = data.get('published_record') or {}
+        check_roi_intervals(pr.get('betting'))
+        if (pr.get('market') or {}).get('reliability') is not None:
+            check_reliability('published_record.market.reliability', pr['market']['reliability'])
+        if pr.get('disagreement') is not None:
+            check_disagreement(pr['disagreement'])
     elif sport == 'mlb':
         check_date_string('<payload>', 'date', data['date'])
         check_mlb_track_record(data.get('track_record'))

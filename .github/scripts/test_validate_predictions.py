@@ -1384,6 +1384,33 @@ class UnreadBlocks(ContractBase):
         self.rejects('swing_book', book(avg_edge=None), 'JSON number')
 
 
+class NbaMarketBlocks(ContractBase):
+    SIDE = {'ece': 0.04, 'ece_if_calibrated': 0.035,
+            'buckets': [{'bucket': '40-60%', 'n': 120, 'stated': 0.51, 'won': 0.49}]}
+    SUBSET = {'subset': 'model 5+ pts above the quote', 'n': 40, 'won': 0.55, 'clv': 0.004,
+              'clv_ci': [-0.01, 0.02], 'roi': 0.03, 'roi_ci': [-0.2, 0.26], 'survives': False}
+
+    def nba(self, side=None, subset=None, **dis):
+        return payload(NBA, published_record={
+            'market': {'reliability': {'model': {**self.SIDE, **(side or {})}, 'market': self.SIDE}},
+            'disagreement': {'n': 90, 'subsets_tried': 6, 'interval': 'i', 'basis': 'b',
+                             'subsets': [{**self.SUBSET, **(subset or {})}], **dis}})
+
+    def test_blocks_pass_and_are_optional(self):
+        self.ok('nba', self.nba())
+        self.ok('nba', payload(NBA, published_record={'market': {'n': 3}, 'disagreement': None}))
+
+    def test_malformed_blocks_are_refused(self):
+        for bad, msg in ((self.nba(side={'ece': None}), 'ece'),
+                         (self.nba(side={'buckets': [{'bucket': '0-20%', 'n': 0, 'stated': 0.1, 'won': 0.0}]}), 'empty bucket'),
+                         (self.nba(side={'buckets': None}), 'buckets list'),
+                         (self.nba(subset={'survives': True}), 'disagrees with its corrected intervals'),
+                         (self.nba(subset={'n': 91}), 'staked picks'),
+                         (self.nba(subset={'roi_ci': [0.3, 0.1]}), 'low above high'),
+                         (self.nba(subsets_tried=0), 'at most subsets_tried')):
+            self.rejects('nba', bad, msg)
+
+
 class PaperABDaily(ContractBase):
     def test_daily_series(self):
         d = copy.deepcopy(PAPER_AB)

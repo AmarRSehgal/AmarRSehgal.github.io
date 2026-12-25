@@ -235,8 +235,14 @@ for (const [survive, want] of [[[], /Not significant after correction [+-]\$[\d.
     const els = freshDom('?feed=nba', { published_record: {
         ...JSON.parse(read('predictions/nba.json')).published_record,
         market: { n: 300, basis: 'b', model_log_loss: 0.61, market_log_loss: 0.6, log_loss_diff: 0.01,
-                  ci_low: -0.005, ci_high: 0.025, model_brier: 0.21, market_brier: 0.2 },
-        clv: { n: 280, mean: 0.004, ci_low: -0.002, ci_high: 0.01, beat_close: 0.53, basis: 'c' } } });
+                  ci_low: -0.005, ci_high: 0.025, model_brier: 0.21, market_brier: 0.2,
+                  reliability: {
+                      model: { ece: 0.041, ece_if_calibrated: 0.035, buckets: [{ bucket: '40-60%', n: 120, stated: 0.51, won: 0.49 }, { bucket: '60-80%', n: 180, stated: 0.68, won: 0.7 }] },
+                      market: { ece: 0.02, ece_if_calibrated: 0.03, buckets: [{ bucket: '60-80%', n: 300, stated: 0.66, won: 0.65 }] } } },
+        clv: { n: 280, mean: 0.004, ci_low: -0.002, ci_high: 0.01, beat_close: 0.53, basis: 'c' },
+        disagreement: { n: 90, subsets_tried: 6, interval: '99.17% bootstrap', basis: 'b', subsets: [
+            { subset: 'model 5+ pts above the quote', n: 40, won: 0.55, clv: 0.004, clv_ci: [-0.01, 0.02], roi: 0.03, roi_ci: [-0.2, 0.26], survives: false },
+            { subset: 'pick is the market underdog', n: 30, won: 0.6, clv: 0.02, clv_ci: [0.005, 0.03], roi: 0.2, roi_ci: [0.01, 0.4], survives: true }] } } });
     (0, eval)(predictionsSrc);
     (0, eval)(uiSrc);
     (0, eval)(feedSrc);
@@ -244,6 +250,11 @@ for (const [survive, want] of [[[], /Not significant after correction [+-]\$[\d.
     const sess = text(els['feed-sessions'].innerHTML);
     check('feed nba market', /Against the market.*model 0\.6100, market 0\.6000.*\+0\.0100.*53% beat the close/.test(sess),
           (sess.match(/Against the market.{0,60}/) || ['no market panel'])[0]);
+    check('feed nba reliability', /Home win rated 40-60% model: 120 games, stated 51\.0%, won 49\.0% \| close: no games.*300 games \| model 4\.1% against a noise floor of 3\.5% \| close 2\.0% against a noise floor of 3\.0%/.test(sess),
+          (sess.match(/Reliability against the close.{0,60}/) || ['no reliability panel'])[0]);
+    const html = (els['feed-sessions'].innerHTML.split('Where the model disagrees')[1] || '').split('<h2')[0];
+    check('feed nba disagreement', /40 bets \| won 55%.*not significant after correction.*30 bets.*survives correction.*90 staked picks, 6 subsets tried/.test(sess)
+          && (html.match(/nba-confidence confidence-/g) || []).length === 1, 'one surviving subset coloured');
 }
 
 console.log(failures ? `\n${failures} FAILED` : '\nall rendered');
