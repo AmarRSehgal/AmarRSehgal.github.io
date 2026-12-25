@@ -859,8 +859,9 @@ Published every 6 hours by `publish_fund.sh` in `funding-rate-arb` and `funding-
 
 ## Optional blocks the site charts when present
 
-None of these is required and the validator ignores them; a feed that publishes one gets
-the panel, a feed that does not loses nothing.
+None of these is required; a feed that publishes one gets the panel, a feed that does not
+loses nothing. The rows marked *checked* are validated when present (absent or `null`
+passes, malformed is refused).
 
 | key | published by | what the site draws |
 |---|---|---|
@@ -870,6 +871,16 @@ the panel, a feed that does not loses nothing.
 | `published_record.calibration` `{buckets, vs_market, before, since}` | nba | stated probability against how often it won, as a reliability diagram and rows |
 | `published_record.by_day`, `track_record.by_week` | nba, mlb, nfl | running accuracy against the baseline, and running flat-stake P&L against zero |
 | `daily[].pnl` per arm | paper A/B | cumulative P&L of the control and the three best treatments |
+| `benchmark` `{name, curve: [{date, equity}]}` *checked* | funds | a second line on the equity chart, indexed to the fund's starting equity; blank before its first point. Dates ascending |
+| `price_pnl`, `basis_pnl`, `funding_pnl` *checked* | funds | P&L attribution beside realized / open / fees |
+| `edge_by_bucket` `{trades, cells, bonferroni_t, survive_bonferroni, rows: [{by, bucket, n, gross, net, t, ci95}]}` *checked* | drift fund | rows with \|t\| >= 2, each with n and CI, toned only if listed in `survive_bonferroni` (as `by=bucket`), which must clear `bonferroni_t` |
+| `exposure` `{gross_notional, largest_position_pct, venue_limit}`, `funding_forecast` `{since, forecast, settled, capture}` *checked* | carry fund | exposure line and funding captured against forecast |
+| `comparisons[]` `p_value`, `mde`, `sessions_to_detect`; `multiple_comparisons` `{tests, alpha, bonferroni_alpha, expected_false_positives, nominal, survive_bonferroni}` *checked* | paper A/B | power panel: sample, p-value, smallest detectable difference, sessions still needed; toned only for survivors (`"treatment vs control"`), whose p-value must be below `bonferroni_alpha` |
+| `arms[]` `decomposition` `{horizon_s, spread, adverse, carry, unattributed}`, `inventory`, `fill_stats`; `quote_uptime.quoting` *checked* | pm_btc_paper | where each maker's P&L came from; the four parts must sum to the arm's `pnl` within 5 cents |
+| `deals[]` `flip` `{arv_conservative, arv_target, reno_high, roi, roi_downside}`, `value_low`, `value_high`, `comps` *checked* | real_estate | comp range with its sale count and the flip return at both ends, detail page only |
+| `track_record.by_quintile` `[{score_low, score_high, n, mean_edge}]` *checked* | real_estate | mean discount by score quintile; the counts must sum to `resolved` |
+| `sectors` `{name: count}`, `changes` `{since, entered, left}`, `track_record.cohorts_ahead` *checked* | magicformula | sector mix (must sum to the ideas published), list changes, cohorts ahead of the benchmark |
+| `betting.roi_ci95` (also under `every_pick`, `value_rule`) *checked* | nba, mlb, nfl | the flat-stake ROI's 95% interval and bet count; must contain `roi` |
 
 ## Front end, in four files
 
@@ -887,3 +898,44 @@ three scripts, bump the `?v=` on the script tags in both HTML files and run
 `tools/archive_history.py` writes one line per published run, except for the three paper
 books (`DAILY`), which keep the last run of each UTC day. stock-levels publishes many
 times a session and its ledger had reached 50 MB.
+
+## Future work
+
+Each item: what / why / how / done when. The 2026-12-25 audit compared every key in
+`predictions/*.json` with what `predictions.js` and `feed.js` read.
+
+- **Real-estate market trends chart.** `market_trends[]` (monthly `sales`, `median_ppsf`,
+  `sale_to_list` for five markets) is published and not drawn. Why: it is the context for
+  every discount on the page. How: `FULL.real_estate` in `feed.js` with `UI.chart`; the
+  palette in `ui.js` (`SERIES`) has four colours and there are five markets. Done when
+  `render_check` asserts the chart on the live payload. **Owner decision:** a fifth series
+  colour, or one small chart per market.
+- **Rental underwriting (cap rate, DSCR).** Not built because the payload has none:
+  `method.assumed` states no rent data is collected. How: a keyless rent source in the
+  real-estate generator, then a row beside the flip line in `renderDeals`. Done when a deal
+  carries `rental` with its comp count and the validator checks it. **Owner decision:**
+  which rent source.
+- **Interval on the funds' Sharpe.** `risk.sharpe_annualized` is shown from 32 days with no
+  interval (drift: 1.01 beside an 82% drawdown). How: publish `sharpe_ci95` from
+  `funding-drift` / `funding-rate-arb/paper_fund.py` as stock-levels does in
+  `risk.realised`, render it in `renderFundFull`. Done when the Risk line prints the CI and
+  the validator requires it whenever a Sharpe is present.
+- **Arm cards ignore the multiple-comparison correction.** `renderPaperAB` labels an arm
+  "worse than control" from the comparison's own verdict; kalshi `v2_crypto` (p = 0.033 of
+  two tests) does not survive Bonferroni, which only the power panel says. How: read
+  `multiple_comparisons.survive_bonferroni` in `renderPaperAB`. Done when a nominal-only
+  verdict is worded as such on the card. **Owner decision:** whether the card follows the
+  corrected or the pre-registered verdict.
+- **Power panel length.** `pm_btc_paper` lists 19 comparisons. How: keep comparisons against
+  the control open and fold the arm-versus-parent ones behind a `<details>` in `powerPanel`.
+  Done when the panel is under ten rows by default.
+- **Published and still unread.** businesses `dscr`, `cash_on_cash`, `operated`,
+  `profit_trend`, `price_change`, `market.p25_multiple`/`p75_multiple`; contracts
+  `fit_reasons`, `lane_evidence`, `days_left`, `next_expected`, `office_awards`,
+  `market.by_*`; news `event_study`, `volume_z`, `sentiment_mean`; polymarket_whales
+  `coverage`, `pnl_t_stat`, `late_window_*`, `track_record.days_scored`; swing_book
+  `backtest.walk_forward` and Sharpe pair; kalshi `exits.*.per_contract_c`,
+  `live_markouts_c`, `per_market_pnl_ci`; pm `fill_stats.tactics`, `quote_uptime.blocked_by`,
+  `max_drawdown`; nba/nfl `ev_per_dollar`; f1 `winner_hit_rate`; most of `options_levels`.
+  How: one panel per feed in `feed.js`, a shape check in `validate_predictions.py`, an
+  assertion in `tools/render_check.mjs`. Done when the audit lists none of them.

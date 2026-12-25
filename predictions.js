@@ -430,7 +430,8 @@ function renderPaperAB(data) {
         }
         const v = verdicts[a.name];
         const label = a.role === 'control' ? 'Control'
-            : (v && v.verdict !== 'collecting' ? `${v.verdict} than control` : 'Collecting');
+            : !v || v.verdict === 'collecting' ? 'Collecting'
+            : v.verdict === 'indistinguishable' ? 'Indistinguishable from control' : `${v.verdict} than control`;
         return `
             <div class="nba-game">
                 <div class="nba-matchup">
