@@ -1620,7 +1620,9 @@ function trendChart(key, data) {
         + UI.chart({ labels: rows.map(r => r.date), series, fmt: TREND[key][0][2], zero: false,
                      title: `${series.map(s => s.name).join(' and ')} by day` });
 }
-Object.keys(TREND).forEach(key => { FULL[key] = d => P.FEEDS[key].render(d) + trendChart(key, d); });
+const OWN_FEED = { ad_capital: 'predictions/ad_capital.json', contracts: 'predictions/contracts.json' };
+Object.keys(TREND).filter(key => !OWN_FEED[key])
+    .forEach(key => { FULL[key] = d => P.FEEDS[key].render(d) + trendChart(key, d); });
 Object.keys(FULL).forEach(key => { P.FEEDS[key].renderFull = FULL[key]; });
 
 async function boot() {
@@ -1659,11 +1661,12 @@ async function boot() {
         factsEl.innerHTML = factsPanel(key, data, cfg);
         const hist = historyPanel(key, data);
         if (hist) histEl.innerHTML = hist; else histEl.remove();
-        // AD Capital's page is a section of the opportunities board; its record is in its own feed.
-        const own = key === 'ad_capital'
-            ? await P.getJson('predictions/ad_capital.json').catch(() => null) : data;
+        // AD Capital and contracts are sections of the opportunities board; the record and
+        // the history each one charts are in its own feed.
+        const own = OWN_FEED[key] ? await P.getJson(OWN_FEED[key]).catch(() => null) : data;
         const sess = calibrationPanel(data) + marketPanel(data) + whalesRecordPanel(data)
-            + excessPanel(own || data) + sessionsPanel(key, data);
+            + excessPanel(own || data) + (key === 'contracts' && own ? trendChart(key, own) : '')
+            + sessionsPanel(key, data);
         if (sess) sessEl.innerHTML = sess; else sessEl.remove();
     } else {
         factsEl.remove();

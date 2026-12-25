@@ -81,7 +81,7 @@ const uiSrc = read('ui.js');
 
 // --- Detail page: every feed, in full, through feed.js's own boot ----------------
 for (const key of ['stock_levels', 'swing_book', 'mf_book', 'funding', 'nfl', 'nba',
-                   'mlb', 'f1', 'real_estate', 'magic_formula', 'polymarket_whales', 'news', 'opportunities',
+                   'mlb', 'f1', 'real_estate', 'magic_formula', 'polymarket_whales', 'news', 'opportunities', 'contracts',
                    'pm_btc_paper', 'kalshi_mm_paper']) {
     const els = freshDom(`?feed=${key}`);
     (0, eval)(predictionsSrc);
@@ -98,6 +98,10 @@ for (const key of ['stock_levels', 'swing_book', 'mf_book', 'funding', 'nfl', 'n
     }
     if (key === 'opportunities') {
         check(`feed ${key} history chart`, /History<.h2><figure class="ichart"/.test(body), 'history chart');
+    }
+    // Contracts is a board section: its history is in its own payload, not the board's.
+    if (key === 'contracts') {
+        check(`feed ${key} history chart`, /History<.h2><figure class="ichart"/.test(els['feed-sessions'].innerHTML), 'history chart');
     }
     if (['nfl', 'nba', 'mlb', 'pm_btc_paper', 'kalshi_mm_paper'].includes(key)) {
         check(`feed ${key} record chart`, /class="ichart"/.test(els['feed-sessions'].innerHTML), 'record chart');
