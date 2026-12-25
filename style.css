@@ -6,14 +6,18 @@
 }
 
 :root {
-    --bg: #0a0a0a;
-    --bg-card: #141414;
-    --bg-hover: #1a1a1a;
-    --text: #e0e0e0;
-    --text-muted: #888;
+    --bg: #090b0f;
+    --bg-card: #10131a;
+    --bg-hover: #161a23;
+    --bg-raised: #1b2029;
+    --text: #dfe3ea;
+    --text-muted: #8b93a1;
     --accent: #6ea8fe;
-    --accent-dim: #4a7cc9;
-    --border: #222;
+    --accent-dim: #3d6fbf;
+    --border: #1f2531;
+    --pos: #3ecf8e;
+    --neg: #f0716b;
+    --radius: 12px;
     --font: 'SF Mono', 'Fira Code', 'JetBrains Mono', 'Consolas', monospace;
 }
 
@@ -55,7 +59,7 @@ nav {
     position: fixed;
     top: 0;
     width: 100%;
-    background: rgba(10, 10, 10, 0.9);
+    background: rgba(9, 11, 15, 0.82);
     backdrop-filter: blur(12px);
     border-bottom: 1px solid var(--border);
     z-index: 100;
@@ -138,12 +142,6 @@ nav {
     letter-spacing: -1px;
     margin-bottom: 16px;
     color: #fff;
-}
-
-.hero-tagline {
-    font-size: 1.3rem;
-    color: var(--text-muted);
-    margin-bottom: 24px;
 }
 
 .hero-summary {
@@ -582,9 +580,9 @@ h2::before {
     font-size: 0.75rem;
 }
 
-.f1-pos-1 .f1-driver { color: #fbbf24; font-weight: 600; }
-.f1-pos-2 .f1-driver { color: #d1d5db; font-weight: 600; }
-.f1-pos-3 .f1-driver { color: #cd7f32; font-weight: 600; }
+.f1-driver.f1-pos-1 { color: #fbbf24; font-weight: 600; }
+.f1-driver.f1-pos-2 { color: #d1d5db; font-weight: 600; }
+.f1-driver.f1-pos-3 { color: #cd7f32; font-weight: 600; }
 
 /* ===== Skills ===== */
 .skills-grid {
@@ -655,10 +653,6 @@ footer p {
 @media (max-width: 640px) {
     #hero h1 {
         font-size: 2.2rem;
-    }
-
-    .hero-tagline {
-        font-size: 1.1rem;
     }
 
     .hero-links {
@@ -1135,29 +1129,13 @@ button:focus-visible {
 
 
 /* =====================================================================================
-   2026-12 interface layer. Tokens first; everything above inherits them.
+   2026-12 interface layer; its tokens are in :root at the top.
    Surfaces step up in lightness (page < card < raised) so depth reads without shadows,
    numbers are tabular everywhere, and green/red always travel with a sign.
    ===================================================================================== */
-:root {
-    --bg: #090b0f;
-    --bg-card: #10131a;
-    --bg-hover: #161a23;
-    --bg-raised: #1b2029;
-    --text: #dfe3ea;
-    --text-muted: #8b93a1;
-    --accent: #6ea8fe;
-    --accent-dim: #3d6fbf;
-    --border: #1f2531;
-    --pos: #3ecf8e;
-    --neg: #f0716b;
-    --radius: 12px;
-}
-
 body { font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; }
 ::selection { background: rgba(110, 168, 254, 0.3); }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
-nav { background: rgba(9, 11, 15, 0.82); }
 .confidence-high { color: var(--pos); }
 .confidence-low { color: var(--neg); }
 
