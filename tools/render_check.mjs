@@ -30,7 +30,7 @@ const mkEl = () => ({
     addEventListener() {}, setAttribute() {}, appendChild() {},
 });
 
-function freshDom(search) {
+function freshDom(search, patch) {
     const els = {};
     globalThis.document = {
         getElementById: id => (els[id] ||= mkEl()),
@@ -44,7 +44,7 @@ function freshDom(search) {
     globalThis.fetch = async p => {
         const file = path.join(REPO, p);
         if (!fs.existsSync(file)) return { ok: false, status: 404, json: async () => ({}) };
-        return { ok: true, status: 200, json: async () => JSON.parse(fs.readFileSync(file, 'utf8')) };
+        return { ok: true, status: 200, json: async () => ({ ...JSON.parse(fs.readFileSync(file, 'utf8')), ...patch }) };
     };
     return els;
 }
@@ -112,6 +112,26 @@ for (const key of ['stock_levels', 'swing_book', 'mf_book', 'funding', 'nfl', 'n
               !sess.removed && /<h2[^>]*>.+?<\/h2>/.test(html) && /nba-game/.test(html),
               sess.removed ? 'panel removed' : text(sess.innerHTML).slice(0, 70));
     }
+}
+
+// The risk panel, on a payload shaped like strat/risk.py's: the live file may not carry it yet.
+{
+    const els = freshDom('?feed=stock_levels', {
+        risk: { gross_pct: 1.2, net_pct: 0.02, largest_name_pct: 0.03,
+                sectors: [{ sector: 'Tech', net_pct: -0.01, gross_pct: 0.3 }],
+                ex_ante: { vol_annual: 0.08, beta_spy: 0.05, var_95_1d_pct: -0.008 },
+                realised: { days: 40, max_drawdown_pct: -0.03, sharpe: 1.1, sharpe_ci95: [-2.9, 5.1] } },
+        tca: { orders: 12, slippage_bps: 1.5, median_bps: 0.9, t_stat: null, cost_usd: 4.2 },
+        breaks: [{ ticker: 'AAPL', target_qty: 10, qty: 8, gap_usd: 400 }],
+    });
+    (0, eval)(predictionsSrc);
+    (0, eval)(uiSrc);
+    (0, eval)(feedSrc);
+    await new Promise(r => setTimeout(r, 0));
+    const body = text(els['feed-content'].innerHTML);
+    check('feed stock_levels risk',
+          /Risk gross 120\.0%.*Sharpe 1\.1 \(95% CI -2\.9 to 5\.1, 40 days\).*Tech.*12 orders.*AAPL/.test(body),
+          (body.match(/Risk gross.{0,60}/) || ['no risk panel'])[0]);
 }
 
 console.log(failures ? `\n${failures} FAILED` : '\nall rendered');

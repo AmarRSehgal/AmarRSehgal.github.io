@@ -595,6 +595,34 @@ function attributionPanel(data) {
         + `<div class="prediction-content">${rows}<div class="prediction-note">${esc(a.basis)}.</div></div>`;
 }
 
+// Exposure, forward and realised risk, what trading cost, and where the account is off
+// target. Published by stock-levels as `risk`, `tca` and `breaks`.
+function riskPanel(data) {
+    const k = data.risk, t = data.tca, b = data.breaks || [];
+    if (!k && !t && !b.length) return '';
+    const p1 = v => `${(v * 100).toFixed(1)}%`;
+    const x = (k && k.ex_ante) || {}, z = (k && k.realised) || {};
+    const facts = k ? [`gross ${p1(k.gross_pct)}`, `net ${UI.FMT.pct(k.net_pct)}`,
+        `largest name ${p1(k.largest_name_pct)}`,
+        x.vol_annual == null ? '' : `ex-ante vol ${p1(x.vol_annual)} a year`,
+        x.beta_spy == null ? '' : `beta to SPY ${x.beta_spy}`,
+        x.var_95_1d_pct == null ? '' : `1-day 95% VaR ${UI.FMT.pct(x.var_95_1d_pct)}`,
+        z.max_drawdown_pct == null ? '' : `max drawdown ${UI.FMT.pct(z.max_drawdown_pct)}`,
+        z.sharpe == null ? '' : `Sharpe ${z.sharpe} (95% CI ${z.sharpe_ci95[0]} to ${z.sharpe_ci95[1]}, ${z.days} days)`,
+    ].filter(Boolean) : [];
+    const sectors = ((k && k.sectors) || []).map(s => row(s.sector, `gross ${p1(s.gross_pct)}`,
+        'Net', UI.FMT.pct(s.net_pct), s.net_pct >= 0 ? 'confidence-high' : 'confidence-low')).join('');
+    const cost = t ? `${t.orders} orders | slippage ${t.slippage_bps} bps (median ${t.median_bps})`
+        + (t.t_stat == null ? '' : ` | t = ${t.t_stat}`) + ` | cost ${P.fundMoney(t.cost_usd)}` : '';
+    const gaps = b.map(r => row(r.ticker, `target ${r.target_qty} | held ${r.qty}`,
+        'Gap', P.fundMoney(r.gap_usd))).join('');
+    return '<h2 class="feed-sub">Risk</h2>'
+        + (facts.length ? `<div class="prediction-slate">${esc(facts.join(' | '))}</div>` : '')
+        + (sectors ? `<div class="prediction-content">${sectors}</div>` : '')
+        + (cost ? `<h2 class="feed-sub">Trading cost</h2><div class="prediction-slate">${esc(cost)}</div>` : '')
+        + (gaps ? `<h2 class="feed-sub">Position breaks</h2><div class="prediction-content">${gaps}</div>` : '');
+}
+
 // The published record as a curve: running accuracy against its baseline, and the running
 // flat-stake P&L against zero. Built from the same per-slate rows listed below it.
 function recordCharts(rows, labelOf, baseline, baselineLabel) {
@@ -669,15 +697,23 @@ function renderFundFull(data) {
     const e = data.edge_test;
     const c2 = v => (v >= 0 ? '+' : '-') + '$' + Math.abs(v).toFixed(2);
     const edge = e ? `<h2 class="feed-sub">Edge test</h2><div class="prediction-slate">${esc([
-        `${e.trades} trades, ${e.trades_per_day} a day`,
-        `won ${(e.win_rate * 100).toFixed(1)}% vs ${(e.random_walk_win_rate * 100).toFixed(1)}% for a random walk`,
+        `${e.trades} trades` + (e.trades_per_day == null ? '' : `, ${e.trades_per_day} a day`),
+        `won ${(e.win_rate * 100).toFixed(1)}%`
+            + (e.random_walk_win_rate == null ? '' : ` vs ${(e.random_walk_win_rate * 100).toFixed(1)}% for a random walk`),
+        e.funding_per_trade == null ? '' : `${c2(e.funding_per_trade)} funding per trade`,
+        e.basis_per_trade == null ? '' : `${c2(e.basis_per_trade)} basis per trade`,
         `${c2(e.gross_per_trade)} gross per trade (t = ${e.gross_t})`,
         `${c2(-e.fee_per_trade)} fee per trade`,
         `${c2(e.net_per_trade)} net per trade`,
-        `fees ${(e.fees_pct_of_capital_per_day * 100).toFixed(1)}% of capital a day`].join(' | '))}</div>`
+        e.fees_pct_of_capital_per_day == null ? ''
+            : `fees ${(e.fees_pct_of_capital_per_day * 100).toFixed(1)}% of capital a day`].filter(Boolean).join(' | '))}</div>`
         + `<div class="prediction-note">${esc(e.verdict.charAt(0).toUpperCase() + e.verdict.slice(1))}.</div>` : '';
+    const k = data.risk;
+    const risk = k ? `<h2 class="feed-sub">Risk</h2><div class="prediction-slate">${esc([
+        `${k.days} days`, `daily vol ${k.daily_vol_pct}%`, `Sharpe ${k.sharpe_annualized} annualised`,
+        `max drawdown ${k.max_drawdown_pct}%`, `worst day ${k.worst_day_pct}%`].join(' | '))}</div>` : '';
     return equityChart(data)
-        + `<div class="prediction-slate">${esc(facts.join(' | '))}</div>` + edge
+        + `<div class="prediction-slate">${esc(facts.join(' | '))}</div>` + edge + risk
         + `<h2 class="feed-sub">Open positions</h2>`
         + (data.positions.length ? P.FEEDS['crypto_fund_' + data.fund].render(data)
                                  : `<p class="prediction-none">${esc(P.FEEDS['crypto_fund_' + data.fund].emptyLabel)}</p>`)
@@ -705,6 +741,7 @@ function renderBookFull(data) {
     return equityChart(data)
         + (extra.length ? `<div class="prediction-slate">${esc(extra.join(' | '))}</div>` : '')
         + attributionPanel(data)
+        + riskPanel(data)
         + (data.attribution ? `<h2 class="feed-sub">Open positions</h2>` : '')
         + P.FEEDS.swing_book.render(data);
 }
