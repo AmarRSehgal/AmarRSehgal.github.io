@@ -705,7 +705,8 @@ function powerPanel(data) {
     const tested = (data.comparisons || []).filter(c => c.p_value != null && !LATENCY_RUNG.test(c.treatment));
     if (!mc || !tested.length) return '';
     const units = Object.fromEntries(data.arms.map(a => [a.name, a.units]));
-    const rows = tested.map(c => {
+    const control = data.arms.find(a => a.role === 'control').name;
+    const line = c => {
         const survives = mc.survive_bonferroni.includes(`${c.treatment} vs ${c.control}`);
         return row(`${c.treatment} vs ${c.control}`,
             `${units[c.treatment]} ${data.unit}s | p ${c.p_value < 0.0001 ? '< 0.0001' : '= ' + c.p_value} | `
@@ -715,7 +716,11 @@ function powerPanel(data) {
                 + (c.sessions_to_detect ? ` | ${c.sessions_to_detect.toLocaleString('en-US')} more sessions to confirm a difference this size` : ''),
             `Difference per ${data.unit}`, signedCents(c.diff), survives ? tone(c.diff) : '',
             `95% CI ${signedCents(c.ci[0])} to ${signedCents(c.ci[1])}`);
-    }).join('');
+    };
+    const parent = tested.filter(c => c.control !== control);
+    const rows = tested.filter(c => c.control === control).map(line).join('') + (parent.length
+        ? `<details class="chart-table"><summary>${parent.length} comparisons of an arm against its parent arm</summary>`
+            + `${parent.map(line).join('')}</details>` : '');
     return titled('Statistical power', rows,
         `${mc.tests} comparisons were tested together`
         + (mc.tests > tested.length ? ' (the latency rungs are counted but not listed)' : '')

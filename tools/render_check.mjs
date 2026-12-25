@@ -127,6 +127,10 @@ for (const key of ['stock_levels', 'swing_book', 'mf_book', 'funding', 'nfl', 'n
               (t.match(/Statistical power.{0,90}/) || ['no power panel'])[0]);
     }
     if (key === 'pm_btc_paper') {
+        const [open, folded] = els['feed-sessions'].innerHTML.split('Where the P&amp;L')[0].split('Statistical power')[1].split('<details class="chart-table"><summary>');
+        check(`feed ${key} power folded`, /^\d+ comparisons of an arm against its parent arm/.test(folded || '')
+              && !/ vs (?!taker_v1)/.test(text(open)) && / vs maker_/.test(text(folded || '')),
+              `${(open.match(/nba-game/g) || []).length} rows open, ${((folded || '').match(/nba-game/g) || []).length} folded`);
         const t = text(els['feed-sessions'].innerHTML);
         check(`feed ${key} decomposition`, /Where the P&amp;L came from .*\d+ fills over \d+ windows \| spread .*adverse selection .*Net P&amp;L/.test(t),
               (t.match(/Where the P&amp;L came from.{0,90}/) || ['no decomposition panel'])[0]);
@@ -190,6 +194,18 @@ for (const key of ['stock_levels', 'swing_book', 'mf_book', 'funding', 'nfl', 'n
     const sess = text(els['feed-sessions'].innerHTML);
     check('feed polymarket_whales record', /Next-day record.*calls \| .*profitable \(95% CI.*Baseline.*wallet-days/.test(sess),
           (sess.match(/Next-day record.{0,60}/) || ['no record panel'])[0]);
+}
+
+// An arm card may claim a difference only when it survives the published correction.
+for (const [survive, want] of [[[], /Not significant after correction for 2 tests \(p = 0\.033\)/], [['v2_crypto vs baseline'], /worse than control/]]) {
+    const els = freshDom('', {
+        comparisons: [{ treatment: 'v2_crypto', control: 'baseline', verdict: 'worse', p_value: 0.033 }],
+        multiple_comparisons: { tests: 2, survive_bonferroni: survive } });
+    (0, eval)(predictionsSrc);
+    await window.Predictions.load('kalshi_mm_paper', {});
+    const t = text(els[window.Predictions.FEEDS.kalshi_mm_paper.container].innerHTML);
+    check(`home kalshi_mm_paper verdict, ${survive.length} surviving`, want.test(t) && (survive.length > 0 || !/(worse|better) than control/.test(t)),
+          (t.match(want) || ['wrong label'])[0]);
 }
 
 // The market panel, on a payload shaped like the scorer's: the live file may not carry it yet.
