@@ -76,6 +76,9 @@ const uiSrc = read('ui.js');
         const body = els[cfg.container].innerHTML;
         check(`home ${key}`, body.length > 0 && !SUPPRESSED.test(body),
               body.length === 0 ? 'rendered nothing' : text(body).slice(0, 80));
+        if (key === 'business_hunter') {
+            check(`home ${key} debt cover`, /(owner-operated|manager-run) \| DSCR [\d.]+x .*DSCR is self-reported cash flow over debt service, assuming \d+% .* over \d+ years/.test(text(body)), 'DSCR and operator');
+        }
     }
 }
 
@@ -146,6 +149,20 @@ for (const key of ['stock_levels', 'swing_book', 'mf_book', 'funding', 'nfl', 'n
         const h = text(els['feed-history'].innerHTML);
         check(`feed ${key} quintiles`, /Score [\d.]+ to [\d.]+, \d+ sold [\d.-]+% mean discount/.test(h),
               (h.match(/Score [\d.]+ to.{0,40}/) || ['no quintile rows'])[0]);
+    }
+    if (key === 'news') {
+        const h = text(els['feed-history'].innerHTML);
+        check(`feed ${key} event study`, /up on [\d.]+% of \d+ days.*Difference, above less below [+-][\d.]+% \(95% CI .*, \d+ days\) Verdict (The interval excludes zero|Not distinguishable from zero) on \d+ days/.test(h),
+              (h.match(/Difference, above.{0,70}/) || ['no event study'])[0]);
+    }
+    if (key === 'polymarket_whales') {
+        const f = text(els['feed-facts'].innerHTML);
+        check(`feed ${key} coverage`, /Markets priced \d+ of \d+ expected Days scored \d+/.test(f), (f.match(/Markets priced.{0,40}/) || ['no coverage'])[0]);
+    }
+    if (key === 'swing_book') {
+        const h = text(els['feed-history'].innerHTML);
+        check(`feed ${key} walk-forward`, /Backtest Sharpe [\d.-]+ against [\d.-]+ for the benchmark Walk-forward windows ahead of the benchmark \d+ of \d+ \(mean edge [+-][\d.]+% per window\)/.test(h),
+              (h.match(/Walk-forward.{0,70}/) || ['no walk-forward row'])[0]);
     }
     if (key === 'magic_formula') {
         const f = text(els['feed-facts'].innerHTML);

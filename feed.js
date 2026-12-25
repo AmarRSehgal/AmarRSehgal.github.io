@@ -884,6 +884,23 @@ const NO_RECORD = {
 const FRAGILE_SAMPLE = 100;
 
 const HISTORY = {
+    news: d => {
+        const e = d.event_study;
+        if (!e) return null;
+        const leg = g => `${e.ticker} ${signedPct(g.mean_return_pct / 100)} next day, up on ${g.up_pct}% of ${g.n} days`;
+        return {
+            rows: [
+                ['After above-median sentiment', leg(e.above)],
+                ['After below-median sentiment', leg(e.below)],
+                ['All days', leg(e.all)],
+                ['Difference, above less below', `${signedPct(e.diff_pct / 100)} (95% CI ${signedPct(e.diff_ci95_pct[0] / 100)} `
+                    + `to ${signedPct(e.diff_ci95_pct[1] / 100)}, ${e.all.n} days)`],
+                ['Verdict', e.significant ? `The interval excludes zero on ${e.all.n} days: one test, not a trading rule`
+                                          : `Not distinguishable from zero on ${e.all.n} days`],
+            ],
+            note: e.method,
+        };
+    },
     f1: d => {
         const t = d.track_record;
         if (!t) return null;
@@ -1134,6 +1151,10 @@ function bookHistory(d) {
         const b = d.backtest;
         rows.push(['Backtest return', signedPct(b.strategy_return)]);
         rows.push(['Backtest benchmark', signedPct(b.benchmark_return)]);
+        if (b.strategy_sharpe != null) rows.push(['Backtest Sharpe', `${b.strategy_sharpe} against ${b.benchmark_sharpe} for the benchmark`]);
+        const w = b.walk_forward;
+        if (w) rows.push(['Walk-forward windows ahead of the benchmark', `${w.windows_beating_benchmark} of ${w.windows} `
+            + `(mean edge ${signedPct(w.avg_edge)} per window)`]);
         note += ' The backtest rows are the claim this book was opened to test: it lost '
               + 'to buy-and-hold there, and the live number is the check on whether that '
               + 'was the strategy or the simulation.';
@@ -1626,6 +1647,8 @@ const fundFacts = d => [['Strategy', d.strategy], ['Started', d.started],
                         ['Machine asleep', `${d.asleep_hours}h settled from history` + (d.excluded_hours ? `, ${d.excluded_hours}h excluded` : '')]];
 
 const FACTS = {
+    polymarket_whales: d => [['Markets priced', d.coverage && `${d.coverage.priced} of ${d.coverage.expected_markets} expected`],
+                             ['Days scored', d.track_record && d.track_record.days_scored]],
     crypto_fund_carry: fundFacts,
     crypto_fund_drift: fundFacts,
     pm_btc_paper: paperFacts('Settled windows'),

@@ -12,7 +12,7 @@ import copy
 import unittest
 from datetime import datetime, timedelta, timezone
 
-from validate_predictions import Invalid, validate
+from validate_predictions import Invalid, check_event_study, validate
 
 NOW = datetime(2026, 9, 9, 13, 4, 22, tzinfo=timezone.utc)
 STAMP = '2026-09-09T13:04:22Z'
@@ -1339,6 +1339,49 @@ class MarketTrends(ContractBase):
         for over, msg in (({'month': 'Nov'}, 'ISO date'), ({'sales': 0}, 'no sales'),
                           ({'sales': 2.5}, 'JSON integer'), ({'sale_to_list': None}, 'JSON number')):
             self.rejects('real_estate', self.trends(**over), msg)
+
+
+class UnreadBlocks(ContractBase):
+    STUDY = {'ticker': 'SPY', 'above': {'n': 34, 'mean_return_pct': -0.308, 'up_pct': 38.2},
+             'below': {'n': 30, 'mean_return_pct': 0.369, 'up_pct': 60.0},
+             'all': {'n': 64, 'mean_return_pct': 0.009, 'up_pct': 48.4},
+             'diff_pct': -0.677, 'diff_ci95_pct': [-1.335, -0.019], 'significant': True, 'method': 'm'}
+
+    def business(self, **over):
+        d = copy.deepcopy(BUSINESS_HUNTER)
+        d['businesses'][0].update(over)
+        return d
+
+    def test_business_debt_cover(self):
+        self.ok('business_hunter', self.business(dscr=3.52, operated='manager'))
+        self.ok('business_hunter', payload(BUSINESS_HUNTER, financing={
+            'equity_share': 0.1, 'rate': 0.105, 'years': 10, 'manager_salary': 80000, 'min_dscr': 1.25}))
+        self.rejects('business_hunter', self.business(dscr='3.5x'), 'JSON number')
+        self.rejects('business_hunter', self.business(operated='absentee'), 'owner or manager')
+        self.rejects('business_hunter', payload(BUSINESS_HUNTER, financing={'equity_share': 10}), 'probability')
+
+    def test_event_study(self):
+        check_event_study(self.STUDY)
+        for over, msg in (({'significant': False}, 'disagrees with its interval'),
+                          ({'diff_ci95_pct': [0.1, -0.1]}, 'low above high'),
+                          ({'above': {'mean_return_pct': 0.1, 'up_pct': 50}}, 'JSON integer'),
+                          ({'all': {'n': 0, 'mean_return_pct': 0.1, 'up_pct': 50}}, 'sample size')):
+            with self.assertRaises(Invalid) as cm:
+                check_event_study({**self.STUDY, **over})
+            self.assertIn(msg, str(cm.exception))
+
+    def test_whales_coverage(self):
+        self.ok('polymarket_whales', payload(WHALES, coverage={'expected_markets': 288, 'priced': 287}))
+        self.rejects('polymarket_whales', payload(WHALES, coverage={'expected_markets': 288, 'priced': 300}), 'exceeds')
+        self.rejects('polymarket_whales', payload(WHALES, coverage={'expected_markets': 288}), 'JSON integer')
+
+    def test_walk_forward(self):
+        def book(**w):
+            return payload(SWING_BOOK, backtest={**SWING_BOOK['backtest'], 'walk_forward': {
+                'windows': 17, 'windows_beating_benchmark': 3, 'avg_edge': -0.032, **w}})
+        self.ok('swing_book', book())
+        self.rejects('swing_book', book(windows_beating_benchmark=18), 'is not a count')
+        self.rejects('swing_book', book(avg_edge=None), 'JSON number')
 
 
 class PaperABDaily(ContractBase):

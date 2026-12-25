@@ -771,6 +771,8 @@ function renderBusinesses(data) {
         }
         (Array.isArray(b.traits) ? b.traits : [])
             .filter(t => t !== 'online').forEach(t => facts.push(t));
+        if (b.operated) facts.push(b.operated === 'owner' ? 'owner-operated' : 'manager-run');
+        if (b.dscr != null) facts.push(`DSCR ${Number(b.dscr).toFixed(2)}x`);
         const title = extLink(b.url, b.title);
         return `
             <div class="nba-game">
@@ -792,7 +794,11 @@ function renderBusinesses(data) {
             </div>
         `;
     }).join('');
-    return guide + rows;
+    const f = data.financing;
+    return guide + rows + (f ? `<div class="prediction-note">${esc(`DSCR is self-reported cash flow over debt service, `
+        + `assuming ${((1 - f.equity_share) * 100).toFixed(0)}% of the asking price borrowed at ${(f.rate * 100).toFixed(1)}% `
+        + `over ${f.years} years; a manager-run listing first pays a ${formatMoney(f.manager_salary)} manager. `
+        + `Lenders typically want ${f.min_dscr}x or more.`)}</div>` : '');
 }
 
 // Rendered above the list: the picks are not published without their measured record.

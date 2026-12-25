@@ -493,6 +493,10 @@ def check_business(where, b):
     traits = b.get('traits', [])
     if not isinstance(traits, list):
         raise Invalid(f'{where}.traits must be a list')
+    if b.get('dscr') is not None:
+        require_number(where, 'dscr', b['dscr'])
+    if b.get('operated') not in (None, 'owner', 'manager'):
+        raise Invalid(f'{where}.operated={b["operated"]!r} must be owner or manager')
     for t in traits:
         if t not in BUSINESS_TRAITS:
             raise Invalid(f'{where}.traits contains {t!r}; expected one of '
@@ -726,6 +730,10 @@ def check_whales_payload(data: dict) -> None:
         raise Invalid(f"markets.late_flip={m['late_flip']} exceeds "
                       f"resolved={m['resolved']}")
     require_number('markets', 'traded_notional', m['traded_notional'])
+    c = data.get('coverage')
+    if c is not None:
+        if require_int('coverage', 'priced', c.get('priced')) > require_int('coverage', 'expected_markets', c.get('expected_markets')):
+            raise Invalid(f'coverage.priced={c["priced"]} exceeds expected_markets={c["expected_markets"]}')
     # The project looked for manipulation, did not find any, and deliberately carries no
     # manipulation field. If the page ever implies otherwise it will be because this
     # sentence went missing, so the contract refuses a payload without it.
@@ -1013,6 +1021,12 @@ def check_book_payload(data, sport):
         for key in ('strategy_return', 'benchmark_return'):
             if key not in bt:
                 raise Invalid(f'backtest is present but missing {key!r}')
+        w = bt.get('walk_forward')
+        if w is not None:
+            if not 0 <= require_int('walk_forward', 'windows_beating_benchmark', w.get('windows_beating_benchmark')) \
+                    <= require_int('walk_forward', 'windows', w.get('windows')) or w['windows'] < 1:
+                raise Invalid(f'walk_forward: {w.get("windows_beating_benchmark")} of {w.get("windows")} windows is not a count')
+            require_number('walk_forward', 'avg_edge', w.get('avg_edge'))
 
 
 def check_level(where, lv):
@@ -1198,6 +1212,22 @@ def check_roi_intervals(betting):
             check_interval(where, 'roi_ci95', b['roi_ci95'])
             if not b['roi_ci95'][0] <= b['roi'] <= b['roi_ci95'][1]:
                 raise Invalid(f'{where}: roi={b["roi"]} is outside its own roi_ci95 {b["roi_ci95"]}')
+
+
+def check_event_study(e):
+    require_str('event_study', 'ticker', e.get('ticker'))
+    for leg in ('above', 'below', 'all'):
+        g = e.get(leg)
+        if not isinstance(g, dict) or require_int(f'event_study.{leg}', 'n', g.get('n')) < 1:
+            raise Invalid(f'event_study.{leg} must carry its sample size n >= 1')
+        require_number(f'event_study.{leg}', 'mean_return_pct', g.get('mean_return_pct'))
+        require_probability(f'event_study.{leg}', 'up_pct / 100', require_number(f'event_study.{leg}', 'up_pct', g.get('up_pct')) / 100)
+    require_number('event_study', 'diff_pct', e.get('diff_pct'))
+    check_interval('event_study', 'diff_ci95_pct', e.get('diff_ci95_pct'))
+    low, high = e['diff_ci95_pct']
+    if e.get('significant') is not (low > 0 or high < 0):
+        raise Invalid(f'event_study.significant={e.get("significant")!r} disagrees with its interval {e["diff_ci95_pct"]}')
+    require_str('event_study', 'method', e.get('method'))
 
 
 def check_interval(where, key, val):
@@ -1458,6 +1488,12 @@ def validate(sport, data, now=None):
         if not 1 <= week <= 25:
             raise Invalid(f'week={week} is out of range (1-18 regular, 19+ playoffs)')
     elif sport == 'business_hunter':
+        f = data.get('financing')
+        if f is not None:
+            for key in ('equity_share', 'rate'):
+                require_probability('financing', key, f.get(key))
+            for key in ('years', 'manager_salary', 'min_dscr'):
+                require_positive('financing', key, f.get(key))
         check_business_counts(data, len(data['businesses'])
                               if isinstance(data.get('businesses'), list) else 0)
     elif sport == 'real_estate':
@@ -1580,6 +1616,8 @@ def validate(sport, data, now=None):
         if 'not by sentiment' not in c:
             raise Invalid('caveat must still say the ranking is not by sentiment -- '
                           'that is what stops the page reading as a sentiment index')
+        if data.get('event_study') is not None:
+            check_event_study(data['event_study'])
     elif sport == 'f1':
         require_int('<payload>', 'year', data['year'])
         require_str('<payload>', 'race_name', data['race_name'])
