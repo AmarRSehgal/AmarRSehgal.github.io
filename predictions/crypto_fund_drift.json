@@ -1,30 +1,389 @@
 {
- "generated_at": "2026-12-24T21:55:18.356969+00:00",
+ "generated_at": "2026-12-25T08:22:36.032887+00:00",
  "fund": "drift",
  "paper": true,
  "strategy": "24-hour perp momentum net of funding (the 'drift' signal): enter with the move, exit on a stop, a target or the signal fading",
  "edge_test": {
-  "trades": 2362,
-  "trades_per_day": 76.5,
-  "win_rate": 0.3434,
+  "trades": 2367,
+  "trades_per_day": 75.6,
+  "win_rate": 0.3439,
   "random_walk_win_rate": 0.3333,
-  "gross_per_trade": 1.98,
-  "gross_t": 1.18,
+  "price_per_trade": 1.1,
+  "funding_per_trade": 0.95,
+  "gross_per_trade": 2.06,
+  "gross_t": 1.22,
   "fee_per_trade": 3.0,
-  "net_per_trade": -1.02,
-  "fees_pct_of_capital_per_day": 0.0328,
+  "net_per_trade": -0.94,
+  "fees_pct_of_capital_per_day": 0.0324,
   "verdict": "gross edge not distinguishable from zero (|t| < 2); fees decide the result"
+ },
+ "edge_by_bucket": {
+  "trades": 2367,
+  "cells": 28,
+  "bonferroni_t": 3.12,
+  "flagged": [
+   "symbol=BTW",
+   "symbol=O"
+  ],
+  "survive_bonferroni": [],
+  "rows": [
+   {
+    "by": "symbol",
+    "bucket": "AKE",
+    "n": 53,
+    "gross": 8.18,
+    "net": 5.03,
+    "t": 0.5,
+    "ci95": [
+     -14.74,
+     24.8
+    ]
+   },
+   {
+    "by": "symbol",
+    "bucket": "BTW",
+    "n": 109,
+    "gross": 17.57,
+    "net": 14.54,
+    "t": 2.03,
+    "ci95": [
+     0.49,
+     28.58
+    ]
+   },
+   {
+    "by": "symbol",
+    "bucket": "EDEN",
+    "n": 67,
+    "gross": -15.33,
+    "net": -18.44,
+    "t": -0.8,
+    "ci95": [
+     -63.87,
+     26.99
+    ]
+   },
+   {
+    "by": "symbol",
+    "bucket": "INIT",
+    "n": 122,
+    "gross": 2.82,
+    "net": -0.05,
+    "t": -0.01,
+    "ci95": [
+     -16.31,
+     16.2
+    ]
+   },
+   {
+    "by": "symbol",
+    "bucket": "JELLYJELLY",
+    "n": 50,
+    "gross": 25.27,
+    "net": 22.13,
+    "t": 0.93,
+    "ci95": [
+     -24.7,
+     68.96
+    ]
+   },
+   {
+    "by": "symbol",
+    "bucket": "NES",
+    "n": 57,
+    "gross": -6.37,
+    "net": -9.42,
+    "t": -1.05,
+    "ci95": [
+     -27.07,
+     8.23
+    ]
+   },
+   {
+    "by": "symbol",
+    "bucket": "O",
+    "n": 86,
+    "gross": 19.61,
+    "net": 16.43,
+    "t": 2.03,
+    "ci95": [
+     0.56,
+     32.31
+    ]
+   },
+   {
+    "by": "symbol",
+    "bucket": "RIVER",
+    "n": 76,
+    "gross": -20.93,
+    "net": -24.07,
+    "t": -2.48,
+    "ci95": [
+     -43.09,
+     -5.06
+    ]
+   },
+   {
+    "by": "symbol",
+    "bucket": "STRK",
+    "n": 66,
+    "gross": 15.0,
+    "net": 12.28,
+    "t": 1.33,
+    "ci95": [
+     -5.75,
+     30.31
+    ]
+   },
+   {
+    "by": "symbol",
+    "bucket": "UP",
+    "n": 52,
+    "gross": -16.77,
+    "net": -19.77,
+    "t": -2.3,
+    "ci95": [
+     -36.58,
+     -2.96
+    ]
+   },
+   {
+    "by": "symbol",
+    "bucket": "ZETA",
+    "n": 55,
+    "gross": 8.74,
+    "net": 5.8,
+    "t": 0.59,
+    "ci95": [
+     -13.62,
+     25.23
+    ]
+   },
+   {
+    "by": "symbol",
+    "bucket": "other",
+    "n": 1574,
+    "gross": 1.02,
+    "net": -1.97,
+    "t": -1.1,
+    "ci95": [
+     -5.48,
+     1.54
+    ]
+   },
+   {
+    "by": "venue",
+    "bucket": "Bitget",
+    "n": 381,
+    "gross": 0.61,
+    "net": -2.39,
+    "t": -0.65,
+    "ci95": [
+     -9.62,
+     4.85
+    ]
+   },
+   {
+    "by": "venue",
+    "bucket": "Gate",
+    "n": 431,
+    "gross": 6.73,
+    "net": 3.73,
+    "t": 1.05,
+    "ci95": [
+     -3.25,
+     10.71
+    ]
+   },
+   {
+    "by": "venue",
+    "bucket": "HTX",
+    "n": 296,
+    "gross": 0.11,
+    "net": -2.89,
+    "t": -0.65,
+    "ci95": [
+     -11.63,
+     5.85
+    ]
+   },
+   {
+    "by": "venue",
+    "bucket": "Hyperliquid",
+    "n": 282,
+    "gross": 1.37,
+    "net": -0.73,
+    "t": -0.17,
+    "ci95": [
+     -9.13,
+     7.67
+    ]
+   },
+   {
+    "by": "venue",
+    "bucket": "KuCoin",
+    "n": 435,
+    "gross": 3.33,
+    "net": -0.27,
+    "t": -0.05,
+    "ci95": [
+     -11.09,
+     10.54
+    ]
+   },
+   {
+    "by": "venue",
+    "bucket": "OKX",
+    "n": 381,
+    "gross": -1.74,
+    "net": -4.74,
+    "t": -1.31,
+    "ci95": [
+     -11.83,
+     2.36
+    ]
+   },
+   {
+    "by": "venue",
+    "bucket": "dYdX",
+    "n": 161,
+    "gross": 3.31,
+    "net": 0.31,
+    "t": 0.06,
+    "ci95": [
+     -10.42,
+     11.04
+    ]
+   },
+   {
+    "by": "side",
+    "bucket": "long",
+    "n": 1437,
+    "gross": -1.21,
+    "net": -4.2,
+    "t": -1.95,
+    "ci95": [
+     -8.41,
+     0.01
+    ]
+   },
+   {
+    "by": "side",
+    "bucket": "short",
+    "n": 930,
+    "gross": 7.1,
+    "net": 4.08,
+    "t": 1.5,
+    "ci95": [
+     -1.25,
+     9.4
+    ]
+   },
+   {
+    "by": "signal",
+    "bucket": "high > 31.6%",
+    "n": 789,
+    "gross": 2.75,
+    "net": -0.29,
+    "t": -0.09,
+    "ci95": [
+     -6.35,
+     5.77
+    ]
+   },
+   {
+    "by": "signal",
+    "bucket": "low < 18.8%",
+    "n": 789,
+    "gross": 1.7,
+    "net": -1.19,
+    "t": -0.38,
+    "ci95": [
+     -7.3,
+     4.91
+    ]
+   },
+   {
+    "by": "signal",
+    "bucket": "mid 18.8%-31.6%",
+    "n": 789,
+    "gross": 1.72,
+    "net": -1.35,
+    "t": -0.53,
+    "ci95": [
+     -6.29,
+     3.6
+    ]
+   },
+   {
+    "by": "hour_utc",
+    "bucket": "00-06",
+    "n": 574,
+    "gross": -0.28,
+    "net": -3.3,
+    "t": -1.0,
+    "ci95": [
+     -9.79,
+     3.19
+    ]
+   },
+   {
+    "by": "hour_utc",
+    "bucket": "06-12",
+    "n": 597,
+    "gross": 3.25,
+    "net": 0.25,
+    "t": 0.07,
+    "ci95": [
+     -7.27,
+     7.77
+    ]
+   },
+   {
+    "by": "hour_utc",
+    "bucket": "12-18",
+    "n": 691,
+    "gross": 0.57,
+    "net": -2.43,
+    "t": -0.91,
+    "ci95": [
+     -7.65,
+     2.8
+    ]
+   },
+   {
+    "by": "hour_utc",
+    "bucket": "18-24",
+    "n": 505,
+    "gross": 5.33,
+    "net": 2.35,
+    "t": 0.62,
+    "ci95": [
+     -5.12,
+     9.82
+    ]
+   }
+  ]
+ },
+ "risk": {
+  "days": 32,
+  "daily_vol_pct": 24.972,
+  "sharpe_annualized": 1.42,
+  "max_drawdown_pct": -82.58,
+  "worst_day_pct": -60.93
  },
  "started": "2026-11-24",
  "starting_equity": 7000.0,
- "equity": 4618.44,
- "return_pct": -0.340223,
- "realized_pnl": -2404.68,
- "unrealized_pnl": 23.12,
- "fees": 7103.25,
+ "equity": 4762.55,
+ "return_pct": -0.319636,
+ "realized_pnl": -2236.62,
+ "unrealized_pnl": -0.83,
+ "price_pnl": 2620.43,
+ "funding_pnl": 2260.68,
+ "fees": 7118.55,
  "open_positions": 7,
- "closed_trades": 2362,
- "wins": 810,
+ "closed_trades": 2367,
+ "wins": 813,
  "params": {
   "per_venue": 1000.0,
   "leverage": 3.0,
@@ -130,46 +489,10 @@
   },
   {
    "date": "2026-12-17 23:59",
-   "equity": 2307.6
-  },
-  {
-   "date": "2026-12-17 22:11",
-   "equity": 2179.49
-  },
-  {
-   "date": "2026-12-17 23:11",
    "equity": 2212.5
   },
   {
-   "date": "2026-12-18 00:11",
-   "equity": 2053.94
-  },
-  {
-   "date": "2026-12-18 01:11",
-   "equity": 2252.57
-  },
-  {
-   "date": "2026-12-18 02:11",
-   "equity": 2176.84
-  },
-  {
-   "date": "2026-12-18 03:11",
-   "equity": 2029.07
-  },
-  {
-   "date": "2026-12-18 04:12",
-   "equity": 2052.47
-  },
-  {
-   "date": "2026-12-18 05:36",
-   "equity": 1957.12
-  },
-  {
-   "date": "2026-12-18 06:36",
-   "equity": 1904.93
-  },
-  {
-   "date": "2026-12-18 07:36",
+   "date": "2026-12-18 23:59",
    "equity": 1990.21
   },
   {
@@ -727,13 +1050,34 @@
   {
    "date": "2026-12-24 21:55",
    "equity": 4618.44
+  },
+  {
+   "date": "2026-12-24 22:55",
+   "equity": 4846.21
+  },
+  {
+   "date": "2026-12-24 23:55",
+   "equity": 4914.47
+  },
+  {
+   "date": "2026-12-25 08:22",
+   "equity": 4762.55
   }
  ],
+ "benchmark": {
+  "name": "BTC buy and hold",
+  "curve": []
+ },
  "daily": [
   {
+   "date": "2026-12-25",
+   "equity": 4762.55,
+   "pnl": -151.92
+  },
+  {
    "date": "2026-12-24",
-   "equity": 4618.44,
-   "pnl": 295.06
+   "equity": 4914.47,
+   "pnl": 591.09
   },
   {
    "date": "2026-12-23",
@@ -888,15 +1232,23 @@
  ],
  "positions": [
   {
-   "coin": "O",
+   "coin": "UP",
    "legs": "Gate",
    "side": "long",
    "margin": 1000.0,
-   "funding": 0.57,
-   "pnl": 7.78
+   "funding": 0.0,
+   "pnl": -1.5
   },
   {
-   "coin": "USAR",
+   "coin": "STRK",
+   "legs": "KuCoin",
+   "side": "long",
+   "margin": 1000.0,
+   "funding": 0.0,
+   "pnl": -1.8
+  },
+  {
+   "coin": "MP",
    "legs": "Bitget",
    "side": "long",
    "margin": 1000.0,
@@ -908,43 +1260,65 @@
    "legs": "OKX",
    "side": "long",
    "margin": 1000.0,
-   "funding": 0.0,
-   "pnl": -1.5
-  },
-  {
-   "coin": "PUMP",
-   "legs": "KuCoin",
-   "side": "long",
-   "margin": 1000.0,
-   "funding": 0.0,
-   "pnl": -11.7
+   "funding": 0.71,
+   "pnl": 1.1
   },
   {
    "coin": "ANDD",
    "legs": "HTX",
    "side": "short",
    "margin": 1000.0,
-   "funding": 0.0,
-   "pnl": 17.84
+   "funding": 3.01,
+   "pnl": -23.12
   },
   {
-   "coin": "NOT",
+   "coin": "MOODENG",
    "legs": "Hyperliquid",
    "side": "long",
    "margin": 1000.0,
-   "funding": 13.02,
-   "pnl": 37.6
+   "funding": 0.0,
+   "pnl": -1.05
   },
   {
    "coin": "BNB",
    "legs": "dYdX",
    "side": "long",
    "margin": 1000.0,
-   "funding": -0.9,
-   "pnl": -25.4
+   "funding": -1.92,
+   "pnl": 27.04
   }
  ],
  "closes": [
+  {
+   "date": "2026-12-25 08:22",
+   "coin": "NOT",
+   "what": "long closed: signal exit",
+   "pnl": 74.67
+  },
+  {
+   "date": "2026-12-25 01:00",
+   "coin": "PUMP",
+   "what": "long closed: take-profit",
+   "pnl": 98.2
+  },
+  {
+   "date": "2026-12-25 02:00",
+   "coin": "USAR",
+   "what": "long closed: stop",
+   "pnl": -51.5
+  },
+  {
+   "date": "2026-12-25 01:00",
+   "coin": "O",
+   "what": "long closed: stop",
+   "pnl": -51.5
+  },
+  {
+   "date": "2026-12-24 22:35",
+   "coin": "PUMP",
+   "what": "long closed: take-profit",
+   "pnl": 98.2
+  },
   {
    "date": "2026-12-24 21:23",
    "coin": "UP",
@@ -1034,45 +1408,15 @@
    "coin": "INIT",
    "what": "long closed: take-profit",
    "pnl": 98.5
-  },
-  {
-   "date": "2026-12-24 16:59",
-   "coin": "UP",
-   "what": "long closed: take-profit",
-   "pnl": 98.5
-  },
-  {
-   "date": "2026-12-24 17:03",
-   "coin": "GPRO",
-   "what": "long closed: stop",
-   "pnl": -51.8
-  },
-  {
-   "date": "2026-12-24 16:00",
-   "coin": "UP",
-   "what": "long closed: take-profit",
-   "pnl": 98.5
-  },
-  {
-   "date": "2026-12-24 16:14",
-   "coin": "CYPH",
-   "what": "long closed: take-profit",
-   "pnl": 98.5
-  },
-  {
-   "date": "2026-12-24 16:05",
-   "coin": "INIT",
-   "what": "long closed: take-profit",
-   "pnl": 98.5
   }
  ],
  "settlement": {
-  "real": 4428,
+  "real": 4449,
   "estimated": 8,
-  "stops": 1531,
-  "take_profits": 785,
+  "stops": 1533,
+  "take_profits": 787,
   "note": "Funding is settled from each venue's own history; stops and take-profits fill at their level in the hour they were crossed."
  },
- "asleep_hours": 128.2,
+ "asleep_hours": 136.6,
  "excluded_hours": 0
 }
