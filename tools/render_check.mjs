@@ -219,7 +219,7 @@ for (const key of ['stock_levels', 'swing_book', 'mf_book', 'funding', 'nfl', 'n
 }
 
 // An arm card may claim a difference only when it survives the published correction.
-for (const [survive, want] of [[[], /Not significant after correction for 2 tests \(p = 0\.033\)/], [['v2_crypto vs baseline'], /worse than control/]]) {
+for (const [survive, want] of [[[], /Not significant after correction [+-]\$[\d.]+ p = 0\.033 alone, 2 tests \| \d+ days/], [['v2_crypto vs baseline'], /worse than control/]]) {
     const els = freshDom('', {
         comparisons: [{ treatment: 'v2_crypto', control: 'baseline', verdict: 'worse', p_value: 0.033 }],
         multiple_comparisons: { tests: 2, survive_bonferroni: survive } });

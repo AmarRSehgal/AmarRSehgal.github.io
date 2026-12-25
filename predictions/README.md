@@ -904,12 +904,6 @@ times a session and its ledger had reached 50 MB.
 Each item: what / why / how / done when. The 2026-12-25 audit compared every key in
 `predictions/*.json` with what `predictions.js` and `feed.js` read.
 
-- **Real-estate market trends chart.** `market_trends[]` (monthly `sales`, `median_ppsf`,
-  `sale_to_list` for five markets) is published and not drawn. Why: it is the context for
-  every discount on the page. How: `FULL.real_estate` in `feed.js` with `UI.chart`; the
-  palette in `ui.js` (`SERIES`) has four colours and there are five markets. Done when
-  `render_check` asserts the chart on the live payload. **Owner decision:** a fifth series
-  colour, or one small chart per market.
 - **Rental underwriting (cap rate, DSCR).** Not built because the payload has none:
   `method.assumed` states no rent data is collected. How: a keyless rent source in the
   real-estate generator, then a row beside the flip line in `renderDeals`. Done when a deal
@@ -920,22 +914,40 @@ Each item: what / why / how / done when. The 2026-12-25 audit compared every key
   `funding-drift` / `funding-rate-arb/paper_fund.py` as stock-levels does in
   `risk.realised`, render it in `renderFundFull`. Done when the Risk line prints the CI and
   the validator requires it whenever a Sharpe is present.
-- **Arm cards ignore the multiple-comparison correction.** `renderPaperAB` labels an arm
-  "worse than control" from the comparison's own verdict; kalshi `v2_crypto` (p = 0.033 of
-  two tests) does not survive Bonferroni, which only the power panel says. How: read
-  `multiple_comparisons.survive_bonferroni` in `renderPaperAB`. Done when a nominal-only
-  verdict is worded as such on the card. **Owner decision:** whether the card follows the
-  corrected or the pre-registered verdict.
-- **Power panel length.** `pm_btc_paper` lists 19 comparisons. How: keep comparisons against
-  the control open and fold the arm-versus-parent ones behind a `<details>` in `powerPanel`.
-  Done when the panel is under ten rows by default.
-- **Published and still unread.** businesses `dscr`, `cash_on_cash`, `operated`,
-  `profit_trend`, `price_change`, `market.p25_multiple`/`p75_multiple`; contracts
-  `fit_reasons`, `lane_evidence`, `days_left`, `next_expected`, `office_awards`,
-  `market.by_*`; news `event_study`, `volume_z`, `sentiment_mean`; polymarket_whales
-  `coverage`, `pnl_t_stat`, `late_window_*`, `track_record.days_scored`; swing_book
-  `backtest.walk_forward` and Sharpe pair; kalshi `exits.*.per_contract_c`,
-  `live_markouts_c`, `per_market_pnl_ci`; pm `fill_stats.tactics`, `quote_uptime.blocked_by`,
-  `max_drawdown`; nba/nfl `ev_per_dollar`; f1 `winner_hit_rate`; most of `options_levels`.
+- **Arm card reads the last comparison for an arm.** `renderPaperAB` keys `verdicts` by
+  treatment, so an arm compared with both the control and its parent (`pm_btc_paper`
+  `maker_micro`, the skew arms) shows the parent comparison under a "than control" label.
+  Harmless today (all eight are `collecting`). How: keep only comparisons whose `control`
+  is the `role: control` arm, as `powerPanel` now does. Done when `render_check` asserts it
+  on a patched payload.
+- **Decomposition panel length.** `pm_btc_paper` "Where the P&L came from" is 11 rows. How:
+  fold the arms with a parent behind the same `<details>` as `powerPanel` in
+  `decompositionPanel`; needs the parent on the arm, which the payload carries only in
+  `comparisons`. Done when the panel opens on the control and the three base makers.
+- **Y-axis tick crowding.** `UI.chart` draws the zero tick next to the top or bottom tick
+  when the range barely crosses zero (carry fund: +2.3% directly above +0.0%; seen in a
+  browser, legible but tight). How: drop a non-zero tick within 12px of `y(0)` in `chart`.
+  Done when no two tick labels sit closer than their own height on every live chart.
+- **No light theme.** `style.css` has one dark palette and no `prefers-color-scheme` or
+  `data-theme` rule, so there is nothing to check in light mode. **Owner decision:**
+  whether the site gets one; if so, colours move to tokens on `:root` and the `SERIES`
+  palette in `ui.js` needs a light-surface step validated the same way.
+- **Event study is one test.** news `event_study` is rendered with its n and interval
+  (64 days, upper bound -0.02 points), and the validator ties `significant` to the
+  interval. How: publish a p-value and the number of specifications tried from the news
+  generator so the verdict can state both. Done when the Verdict row prints them.
+- **Duplicated CSS.** `style.css` (1,276 lines) repeats card and row rules across the home
+  and feed pages; not reached in the 2026-12-25 round. How: fold identical declarations,
+  then compare `tools/render_check.mjs` output and browser screenshots of the home page and
+  two feed pages from the old and new tree. Done when the diff is empty and the file is
+  shorter.
+- **Published and still unread.** businesses `cash_on_cash`, `profit_trend`,
+  `price_change`, `market.p25_multiple`/`p75_multiple`; contracts `fit_reasons`,
+  `lane_evidence`, `days_left`, `next_expected`, `office_awards`, `market.by_*` (not reached
+  in the 2026-12-25 round; `office_awards` is filled on 4 of 8 live lanes); news `volume_z`,
+  `sentiment_mean`; polymarket_whales `pnl_t_stat`, `late_window_*`; kalshi
+  `exits.*.per_contract_c`, `live_markouts_c`, `per_market_pnl_ci`; pm `fill_stats.tactics`,
+  `quote_uptime.blocked_by`, `max_drawdown`; nba/nfl `ev_per_dollar`; f1 `winner_hit_rate`;
+  most of `options_levels`.
   How: one panel per feed in `feed.js`, a shape check in `validate_predictions.py`, an
   assertion in `tools/render_check.mjs`. Done when the audit lists none of them.

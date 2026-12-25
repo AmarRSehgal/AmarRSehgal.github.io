@@ -431,11 +431,12 @@ function renderPaperAB(data) {
         }
         const v = verdicts[a.name];
         // A verdict that fails the correction for every comparison run at once is not a finding.
+        const uncorrected = v && mc && ['better', 'worse'].includes(v.verdict)
+            && !mc.survive_bonferroni.includes(`${v.treatment} vs ${v.control}`);
         const label = a.role === 'control' ? 'Control'
             : !v || v.verdict === 'collecting' ? 'Collecting'
             : v.verdict === 'indistinguishable' ? 'Indistinguishable from control'
-            : mc && !mc.survive_bonferroni.includes(`${v.treatment} vs ${v.control}`)
-                ? `Not significant after correction for ${mc.tests} tests (p = ${v.p_value})`
+            : uncorrected ? 'Not significant after correction'
             : `${v.verdict} than control`;
         return `
             <div class="nba-game">
@@ -447,7 +448,7 @@ function renderPaperAB(data) {
                 <div class="nba-pick">
                     <div class="nba-pick-label">${esc(label)}</div>
                     <div class="nba-confidence ${a.pnl >= 0 ? 'confidence-high' : 'confidence-low'}">${esc(signedCents(a.pnl))}</div>
-                    <div class="nba-meta">${esc(`${a.units} ${data.unit}s`
+                    <div class="nba-meta">${esc((uncorrected ? `p = ${v.p_value} alone, ${mc.tests} tests | ` : '') + `${a.units} ${data.unit}s`
                         + (last && last.pnl[a.name] != null ? ` | ${last.date}: ${signedCents(last.pnl[a.name])}` : ''))}</div>
                 </div>
             </div>`;
