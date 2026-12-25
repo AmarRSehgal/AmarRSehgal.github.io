@@ -1659,8 +1659,11 @@ async function boot() {
         factsEl.innerHTML = factsPanel(key, data, cfg);
         const hist = historyPanel(key, data);
         if (hist) histEl.innerHTML = hist; else histEl.remove();
+        // AD Capital's page is a section of the opportunities board; its record is in its own feed.
+        const own = key === 'ad_capital'
+            ? await P.getJson('predictions/ad_capital.json').catch(() => null) : data;
         const sess = calibrationPanel(data) + marketPanel(data) + whalesRecordPanel(data)
-            + excessPanel(data) + sessionsPanel(key, data);
+            + excessPanel(own || data) + sessionsPanel(key, data);
         if (sess) sessEl.innerHTML = sess; else sessEl.remove();
     } else {
         factsEl.remove();
