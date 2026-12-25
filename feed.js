@@ -1012,6 +1012,8 @@ const HISTORY = {
                 ['Mean discount to comp value', pct(t.mean_edge)],
                 ['Median discount', pct(t.median_edge)],
                 ['Sold below comp value', pct(t.share_below_comp_value)],
+                ...(t.by_quintile || []).map(q => [`Score ${q.score_low} to ${q.score_high}, ${q.n} sold`,
+                                                    `${pct(q.mean_edge)} mean discount`]),
                 ['Score-to-outcome correlation', `${Number(t.spearman).toFixed(3)} `
                     + `(95% CI ${Number(t.ci_low).toFixed(3)} to ${Number(t.ci_high).toFixed(3)})`],
             ],
@@ -1233,10 +1235,11 @@ function f1Races(data) {
 function bettingRows(b) {
     if (!b) return [];
     const games = n => `${n} game${n === 1 ? '' : 's'}`;
+    const p1 = v => `${(v * 100).toFixed(1)}%`;
+    const roi = r => `${p1(r.roi)} ROI`
+        + (r.roi_ci95 ? `, 95% CI ${p1(r.roi_ci95[0])} to ${p1(r.roi_ci95[1])} on ${r.bets} bets` : '');
     const head = label => [
-        [`${label}, ${b.record}`,
-         `${P.formatSigned(b.pnl)} on ${P.formatMoney(b.staked)} `
-         + `(${(b.roi * 100).toFixed(1)}% ROI)`],
+        [`${label}, ${b.record}`, `${P.formatSigned(b.pnl)} on ${P.formatMoney(b.staked)} (${roi(b)})`],
         ['Hit rate vs break-even',
          `${(b.hit_rate * 100).toFixed(1)}% against ${(b.break_even_hit_rate * 100).toFixed(1)}% needed`],
     ];
@@ -1244,7 +1247,7 @@ function bettingRows(b) {
         const rows = head('Bet every pick');
         if (b.value_rule) {
             rows.push(['Betting only on edge instead',
-                       `${b.value_rule.record}, ${(b.value_rule.roi * 100).toFixed(1)}% ROI`]);
+                       `${b.value_rule.record}, ${roi(b.value_rule)}`]);
         }
         return rows;
     }
@@ -1256,7 +1259,7 @@ function bettingRows(b) {
     if (b.skipped_no_edge) rows.push(['Passed on', `${games(b.skipped_no_edge)} with no edge`]);
     if (b.every_pick) {
         rows.push(['Backing every pick instead',
-                   `${b.every_pick.record}, ${(b.every_pick.roi * 100).toFixed(1)}% ROI`]);
+                   `${b.every_pick.record}, ${roi(b.every_pick)}`]);
     }
     return rows;
 }
@@ -1404,7 +1407,8 @@ function excessPanel(data) {
         t.cohorts.map(r => row(r.date, `${r.names} names | return ${UI.FMT.pct(r.return_pct)}, `
             + `benchmark ${UI.FMT.pct(r.benchmark_return_pct)}`, 'Excess', UI.FMT.pct(r.excess_return_pct),
             tone(r.excess_return_pct))).join('')
-        + (t.mean_excess_return_pct == null ? '' : row('All cohorts', `${t.cohorts.length} cohorts`, 'Mean excess',
+        + (t.mean_excess_return_pct == null ? '' : row('All cohorts', `${t.cohorts.length} cohorts`
+            + (t.cohorts_ahead == null ? '' : `, ${t.cohorts_ahead} ahead of the benchmark`), 'Mean excess',
             UI.FMT.pct(t.mean_excess_return_pct), tone(t.mean_excess_return_pct))), t.note);
 }
 
@@ -1617,7 +1621,10 @@ const FACTS = {
                          ['Next snapshot due', d.next_snapshot_due],
                          ['Universe size', d.universe_size],
                          ['Passed the screen', d.screened],
-                         ['Published', len(d.ideas)]],
+                         ['Published', len(d.ideas)],
+                         ['Sector mix', d.sectors && Object.entries(d.sectors).map(([s, n]) => `${s} ${n}`).join(', ')],
+                         ['List changes', d.changes && `since ${d.changes.since}: in ${d.changes.entered.join(', ') || 'none'}; `
+                             + `out ${d.changes.left.join(', ') || 'none'}`]],
     business_hunter: d => [['Screened', d.screened], ['Scored', d.scored],
                            ['Refused', d.refused], ['Below band', d.flagged],
                            ['Published', len(d.businesses)]],
@@ -1681,6 +1688,7 @@ const FULL = {
     nba: renderGamesWithResults,
     mlb: d => P.FEEDS.mlb.render({ ...d, games: [] }) + renderGamesWithResults(d),
     magic_formula: d => P.FEEDS.magic_formula.render(d) + renderPortfolio(d.portfolio),
+    real_estate: d => P.FEEDS.real_estate.render(d, true),
     crypto_fund_carry: renderFundFull,
     crypto_fund_drift: renderFundFull,
     swing_book: renderBookFull,

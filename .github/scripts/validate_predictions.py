@@ -411,6 +411,15 @@ def check_deal(where, d):
             require_number(where, key, d[key])
     if d.get('url') is not None:
         require_str(where, 'url', d['url'])
+    flip = d.get('flip')
+    if flip is not None:
+        # The detail page prints the comp range and count beside the flip return.
+        if require_int(where, 'comps', d.get('comps')) < 1:
+            raise Invalid(f'{where}.comps={d["comps"]}: a flip return needs at least one comparable sale')
+        check_interval(where, 'value range', [d.get('value_low'), d.get('value_high')])
+        for key in ('arv_conservative', 'arv_target', 'reno_high'):
+            require_positive(f'{where}.flip', key, flip.get(key))
+        check_interval(f'{where}.flip', 'roi range', [flip.get('roi_downside'), flip.get('roi')])
 
 
 def check_business(where, b):
@@ -564,6 +573,16 @@ def check_track_record(tr):
     for key in ('mean_edge', 'median_edge', 'share_below_comp_value'):
         if tr.get(key) is not None:
             require_number(where, key, tr[key])
+    quintiles = tr.get('by_quintile')
+    if quintiles is not None:
+        for i, q in enumerate(quintiles):
+            for key in ('score_low', 'score_high', 'mean_edge'):
+                require_number(f'{where}.by_quintile[{i}]', key, q.get(key))
+            require_int(f'{where}.by_quintile[{i}]', 'n', q.get('n'))
+        # Each row is printed with its own count; together they are the same sold listings.
+        if sum(q['n'] for q in quintiles) != resolved:
+            raise Invalid(f'{where}.by_quintile counts sum to {sum(q["n"] for q in quintiles)}, '
+                          f'not resolved={resolved}')
 
 
 # Minimum games before an accuracy may be quoted at all, per sport. It is not one
@@ -1169,6 +1188,18 @@ def check_paper_power(data):
         require_probability('quote_uptime.quoting', name, v)
 
 
+def check_roi_intervals(betting):
+    """A flat-stake ROI is printed with its interval; one that excludes its own point
+    estimate was computed on different bets."""
+    for name in (None, 'every_pick', 'value_rule'):
+        b = (betting or {}).get(name) if name else betting
+        if b and b.get('roi_ci95') is not None:
+            where = f'betting.{name}' if name else 'betting'
+            check_interval(where, 'roi_ci95', b['roi_ci95'])
+            if not b['roi_ci95'][0] <= b['roi'] <= b['roi_ci95'][1]:
+                raise Invalid(f'{where}: roi={b["roi"]} is outside its own roi_ci95 {b["roi_ci95"]}')
+
+
 def check_interval(where, key, val):
     if not isinstance(val, list) or len(val) != 2:
         raise Invalid(f'{where}.{key}={val!r} must be [low, high]')
@@ -1411,14 +1442,17 @@ def validate(sport, data, now=None):
                           f'while saying it has no basis for one')
     elif sport == 'nba':
         check_date_string('<payload>', 'date', data['date'])
+        check_roi_intervals((data.get('published_record') or {}).get('betting'))
     elif sport == 'mlb':
         check_date_string('<payload>', 'date', data['date'])
         check_mlb_track_record(data.get('track_record'))
+        check_roi_intervals((data.get('published_record') or {}).get('betting'))
     elif sport == 'nfl':
         # Same shape as mlb's, and checked by the same function on purpose: both are
         # "accuracy against a baseline, plus calibration of the confident picks", and
         # two copies of that rule would drift.
         check_mlb_track_record(data.get('track_record'), sport='nfl')
+        check_roi_intervals((data.get('track_record') or {}).get('betting'))
         require_int('<payload>', 'season', data['season'])
         week = require_int('<payload>', 'week', data['week'])
         if not 1 <= week <= 25:
@@ -1493,6 +1527,22 @@ def validate(sport, data, now=None):
             raise Invalid(f'screened={screened} must be between 0 and '
                           f'universe_size={size}')
         check_portfolio(data.get('portfolio'))
+        sectors = data.get('sectors')
+        if sectors is not None:
+            if sum(require_int('sectors', s, n) for s, n in sectors.items()) != len(data['ideas']):
+                raise Invalid(f'sectors count {sum(sectors.values())} names, but {len(data["ideas"])} ideas are published')
+        changes = data.get('changes')
+        if changes is not None:
+            check_date_string('changes', 'since', changes.get('since'))
+            for key in ('entered', 'left'):
+                if not isinstance(changes.get(key), list):
+                    raise Invalid(f'changes.{key} must be a list of tickers')
+                for t in changes[key]:
+                    require_str('changes', key, t)
+        tr = data.get('track_record') or {}
+        if tr.get('cohorts_ahead') is not None and not 0 <= require_int(
+                'track_record', 'cohorts_ahead', tr['cohorts_ahead']) <= len(tr.get('cohorts') or []):
+            raise Invalid(f'track_record.cohorts_ahead={tr["cohorts_ahead"]} exceeds the cohorts published')
     elif sport == 'contracts':
         check_contracts_payload(data)
     elif sport == 'stock_levels':

@@ -811,7 +811,7 @@ function renderTrackRecord(tr) {
     `;
 }
 
-function renderDeals(data) {
+function renderDeals(data, full) {
     const rows = data.deals.map(d => {
         const disc = Number(d.discount_vs_comps);
         const discClass = disc >= 0.3 ? 'confidence-high' : 'confidence-med';
@@ -835,7 +835,12 @@ function renderDeals(data) {
                     <div class="nba-meta deal-prices">
                         Listed ${esc(formatMoney(d.list_price))}
                         vs ${esc(formatMoney(d.comp_implied_value))} comparable value
-                    </div>
+                    </div>${full && d.flip ? `
+                    <div class="nba-meta">${esc(`${d.comps} comparable sales put it at ${formatMoney(d.value_low)} to `
+                        + `${formatMoney(d.value_high)} | flip return ${signedPct(d.flip.roi)} reselling at `
+                        + `${formatMoney(d.flip.arv_target)} after a mid-estimate renovation, `
+                        + `${signedPct(d.flip.roi_downside)} at ${formatMoney(d.flip.arv_conservative)} after `
+                        + `${formatMoney(d.flip.reno_high)} of work | before closing, holding and selling costs`)}</div>` : ''}
                 </div>
                 <div class="nba-pick">
                     <div class="nba-pick-label">Below comps</div>

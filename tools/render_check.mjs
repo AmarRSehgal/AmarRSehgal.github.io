@@ -132,6 +132,24 @@ for (const key of ['stock_levels', 'swing_book', 'mf_book', 'funding', 'nfl', 'n
               (t.match(/Where the P&amp;L came from.{0,90}/) || ['no decomposition panel'])[0]);
     }
 
+    if (key === 'real_estate') {
+        check(`feed ${key} underwriting`, /\d+ comparable sales put it at \$.* flip return [+-][\d.]+% .*before closing/.test(text(body)), 'flip line');
+        const h = text(els['feed-history'].innerHTML);
+        check(`feed ${key} quintiles`, /Score [\d.]+ to [\d.]+, \d+ sold [\d.-]+% mean discount/.test(h),
+              (h.match(/Score [\d.]+ to.{0,40}/) || ['no quintile rows'])[0]);
+    }
+    if (key === 'magic_formula') {
+        const f = text(els['feed-facts'].innerHTML);
+        check(`feed ${key} sectors`, /Sector mix \w.* \d.*List changes since \d{4}-\d\d-\d\d: in /.test(f),
+              (f.match(/Sector mix.{0,60}/) || ['no sector mix'])[0]);
+        check(`feed ${key} cohorts`, /Weekly cohorts.*All cohorts \d+ cohorts, \d+ ahead of the benchmark/.test(text(els['feed-sessions'].innerHTML)), 'cohorts');
+    }
+    if (['nba', 'mlb', 'nfl'].includes(key)) {
+        const h = text(els['feed-history'].innerHTML);
+        check(`feed ${key} ROI interval`, /% ROI, 95% CI -?[\d.]+% to -?[\d.]+% on \d+ bets/.test(h),
+              (h.match(/[\d.-]+% ROI.{0,50}/) || ['no ROI interval'])[0]);
+    }
+
     // The books are the reason the session panel exists; a silent regression there is
     // the panel quietly removing itself, which looks identical to a feed that has none.
     if (['stock_levels', 'swing_book', 'mf_book', 'f1', 'nfl', 'mlb', 'pm_btc_paper', 'kalshi_mm_paper'].includes(key)) {

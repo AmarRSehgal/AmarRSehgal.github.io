@@ -335,6 +335,25 @@ class RealEstateDeals(ContractBase):
         d.update(over)
         return payload(REAL_ESTATE, deals=[d])
 
+    UNDERWRITING = {'comps': 51, 'value_low': 400000, 'value_high': 560000,
+                    'flip': {'arv_conservative': 514009, 'arv_target': 560000, 'reno_low': 100000,
+                             'reno_high': 200000, 'roi': 0.33, 'roi_downside': 0.09}}
+
+    def test_underwriting_passes_and_must_be_ordered(self):
+        self.ok('real_estate', self.deals(**self.UNDERWRITING))
+        self.rejects('real_estate', self.deals(**{**self.UNDERWRITING, 'value_low': 600000}), 'low above high')
+        self.rejects('real_estate', self.deals(**{**self.UNDERWRITING, 'comps': 0}), 'at least one comparable')
+        flip = {**self.UNDERWRITING['flip'], 'roi_downside': 0.5}
+        self.rejects('real_estate', self.deals(**{**self.UNDERWRITING, 'flip': flip}), 'low above high')
+
+    def test_quintile_counts_must_sum_to_resolved(self):
+        d = copy.deepcopy(REAL_ESTATE)
+        d['track_record']['by_quintile'] = [{'score_low': 40, 'score_high': 60, 'n': 249, 'mean_edge': 0.05},
+                                            {'score_low': 60, 'score_high': 80, 'n': 249, 'mean_edge': 0.11}]
+        self.ok('real_estate', d)
+        d['track_record']['by_quintile'][0]['n'] = 200
+        self.rejects('real_estate', d, 'not resolved=498')
+
     def test_non_disclosure_state_deals_are_refused(self):
         # TX sold prices are not public record, so the model's comps hold LIST
         # prices there and discount_vs_comps is a list-to-list comparison. 7,281
@@ -854,6 +873,17 @@ class MagicFormulaScreen(ContractBase):
     def test_documented_payload_validates(self):
         self.assertEqual(len(self.ok('magicformula', MAGIC_FORMULA)), 1)
 
+    def test_sector_mix_changes_and_cohorts_ahead(self):
+        extras = {'sectors': {'Communication Services': 1},
+                  'changes': {'since': '2026-04-08', 'entered': ['VSNT'], 'left': []},
+                  'track_record': {'cohorts_ahead': 1, 'cohorts': [{'date': '2026-04-08'}]}}
+        self.ok('magicformula', payload(MAGIC_FORMULA, **extras))
+        self.rejects('magicformula', payload(MAGIC_FORMULA, sectors={'Energy': 2}), 'ideas are published')
+        self.rejects('magicformula', payload(MAGIC_FORMULA, changes={'since': '2026-04-08', 'entered': 'VSNT', 'left': []}),
+                     'list of tickers')
+        self.rejects('magicformula', payload(MAGIC_FORMULA, track_record={'cohorts_ahead': 2, 'cohorts': [{}]}),
+                     'exceeds the cohorts')
+
     # universe_pulled is a second staleness axis: generated_at says when the screen was
     # re-ranked (a weekly job keeps it permanently fresh), universe_pulled says when the
     # name list was last pasted in by hand. The front end gates on it separately and
@@ -1209,6 +1239,17 @@ PAPER_AB = {
     'comparisons': [{'treatment': 'maker_mid', 'control': 'taker_v1', 'verdict': 'collecting'}],
     'kill_criteria': ['k'], 'caveats': ['c'],
 }
+
+
+class RoiIntervals(unittest.TestCase):
+    def test_roi_must_sit_inside_its_interval(self):
+        from validate_predictions import check_roi_intervals
+        check_roi_intervals(None)
+        check_roi_intervals({'roi': 0.01, 'roi_ci95': [-0.1, 0.1], 'every_pick': {'roi': 0.0}})
+        for bad in ({'roi': 0.2, 'roi_ci95': [-0.1, 0.1]},
+                    {'roi': 0.0, 'value_rule': {'roi': 0.0, 'roi_ci95': [0.1, -0.1]}}):
+            with self.assertRaises(Invalid):
+                check_roi_intervals(bad)
 
 
 class PaperAB(ContractBase):
