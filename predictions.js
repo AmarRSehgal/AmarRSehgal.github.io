@@ -412,6 +412,7 @@ function paperFeed(file, slug) {
 function renderPaperAB(data) {
     const verdicts = {};
     (data.comparisons || []).forEach(c => { verdicts[c.treatment] = c; });
+    const mc = data.multiple_comparisons;
     const last = (data.daily || []).slice(-1)[0];
     const rows = data.arms.filter(a => !a.ladder).map(a => {
         const facts = [`${a.fills} fills`, `${a.size} ${data.unit === 'window' ? 'shares' : 'contracts'}`];
@@ -429,9 +430,13 @@ function renderPaperAB(data) {
                 + (ci ? ` (95% CI ${signedCents(ci[0])} to ${signedCents(ci[1])})` : ''));
         }
         const v = verdicts[a.name];
+        // A verdict that fails the correction for every comparison run at once is not a finding.
         const label = a.role === 'control' ? 'Control'
             : !v || v.verdict === 'collecting' ? 'Collecting'
-            : v.verdict === 'indistinguishable' ? 'Indistinguishable from control' : `${v.verdict} than control`;
+            : v.verdict === 'indistinguishable' ? 'Indistinguishable from control'
+            : mc && !mc.survive_bonferroni.includes(`${v.treatment} vs ${v.control}`)
+                ? `Not significant after correction for ${mc.tests} tests (p = ${v.p_value})`
+            : `${v.verdict} than control`;
         return `
             <div class="nba-game">
                 <div class="nba-matchup">
