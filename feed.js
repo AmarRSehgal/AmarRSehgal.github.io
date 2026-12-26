@@ -1486,6 +1486,25 @@ function disagreementPanel(data) {
         `${d.n} staked picks, ${d.subsets_tried} subsets tried. Intervals: ${d.interval}. Basis: ${d.basis}.`);
 }
 
+// From sam-contracts' own feed: whether the fit score ranks anything, what closes first, and
+// who held similar work. Incumbents are a sub-agency and PSC match, so candidates only.
+function contractsPanel(d) {
+    const v = d.fit_validation, soon = d.closing_soon || [];
+    const held = (d.open || []).filter(n => (n.incumbents || []).length);
+    const where = n => [n.office, n.group, n.set_aside || n.access].join(' | ');
+    return (v ? `<h2 class="feed-sub">${v.z > 1.96 ? 'Fit score validation' : 'The fit score is not validated'}</h2>`
+            + `<div class="prediction-slate">${esc(v.verdict)}</div>`
+            + (v.k == null ? '' : `<div class="prediction-note">${esc(`Precision at ${v.k}: ${v.top_k_hits} of ${v.k} `
+                + `(${UI.FMT.rate(v.precision_at_k)}) | base rate ${v.base_hits} of ${v.n} (${UI.FMT.rate(v.base_rate)}) | z = ${v.z}`)}</div>`) : '')
+        + (soon.length ? titled('Closing soonest', soon.map(n => row(n.title, where(n), 'Closes', n.deadline, '',
+            `${n.days_left} days left`)).join('')) : '')
+        + (held.length || d.incumbents_note ? titled('Candidate incumbents', held.map(n => row(n.title, where(n),
+            'Most recent award ended', n.incumbents[0].end_date || 'not stated', '', n.incumbents.map(a => a.awardee
+                + (a.amount == null ? '' : ` ${P.fundDollars(a.amount)}`)).join('; '))).join(''),
+            'The most recently ending USAspending contracts from the same sub-agency and product code: candidates, '
+            + `not a confirmed incumbent. Matched on ${held.length} of ${d.open.length} open notices.` + (d.incumbents_note ? ` ${d.incumbents_note}` : '')) : '');
+}
+
 function excessPanel(data) {
     const t = data.track_record;
     if (!t) return '';
@@ -1870,7 +1889,7 @@ async function boot() {
         const own = OWN_FEED[key] ? await P.getJson(OWN_FEED[key]).catch(() => null) : data;
         const sess = calibrationPanel(data) + marketPanel(data) + reliabilityPanel(data) + disagreementPanel(data)
             + whalesRecordPanel(data)
-            + excessPanel(own || data) + (key === 'contracts' && own ? trendChart(key, own) : '')
+            + excessPanel(own || data) + (key === 'contracts' && own ? contractsPanel(own) + trendChart(key, own) : '')
             + sessionsPanel(key, data);
         if (sess) sessEl.innerHTML = sess; else sessEl.remove();
     } else {

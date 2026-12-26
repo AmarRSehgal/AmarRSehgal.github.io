@@ -1383,18 +1383,37 @@ def check_contracts_payload(data):
                           f'snapshot(s) with new data -- recurrence cannot have been '
                           f'observed yet')
 
-    notices = data['open']
-    if not isinstance(notices, list):
-        raise Invalid('open must be a list of currently-biddable notices')
-    for i, n in enumerate(notices):
-        where = f'open[{i}]'
-        if not isinstance(n, dict):
-            raise Invalid(f'{where} must be an object')
-        missing = [k for k in ('title', 'office', 'group', 'deadline', 'access', 'link')
-                   if k not in n]
-        if missing:
-            raise Invalid(f'{where} missing {missing}')
-        check_open_notice(where, n, snapshot_day)
+    # closing_soon is the same notices re-sorted by deadline, so it is held to the same rules.
+    for key in ('open', 'closing_soon'):
+        notices = data[key] if key == 'open' else data.get(key, [])
+        if not isinstance(notices, list):
+            raise Invalid(f'{key} must be a list of currently-biddable notices')
+        for i, n in enumerate(notices):
+            where = f'{key}[{i}]'
+            if not isinstance(n, dict):
+                raise Invalid(f'{where} must be an object')
+            missing = [k for k in ('title', 'office', 'group', 'deadline', 'access', 'link')
+                       if k not in n]
+            if missing:
+                raise Invalid(f'{where} missing {missing}')
+            check_open_notice(where, n, snapshot_day)
+            if key == 'closing_soon':
+                require_int(where, 'days_left', n.get('days_left'))
+
+    v = data.get('fit_validation')
+    if v is not None:
+        n = require_int('fit_validation', 'n', v.get('n'))
+        require_str('fit_validation', 'verdict', v.get('verdict'))
+        if 'k' in v:
+            k = require_int('fit_validation', 'k', v['k'])
+            if not (require_int('fit_validation', 'top_k_hits', v.get('top_k_hits')) <= k <= n
+                    and require_int('fit_validation', 'base_hits', v.get('base_hits')) <= n):
+                raise Invalid(f'fit_validation: hits, k={k} and n={n} do not nest')
+            for key in ('precision_at_k', 'base_rate'):
+                require_probability('fit_validation', key, v.get(key))
+            require_number('fit_validation', 'z', v.get('z'))
+    if data.get('incumbents_note') is not None:
+        require_str('<payload>', 'incumbents_note', data['incumbents_note'])
 
 
 def check_lane(where, lane):
@@ -1440,6 +1459,17 @@ def check_open_notice(where, n, snapshot_day):
     require_str(where, 'office', n['office'])
     check_sam_link(where, n['link'])
     check_date_string(where, 'deadline', n['deadline'])
+
+    if not isinstance(n.get('set_aside', ''), str):
+        raise Invalid(f'{where}.set_aside={n["set_aside"]!r} must be a string')
+    if not isinstance(n.get('incumbents', []), list):
+        raise Invalid(f'{where}.incumbents must be a list')
+    for j, a in enumerate(n.get('incumbents', [])):
+        require_str(f'{where}.incumbents[{j}]', 'awardee', a.get('awardee'))
+        if a.get('amount') is not None:
+            require_number(f'{where}.incumbents[{j}]', 'amount', a['amount'])
+        if a.get('end_date') is not None:
+            check_date_string(f'{where}.incumbents[{j}]', 'end_date', a['end_date'])
 
     access = require_str(where, 'access', n['access'])
     if access not in REACHABLE_ACCESS:

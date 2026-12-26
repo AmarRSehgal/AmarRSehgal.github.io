@@ -1452,6 +1452,32 @@ class WhalesRecord(ContractBase):
             self.rejects('polymarket_whales', bad, msg)
 
 
+class ContractsExtras(ContractBase):
+    FIT = {'k': 20, 'top_k_hits': 6, 'precision_at_k': 0.3, 'n': 60, 'base_hits': 15, 'base_rate': 0.25,
+           'z': 0.52, 'verdict': 'fit is not shown to rank them above chance.'}
+
+    def notice(self, **over):
+        return {**CONTRACTS['open'][0], 'days_left': 5, 'set_aside': '', 'incumbents': [
+            {'awardee': 'ACME LLC', 'amount': 81000.0, 'end_date': '2026-12-31', 'award_id': 'W912'}], **over}
+
+    def test_extras_pass_and_are_optional(self):
+        self.ok('contracts', payload(CONTRACTS, open=[self.notice()], closing_soon=[self.notice()],
+                                     fit_validation=self.FIT, incumbents_note='USAspending lookup failed: timeout'))
+        self.ok('contracts', payload(CONTRACTS, fit_validation={'n': 8, 'verdict': 'Cannot be validated: 8 open notices.'}))
+        self.ok('contracts', payload(CONTRACTS, open=[self.notice(incumbents=[{'awardee': 'ACME LLC', 'amount': None, 'end_date': None}])]))
+
+    def test_malformed_extras_are_refused(self):
+        for bad, msg in ((payload(CONTRACTS, closing_soon=[self.notice(deadline='2026-09-01')]), 'already closed'),
+                         (payload(CONTRACTS, closing_soon=[self.notice(days_left=None)]), 'JSON integer'),
+                         (payload(CONTRACTS, open=[self.notice(incumbents=[{'amount': 5}])]), 'non-empty string'),
+                         (payload(CONTRACTS, open=[self.notice(incumbents='ACME')]), 'must be a list'),
+                         (payload(CONTRACTS, open=[self.notice(set_aside=None)]), 'must be a string'),
+                         (payload(CONTRACTS, fit_validation={**self.FIT, 'top_k_hits': 21}), 'do not nest'),
+                         (payload(CONTRACTS, fit_validation={'n': 8}), 'non-empty string'),
+                         (payload(CONTRACTS, incumbents_note=''), 'non-empty string')):
+            self.rejects('contracts', bad, msg)
+
+
 class PaperABDaily(ContractBase):
     def test_daily_series(self):
         d = copy.deepcopy(PAPER_AB)

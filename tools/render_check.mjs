@@ -304,5 +304,22 @@ for (const [tripped, want] of [['2026-09-20 08:00', /now -41\.2% from the peak.*
     check(`feed crypto_fund_drift stop, ${tripped ? 'tripped' : 'not tripped'}`, want.test(body), (body.match(/A 20% stop.{0,70}/) || ['no stop line'])[0]);
 }
 
+{
+    const notice = { ...JSON.parse(read('predictions/contracts.json')).open[0], title: 'TUMBLER CUPS', set_aside: 'SBA', deadline: '2027-01-02', days_left: 8 };
+    const els = freshDom('?feed=contracts', {
+        closing_soon: [notice], incumbents_note: 'USAspending lookup failed: timeout',
+        open: [{ ...notice, incumbents: [{ awardee: 'ACME LLC', amount: 81000, end_date: '2026-12-31', award_id: 'W9' }, { awardee: 'BETA INC', amount: null, end_date: null, award_id: 'W8' }] }],
+        fit_validation: { k: 20, top_k_hits: 6, precision_at_k: 0.3, n: 60, base_hits: 15, base_rate: 0.25, z: 0.52, verdict: 'fit is not shown to rank them above chance.' } });
+    (0, eval)(predictionsSrc);
+    (0, eval)(uiSrc);
+    (0, eval)(feedSrc);
+    await new Promise(r => setTimeout(r, 0));
+    const sess = text(els['feed-sessions'].innerHTML);
+    check('feed contracts fit validation', /The fit score is not validated fit is not shown to rank them above chance\. Precision at 20: 6 of 20 \(30%\) \| base rate 15 of 60 \(25%\) \| z = 0\.52/.test(sess), sess.slice(0, 60));
+    check('feed contracts closing soon', /Closing soonest TUMBLER CUPS .*\| SBA Closes 2027-01-02 8 days left/.test(sess), (sess.match(/Closing soonest.{0,60}/) || ['no closing panel'])[0]);
+    check('feed contracts incumbents', /Candidate incumbents TUMBLER CUPS .* Most recent award ended 2026-12-31 ACME LLC \$81,000; BETA INC .*candidates, not a confirmed incumbent\. Matched on 1 of 1 open notices\. USAspending lookup failed: timeout/.test(sess),
+          (sess.match(/Candidate incumbents.{0,60}/) || ['no incumbents panel'])[0]);
+}
+
 console.log(failures ? `\n${failures} FAILED` : '\nall rendered');
 process.exit(failures ? 1 : 0);
