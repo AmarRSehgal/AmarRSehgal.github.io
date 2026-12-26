@@ -1,12 +1,12 @@
 {
-  "generated_at": "2026-12-26T05:30:05Z",
+  "generated_at": "2026-12-26T17:30:05Z",
   "sources": [
     {
       "source": "ad_capital",
       "label": "AD Capital universe scan",
       "status": "fresh",
       "as_of": "2026-12-26T01:30:22Z",
-      "age_hours": 4.0,
+      "age_hours": 16.0,
       "count": 10,
       "caveat": "A mechanical factor scan of a 374-name universe, not a recommendation. The stop and target are volatility-sized bands, not predictions, and nothing here has had a fundamental read. The paper book running this signal is 6.39pp behind SPY since 2026-04-13 (1.5% vs 7.89%).",
       "note": null,
@@ -20,7 +20,7 @@
           "rank": 1,
           "source": "ad_capital",
           "first_seen": "2026-12-25T07:26:14Z",
-          "new": true
+          "new": false
         },
         {
           "title": "BILL - Technology",
@@ -31,7 +31,7 @@
           "rank": 2,
           "source": "ad_capital",
           "first_seen": "2026-11-27T05:30:05Z",
-          "new": true
+          "new": false
         },
         {
           "title": "REGN - Healthcare",
@@ -42,98 +42,98 @@
           "rank": 3,
           "source": "ad_capital",
           "first_seen": "2026-12-25T07:26:14Z",
+          "new": false
+        }
+      ],
+      "new_count": 0
+    },
+    {
+      "source": "funding_drift",
+      "label": "Perp funding vs realized drift",
+      "status": "fresh",
+      "as_of": "2026-12-26T16:15:07Z",
+      "age_hours": 1.2,
+      "count": 15,
+      "caveat": "An observation, NOT a trade recommendation. This repo's own study found the ranking is ~99% price momentum (rank correlation 0.996 with plain return) and that the convergence reading of the funding term is backwards.",
+      "note": null,
+      "opportunities": [
+        {
+          "title": "MOVE on Hyperliquid",
+          "detail": "24h return 30.6%, funding -10.9%",
+          "metric_value": 0.41535157131302186,
+          "metric_display": "drift 41.5%",
+          "link": null,
+          "rank": 1,
+          "source": "funding_drift",
+          "first_seen": "2026-12-26T17:30:05Z",
+          "new": true
+        },
+        {
+          "title": "INIT on Bitget",
+          "detail": "24h return -26.6%, funding 0.5%",
+          "metric_value": 0.2710163940771832,
+          "metric_display": "drift -27.1%",
+          "link": null,
+          "rank": 2,
+          "source": "funding_drift",
+          "first_seen": "2026-12-26T17:30:05Z",
+          "new": true
+        },
+        {
+          "title": "STRN on Gate",
+          "detail": "24h return 26.9%, funding -0.0%",
+          "metric_value": 0.2691899003008166,
+          "metric_display": "drift 26.9%",
+          "link": null,
+          "rank": 3,
+          "source": "funding_drift",
+          "first_seen": "2026-12-10T17:30:05Z",
           "new": true
         }
       ],
       "new_count": 3
     },
     {
-      "source": "funding_drift",
-      "label": "Perp funding vs realized drift",
-      "status": "fresh",
-      "as_of": "2026-12-25T16:15:07Z",
-      "age_hours": 13.2,
-      "count": 15,
-      "caveat": "An observation, NOT a trade recommendation. This repo's own study found the ranking is ~99% price momentum (rank correlation 0.996 with plain return) and that the convergence reading of the funding term is backwards.",
-      "note": null,
-      "opportunities": [
-        {
-          "title": "INIT on Hyperliquid",
-          "detail": "24h return 22.5%, funding -8.5%",
-          "metric_value": 0.31051573017911305,
-          "metric_display": "drift 31.1%",
-          "link": null,
-          "rank": 1,
-          "source": "funding_drift",
-          "first_seen": "2026-12-19T17:30:04Z",
-          "new": false
-        },
-        {
-          "title": "CAP on Gate",
-          "detail": "24h return 13.0%, funding 0.0%",
-          "metric_value": 0.1294201243891606,
-          "metric_display": "drift 12.9%",
-          "link": null,
-          "rank": 2,
-          "source": "funding_drift",
-          "first_seen": "2026-12-25T17:30:04Z",
-          "new": true
-        },
-        {
-          "title": "USAR on Bitget",
-          "detail": "24h return 11.7%, funding 0.0%",
-          "metric_value": 0.11650983746792122,
-          "metric_display": "drift 11.7%",
-          "link": null,
-          "rank": 3,
-          "source": "funding_drift",
-          "first_seen": "2026-12-25T17:30:04Z",
-          "new": true
-        }
-      ],
-      "new_count": 2
-    },
-    {
       "source": "crypto_arb",
       "label": "Cross-exchange crypto arbs",
       "status": "fresh",
-      "as_of": "2026-12-26T01:14:36Z",
-      "age_hours": 4.3,
-      "count": 7,
+      "as_of": "2026-12-26T17:14:35Z",
+      "age_hours": 0.3,
+      "count": 4,
       "caveat": "Observed, not executed. Each row is a spread that EXISTED between two venues for a few seconds of a 4-minute scan -- it is not a fill. Capturing it needs inventory already sitting on both venues, and the transfer time between them is far longer than the spread lasted.",
       "note": null,
       "opportunities": [
         {
-          "title": "DOGE  Bitfinex -> Pionex",
-          "detail": "spot | 31.0bp gross less 5.0bp fees | $6,036 at the touch | lived 6.5s | 2.8% of the scan",
-          "metric_value": 25.99,
-          "metric_display": "+26.0bp net",
+          "title": "INJ  KuCoin -> MEXC",
+          "detail": "spot | 19.4bp gross less 15.0bp fees | $386 at the touch | lived 2.8s | 1.2% of the scan",
+          "metric_value": 4.41,
+          "metric_display": "+4.4bp net",
           "link": null,
           "rank": 1,
           "source": "crypto_arb",
-          "first_seen": "2026-12-26T05:30:05Z",
+          "first_seen": "2026-12-26T17:30:05Z",
           "new": true
         },
         {
-          "title": "DOGE  Bitfinex -> MEXC",
-          "detail": "spot | 30.8bp gross less 5.0bp fees | $1,716 at the touch | lived 8.2s | 3.5% of the scan",
-          "metric_value": 25.79,
-          "metric_display": "+25.8bp net",
+          "title": "ADA  Bitfinex -> Pionex",
+          "detail": "spot | 8.6bp gross less 5.0bp fees | $13,111 at the touch | lived 6.5s | 2.7% of the scan",
+          "metric_value": 3.64,
+          "metric_display": "+3.6bp net",
           "link": null,
           "rank": 2,
           "source": "crypto_arb",
-          "first_seen": "2026-12-26T05:30:05Z",
+          "first_seen": "2026-12-26T17:30:05Z",
           "new": true
         },
         {
-          "title": "DOGE  Bitfinex -> Bitget",
-          "detail": "spot | 31.0bp gross less 10.0bp fees | $5,016 at the touch | lived 20.8s | 8.8% of the scan",
-          "metric_value": 20.99,
-          "metric_display": "+21.0bp net",
+          "title": "ADA  Bitfinex -> MEXC",
+          "detail": "spot | 8.6bp gross less 5.0bp fees | $949 at the touch | lived 2.0s | 0.8% of the scan",
+          "metric_value": 3.64,
+          "metric_display": "+3.6bp net",
           "link": null,
           "rank": 3,
           "source": "crypto_arb",
-          "first_seen": "2026-12-26T05:30:05Z",
+          "first_seen": "2026-11-28T17:30:00Z",
           "new": true
         }
       ],
@@ -143,17 +143,17 @@
       "source": "funding_rate_arb",
       "label": "Funding-rate carry",
       "status": "fresh",
-      "as_of": "2026-12-26T05:14:05Z",
-      "age_hours": 0.3,
+      "as_of": "2026-12-26T17:00:15Z",
+      "age_hours": 0.5,
       "count": 8,
       "caveat": "Quoted APRs annualize the CURRENT funding rate, which reprices every few hours. They are not a return you can lock in, and they ignore execution, borrow limits and the capital tied up on both legs.",
       "note": null,
       "opportunities": [
         {
           "title": "INIT  OKX / Aster",
-          "detail": "long OKX perp, short Aster perp | annualises to ~2,616% | round trip 51bp | positive in 24/24 scans",
-          "metric_value": 2.3887,
-          "metric_display": "+2.389% per 8h hold",
+          "detail": "long OKX perp, short Aster perp | annualises to ~3,592% | round trip 41bp | positive in 24/24 scans",
+          "metric_value": 3.28081,
+          "metric_display": "+3.281% per 8h hold",
           "link": null,
           "rank": 1,
           "source": "funding_rate_arb",
@@ -161,21 +161,21 @@
           "new": false
         },
         {
-          "title": "INIT  OKX / Gate",
-          "detail": "long OKX perp, short Gate perp | annualises to ~2,709% | round trip 26bp | positive in 24/24 scans",
-          "metric_value": 1.23721,
-          "metric_display": "+1.237% per 4h hold",
+          "title": "INIT  OKX / Bitget",
+          "detail": "long OKX perp, short Bitget perp | annualises to ~3,726% | round trip 24bp | positive in 24/24 scans",
+          "metric_value": 1.70151,
+          "metric_display": "+1.702% per 4h hold",
           "link": null,
           "rank": 2,
           "source": "funding_rate_arb",
-          "first_seen": "2026-12-23T20:09:10Z",
-          "new": false
+          "first_seen": "2026-12-26T17:30:05Z",
+          "new": true
         },
         {
           "title": "INIT  OKX / KuCoin",
-          "detail": "long OKX perp, short KuCoin perp | annualises to ~2,542% | round trip 27bp | positive in 24/24 scans",
-          "metric_value": 1.16059,
-          "metric_display": "+1.161% per 4h hold",
+          "detail": "long OKX perp, short KuCoin perp | annualises to ~3,443% | round trip 28bp | positive in 24/24 scans",
+          "metric_value": 1.57196,
+          "metric_display": "+1.572% per 4h hold",
           "link": null,
           "rank": 3,
           "source": "funding_rate_arb",
@@ -183,14 +183,14 @@
           "new": false
         }
       ],
-      "new_count": 0
+      "new_count": 1
     },
     {
       "source": "magic_formula",
       "label": "Magic Formula screen",
       "status": "fresh",
       "as_of": "2026-12-24T23:47:08Z",
-      "age_hours": 29.7,
+      "age_hours": 41.7,
       "count": 10,
       "caveat": "A mechanical rank of a hand-pasted universe. It says nothing about whether the business is sound, and nothing here is advice.",
       "note": null,
@@ -215,7 +215,7 @@
           "rank": 2,
           "source": "magic_formula",
           "first_seen": "2026-12-25T07:26:14Z",
-          "new": true
+          "new": false
         },
         {
           "title": "AFMJF - Alphamin Resources Corp.",
@@ -225,18 +225,18 @@
           "link": null,
           "rank": 3,
           "source": "magic_formula",
-          "first_seen": "2026-09-27T04:30:04Z",
+          "first_seen": "2026-09-27T16:30:05Z",
           "new": false
         }
       ],
-      "new_count": 1
+      "new_count": 0
     },
     {
       "source": "real_estate",
       "label": "Real estate deal screen",
       "status": "fresh",
       "as_of": "2026-12-24T23:44:14Z",
-      "age_hours": 29.8,
+      "age_hours": 41.8,
       "count": 12,
       "caveat": "Discounts are against comparable-sale estimates, not appraisals, and the screen has never seen the inside of any of these. Screening output only.",
       "note": null,
@@ -272,17 +272,17 @@
           "rank": 3,
           "source": "real_estate",
           "first_seen": "2026-12-25T07:26:14Z",
-          "new": true
+          "new": false
         }
       ],
-      "new_count": 1
+      "new_count": 0
     },
     {
       "source": "businesses",
       "label": "Businesses for sale",
       "status": "fresh",
-      "as_of": "2026-12-25T15:15:49Z",
-      "age_hours": 14.2,
+      "as_of": "2026-12-26T15:15:49Z",
+      "age_hours": 2.2,
       "count": 12,
       "caveat": "Asking prices and earnings are the seller's own figures as listed by the marketplace: screened, never audited. The band is a comparable-ask median, not a valuation, and a low multiple is more often a problem with the earnings than a bargain.",
       "note": null,
@@ -327,8 +327,8 @@
       "source": "contracts",
       "label": "Federal resale lanes",
       "status": "fresh",
-      "as_of": "2026-12-25T16:00:31Z",
-      "age_hours": 13.5,
+      "as_of": "2026-12-26T16:00:15Z",
+      "age_hours": 1.5,
       "count": 8,
       "caveat": "Finding a lane is not winning one. SAM entity registration takes weeks and gates every bid, set-asides are hard gates, and the extract carries no line-item quantities -- so none of these carry a computed margin.",
       "note": null,
@@ -374,7 +374,7 @@
       "label": "Swing-trade signals",
       "status": "fresh",
       "as_of": "2026-12-25T22:00:33Z",
-      "age_hours": 7.5,
+      "age_hours": 19.5,
       "count": 12,
       "caveat": "Rule output on daily bars, not a recommendation. It carries no position sizing or risk limits, and most rows are positions already open rather than fresh buys. Measured on 12 broad and sector ETFs (survivorship-free) 2019-01-01..2025-07-01, this strategy returned 49.4% against 145.6% for simply holding the same universe, at Sharpe 0.47 against 0.80. It beat same-window buy-and-hold in 3 of 17 walk-forward windows. What does hold up is drawdown: -31.6% against -35.8% for the benchmark.",
       "note": null,
@@ -420,10 +420,10 @@
       "label": "Severe weather risk",
       "status": "stale",
       "as_of": "2026-09-14T14:01:40Z",
-      "age_hours": 2463.5,
+      "age_hours": 2475.5,
       "count": 0,
       "caveat": "Not a weather warning -- use the National Weather Service for those. The score is how much current conditions resemble the run-up to a severe event, not a probability that one occurs.",
-      "note": "Last scan was 2463h ago, past this source's 30h budget. Showing nothing rather than passing it off as current.",
+      "note": "Last scan was 2475h ago, past this source's 30h budget. Showing nothing rather than passing it off as current.",
       "opportunities": [],
       "new_count": 0
     },
@@ -431,10 +431,10 @@
       "source": "nba",
       "label": "NBA value picks",
       "status": "empty",
-      "as_of": "2026-12-25T19:45:06Z",
-      "age_hours": 9.7,
+      "as_of": "2026-12-26T17:00:06Z",
+      "age_hours": 0.5,
       "count": 0,
-      "caveat": "Model output, not advice, and nothing here is a placed bet. The price was quoted hours before the game and will have moved; the edge is only as good as the model's probability. Measured: 313 settled flat-stake bets under the 'every_pick' rule went 203-110 for -1.0% ROI.",
+      "caveat": "Model output, not advice, and nothing here is a placed bet. The price was quoted hours before the game and will have moved; the edge is only as good as the model's probability. Measured: 318 settled flat-stake bets under the 'every_pick' rule went 206-112 for -1.1% ROI.",
       "note": "Scan ran and found nothing that cleared the bar.",
       "opportunities": [],
       "new_count": 0
@@ -444,7 +444,7 @@
       "label": "NFL value picks",
       "status": "fresh",
       "as_of": "2026-12-25T17:30:07Z",
-      "age_hours": 12.0,
+      "age_hours": 24.0,
       "count": 9,
       "caveat": "Model output, not advice, and nothing here is a placed bet. The price was quoted hours before the game and will have moved; the edge is only as good as the model's probability. Measured: 182 settled flat-stake bets under the 'value' rule went 85-97 for 6.3% ROI.",
       "note": null,
@@ -489,28 +489,28 @@
       "source": "polymarket_btc",
       "label": "Polymarket BTC 5-min binaries",
       "status": "fresh",
-      "as_of": "2026-12-25T15:45:45Z",
-      "age_hours": 13.7,
+      "as_of": "2026-12-26T15:45:42Z",
+      "age_hours": 1.7,
       "count": 1,
-      "caveat": "Publishes an observation, not picks. The repo's own backtest on real fills found the market's own price forecasts the settlement BETTER than the model, and that what survives costs is feed latency rather than the pricing model. Simulation only -- the repo has no order-placement path. Latest scan: model Brier 0.1528 vs market 0.1485, so the market is ahead (lower is better).",
+      "caveat": "Publishes an observation, not picks. The repo's own backtest on real fills found the market's own price forecasts the settlement BETTER than the model, and that what survives costs is feed latency rather than the pricing model. Simulation only -- the repo has no order-placement path. Latest scan: model Brier 0.1635 vs market 0.1581, so the market is ahead (lower is better). Post-cost returns cross zero at 0.1s of BTC feed staleness, against a 3.75s decision cadence.",
       "note": null,
       "opportunities": [
         {
           "title": "BTC 5-min binaries: market ahead of the model",
-          "detail": "model Brier 0.1528 vs market 0.1485 (lower is better), post-cost returns never cross zero",
-          "metric_value": -0.0207,
-          "metric_display": "-2.1%",
+          "detail": "model Brier 0.1635 vs market 0.1581 (lower is better), break-even at 0.1s of feed lag",
+          "metric_value": 0.0005,
+          "metric_display": "0.1%",
           "link": null,
           "rank": 1,
           "source": "polymarket_btc",
-          "first_seen": "2026-09-27T04:30:04Z",
-          "new": true
+          "first_seen": "2026-09-27T16:30:05Z",
+          "new": false
         }
       ],
-      "new_count": 1
+      "new_count": 0
     }
   ],
-  "new_opportunities": 14,
+  "new_opportunities": 10,
   "history": [
     {
       "date": "2026-11-25",
@@ -1042,11 +1042,11 @@
       "date": "2026-12-26",
       "fresh_sources": 12,
       "sources": 13,
-      "opportunities": 104,
+      "opportunities": 101,
       "counts": {
         "ad_capital": 10,
         "funding_drift": 15,
-        "crypto_arb": 7,
+        "crypto_arb": 4,
         "funding_rate_arb": 8,
         "magic_formula": 10,
         "real_estate": 12,
