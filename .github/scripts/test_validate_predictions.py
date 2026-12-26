@@ -1370,6 +1370,22 @@ class UnreadBlocks(ContractBase):
                 check_event_study({**self.STUDY, **over})
             self.assertIn(msg, str(cm.exception))
 
+    def test_event_study_out_of_sample(self):
+        def study(verdict='No edge: 1d t=-0.80 (n=40)', **h):
+            return {**self.STUDY, 'duplicate_rate_pct': 31.4, 'out_of_sample': {'bonferroni_t': 2.39, 'verdict': verdict, 'horizons': [{
+                'days': 1, 'n': 40, 'slope_pct_per_decile': -0.02, 't': -0.8,
+                'deciles': [{'decile': 1, 'n': 22, 'mean_abnormal_pct': 0.1}, {'decile': 10, 'n': 18, 'mean_abnormal_pct': -0.1}], **h}]}}
+        check_event_study(study())
+        check_event_study(study('Passes at 1d: t=-2.60', t=-2.6))
+        for bad, msg in ((study(t=-2.6), 'disagrees with its t-stats'),
+                         (study('Passes at 1d'), 'disagrees with its t-stats'),
+                         (study(n=41), 'do not add up'),
+                         (study(slope_pct_per_decile=None), 'JSON number'),
+                         ({**study(), 'duplicate_rate_pct': 131.0}, 'probability')):
+            with self.assertRaises(Invalid) as cm:
+                check_event_study(bad)
+            self.assertIn(msg, str(cm.exception))
+
     def test_whales_coverage(self):
         self.ok('polymarket_whales', payload(WHALES, coverage={'expected_markets': 288, 'priced': 287}))
         self.rejects('polymarket_whales', payload(WHALES, coverage={'expected_markets': 288, 'priced': 300}), 'exceeds')

@@ -321,5 +321,18 @@ for (const [tripped, want] of [['2026-09-20 08:00', /now -41\.2% from the peak.*
           (sess.match(/Candidate incumbents.{0,60}/) || ['no incumbents panel'])[0]);
 }
 
+{
+    const els = freshDom('?feed=news', { event_study: { ...JSON.parse(read('predictions/news.json')).event_study, duplicate_rate_pct: 31.4,
+        out_of_sample: { bonferroni_t: 2.39, verdict: 'No edge: 1d t=-0.80 (n=40).', horizons: [{ days: 1, n: 40, slope_pct_per_decile: -0.02, t: -0.8,
+            deciles: [{ decile: 1, n: 22, mean_abnormal_pct: 0.1 }, { decile: 10, n: 18, mean_abnormal_pct: -0.1 }] }] } } });
+    (0, eval)(predictionsSrc);
+    (0, eval)(uiSrc);
+    (0, eval)(feedSrc);
+    await new Promise(r => setTimeout(r, 0));
+    const h = text(els['feed-history'].innerHTML);
+    check('feed news out of sample', /Out of sample, 1-day horizon slope [-−]0\.02% per sentiment decile, t = -0\.8 on 40 days: not significant after correction \(\|t\| must exceed 2\.39\) Abnormal return by decile, 1-day 1: \+0\.10% \(n=22\), 10: [-−]0\.10% \(n=18\) Out-of-sample verdict No edge.*Syndicated copies dropped 31\.4% of articles/.test(h),
+          (h.match(/Out of sample.{0,90}/) || ['no out-of-sample rows'])[0]);
+}
+
 console.log(failures ? `\n${failures} FAILED` : '\nall rendered');
 process.exit(failures ? 1 : 0);

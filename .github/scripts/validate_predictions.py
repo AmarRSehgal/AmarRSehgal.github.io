@@ -1331,6 +1331,28 @@ def check_event_study(e):
     if e.get('significant') is not (low > 0 or high < 0):
         raise Invalid(f'event_study.significant={e.get("significant")!r} disagrees with its interval {e["diff_ci95_pct"]}')
     require_str('event_study', 'method', e.get('method'))
+    if e.get('duplicate_rate_pct') is not None:
+        require_probability('event_study', 'duplicate_rate_pct / 100',
+                            require_number('event_study', 'duplicate_rate_pct', e['duplicate_rate_pct']) / 100)
+    o = e.get('out_of_sample')
+    if o is not None:
+        where = 'event_study.out_of_sample'
+        bar = require_number(where, 'bonferroni_t', o.get('bonferroni_t'))
+        if not isinstance(o.get('horizons'), list) or not o['horizons']:
+            raise Invalid(f'{where}.horizons must be a non-empty list')
+        for i, h in enumerate(o['horizons']):
+            w = f'{where}.horizons[{i}]'
+            require_int(w, 'days', h.get('days'))
+            require_number(w, 'slope_pct_per_decile', h.get('slope_pct_per_decile'))
+            require_number(w, 't', h.get('t'))
+            for j, d in enumerate(h.get('deciles') or []):
+                require_int(f'{w}.deciles[{j}]', 'decile', d.get('decile'))
+                require_number(f'{w}.deciles[{j}]', 'mean_abnormal_pct', d.get('mean_abnormal_pct'))
+            if sum(require_int(f'{w}.deciles', 'n', d.get('n')) for d in h.get('deciles') or []) != require_int(w, 'n', h.get('n')):
+                raise Invalid(f'{w}: the deciles do not add up to n={h["n"]}')
+        # The page prints this sentence as the result; it cannot say "no edge" over a passing t.
+        if require_str(where, 'verdict', o.get('verdict')).startswith('No edge') is any(abs(h['t']) > bar for h in o['horizons']):
+            raise Invalid(f'{where}.verdict disagrees with its t-stats against bonferroni_t={bar}')
 
 
 def check_interval(where, key, val):
