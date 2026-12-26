@@ -495,6 +495,12 @@ def check_business(where, b):
         raise Invalid(f'{where}.traits must be a list')
     if b.get('dscr') is not None:
         require_number(where, 'dscr', b['dscr'])
+    by_rate = [v for k in ('minus_1pt', 'base', 'plus_1pt') if (v := (b.get('dscr_by_rate') or {}).get(k)) is not None]
+    for v in by_rate:
+        require_number(where, 'dscr_by_rate', v)
+    # A cheaper loan covers better; an order other than this is a mislabelled column.
+    if by_rate != sorted(by_rate, reverse=True):
+        raise Invalid(f'{where}.dscr_by_rate={b["dscr_by_rate"]} does not fall as the rate rises')
     if b.get('operated') not in (None, 'owner', 'manager'):
         raise Invalid(f'{where}.operated={b["operated"]!r} must be owner or manager')
     for t in traits:
@@ -1317,6 +1323,37 @@ def check_disagreement(d):
             raise Invalid(f'{w}.survives={s.get("survives")!r} disagrees with its corrected intervals')
 
 
+def check_published_sample(tr):
+    s = tr.get('published_sample')
+    if s is not None:
+        for k in ('picks', 'dates', 'min_n'):
+            require_int('track_record.published_sample', k, s.get(k))
+        # The producer withholds the rate below min_n; a rate beside a short sample is a bug.
+        if require_int('track_record.published_sample', 'n', s.get('n')) < s['min_n'] and tr.get('published') is not None:
+            raise Invalid(f'track_record.published quotes a rate on n={s["n"]}, below min_n={s["min_n"]}')
+
+
+def check_attribution(a):
+    """The swing book against SPY. Below min_days the block carries day counts only."""
+    require_int('attribution', 'n_days', a.get('n_days'))
+    require_int('attribution', 'min_days', a.get('min_days'))
+    for k in ('max_drawdown_pct', 'turnover', 'realized_contribution_pct'):
+        if a.get(k) is not None:
+            require_number('attribution', k, a[k])
+    vs = a.get('vs_spy')
+    if vs is not None:
+        require_int('attribution.vs_spy', 'n_days', vs.get('n_days'))
+        if 'alpha_t' in vs:
+            for k in ('return_pct', 'baseline_return_pct', 'excess_return_pct', 'beta', 'alpha_annual', 'alpha_t',
+                      'tracking_error_annual', 'information_ratio'):
+                require_number('attribution.vs_spy', k, vs.get(k))
+            if abs(vs['return_pct'] - vs['baseline_return_pct'] - vs['excess_return_pct']) > 1e-3:
+                raise Invalid('attribution.vs_spy.excess_return_pct is not return_pct less baseline_return_pct')
+    for i, c in enumerate(a.get('contribution') or []):
+        require_str(f'attribution.contribution[{i}]', 'ticker', c.get('ticker'))
+        require_number(f'attribution.contribution[{i}]', 'contribution_pct', c.get('contribution_pct'))
+
+
 def check_event_study(e):
     require_str('event_study', 'ticker', e.get('ticker'))
     for leg in ('above', 'below', 'all'):
@@ -1762,10 +1799,21 @@ def validate(sport, data, now=None):
                     raise Invalid(f'strategy entry missing {k!r}')
         if not isinstance(data['research'], dict):
             raise Invalid('research must be an object')
+        for i, s in enumerate((data.get('tca') or {}).get('by_size') or []):
+            where = f'tca.by_size[{i}]'
+            require_str(where, 'bucket', s.get('bucket'))
+            if require_int(where, 'orders', s.get('orders')) < 1:
+                raise Invalid(f'{where}.orders={s["orders"]}: a bucket with no orders has no slippage')
+            for k in ('max_notional', 'slippage_bps'):
+                require_number(where, k, s.get(k))
+            if s.get('t_stat') is not None:
+                require_number(where, 't_stat', s['t_stat'])
     elif sport in ('crypto_fund_carry', 'crypto_fund_drift'):
         check_fund_payload(data, sport)
     elif sport in ('swing_book', 'mf_book'):
         check_book_payload(data, sport)
+        if data.get('attribution') is not None:
+            check_attribution(data['attribution'])
     elif sport in ('pm_btc_paper', 'kalshi_mm_paper'):
         check_paper_ab(data)
     elif sport == 'polymarket_whales':
@@ -1789,6 +1837,7 @@ def validate(sport, data, now=None):
             raise Invalid(f'scanned={scanned} must be between 1 and universe_size={universe}')
         if len(data['opportunities']) > require_int('<payload>', 'qualifying', data['qualifying']):
             raise Invalid('more opportunities published than qualified')
+        check_published_sample(data.get('track_record') or {})
     else:
         # Was an `else` that assumed F1, so every feed added after it was silently
         # checked against F1's top-level keys and failed on a missing 'year'. An

@@ -773,7 +773,9 @@ function renderBusinesses(data) {
         (Array.isArray(b.traits) ? b.traits : [])
             .filter(t => t !== 'online').forEach(t => facts.push(t));
         if (b.operated) facts.push(b.operated === 'owner' ? 'owner-operated' : 'manager-run');
-        if (b.dscr != null) facts.push(`DSCR ${Number(b.dscr).toFixed(2)}x`);
+        const r = b.dscr_by_rate || {};
+        if (b.dscr != null) facts.push(`DSCR ${Number(b.dscr).toFixed(2)}x` + (r.minus_1pt == null || r.plus_1pt == null ? ''
+            : ` (${r.plus_1pt.toFixed(2)}x to ${r.minus_1pt.toFixed(2)}x at a rate 1 point higher or lower)`));
         const title = extLink(b.url, b.title);
         return `
             <div class="nba-game">

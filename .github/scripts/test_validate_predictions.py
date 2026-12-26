@@ -12,7 +12,8 @@ import copy
 import unittest
 from datetime import datetime, timedelta, timezone
 
-from validate_predictions import Invalid, check_close_age, check_event_study, validate
+from validate_predictions import (Invalid, check_attribution, check_close_age, check_event_study,
+                                  check_published_sample, validate)
 
 NOW = datetime(2026, 9, 9, 13, 4, 22, tzinfo=timezone.utc)
 STAMP = '2026-09-09T13:04:22Z'
@@ -553,6 +554,10 @@ class PaperBooks(ContractBase):
         d['positions'][0]['qty'] = -10
         d.update(strategies=[{'name': 'momentum', 'alloc_pct': 1.0, 'names': 40, 'asof': '2026-10-01', 'funded': True}], research={'note': 'record'})
         self.assertEqual(len(self.ok('stock_levels', d)), 1)
+        d['tca'] = {'by_size': [{'bucket': 'small', 'orders': 4, 'max_notional': 900.0, 'slippage_bps': 2.1, 't_stat': None}]}
+        self.ok('stock_levels', d)
+        d['tca']['by_size'][0]['orders'] = 0
+        self.rejects('stock_levels', d, 'no orders')
 
     def test_backtest_must_carry_the_comparison(self):
         """The swing book exists BECAUSE the backtest says the strategy loses.
@@ -1384,6 +1389,38 @@ class UnreadBlocks(ContractBase):
                          ({**study(), 'duplicate_rate_pct': 131.0}, 'probability')):
             with self.assertRaises(Invalid) as cm:
                 check_event_study(bad)
+            self.assertIn(msg, str(cm.exception))
+
+    def test_dscr_by_rate(self):
+        self.ok('business_hunter', self.business(dscr=1.5, dscr_by_rate={'minus_1pt': 1.58, 'base': 1.5, 'plus_1pt': 1.43}))
+        self.ok('business_hunter', self.business(dscr_by_rate={'minus_1pt': None, 'base': None, 'plus_1pt': None}))
+        self.rejects('business_hunter', self.business(dscr_by_rate={'minus_1pt': 1.4, 'base': 1.5, 'plus_1pt': 1.6}), 'does not fall')
+        self.rejects('business_hunter', self.business(dscr_by_rate={'base': '1.5x'}), 'JSON number')
+
+    def test_published_sample(self):
+        sample = {'picks': 36, 'n': 12, 'dates': 4, 'min_n': 30}
+        check_published_sample({'published': None, 'published_sample': sample})
+        check_published_sample({'published': {'n': 19}})
+        for bad, msg in (({'published': {'n': 12}, 'published_sample': sample}, 'below min_n'),
+                         ({'published_sample': {**sample, 'n': None}}, 'JSON integer')):
+            with self.assertRaises(Invalid) as cm:
+                check_published_sample(bad)
+            self.assertIn(msg, str(cm.exception))
+
+    def test_attribution(self):
+        vs = {'n_days': 60, 'return_pct': 0.031, 'baseline_return_pct': 0.052, 'excess_return_pct': -0.021, 'beta': 0.62,
+              'alpha_annual': -0.04, 'alpha_t': -0.7, 'tracking_error_annual': 0.09, 'information_ratio': -0.5}
+        full = {'n_days': 60, 'min_days': 20, 'max_drawdown_pct': -0.04, 'turnover': 3.1, 'turnover_trade_days': 14,
+                'realized_contribution_pct': 0.012, 'vs_spy': vs, 'contribution': [{'ticker': 'AAPL', 'contribution_pct': -0.004}]}
+        check_attribution(full)
+        check_attribution({'n_days': 3, 'min_days': 20, 'vs_spy': {'n_days': 3}, 'contribution': []})
+        self.ok('swing_book', payload(SWING_BOOK, attribution=full))
+        for bad, msg in (({**full, 'vs_spy': {**vs, 'excess_return_pct': 0.021}}, 'less baseline'),
+                         ({**full, 'vs_spy': {**vs, 'beta': None}}, 'JSON number'),
+                         ({**full, 'min_days': None}, 'JSON integer'),
+                         ({**full, 'contribution': [{'ticker': 'AAPL'}]}, 'JSON number')):
+            with self.assertRaises(Invalid) as cm:
+                check_attribution(bad)
             self.assertIn(msg, str(cm.exception))
 
     def test_whales_coverage(self):

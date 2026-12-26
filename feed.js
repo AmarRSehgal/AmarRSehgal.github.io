@@ -624,12 +624,17 @@ function riskPanel(data) {
         'Net', UI.FMT.pct(s.net_pct), s.net_pct >= 0 ? 'confidence-high' : 'confidence-low')).join('');
     const cost = t ? `${t.orders} orders | slippage ${t.slippage_bps} bps (median ${t.median_bps})`
         + (t.t_stat == null ? '' : ` | t = ${t.t_stat}`) + ` | cost ${P.fundMoney(t.cost_usd)}` : '';
+    // Three size buckets and no correction published, so the rows stay uncoloured.
+    const sizes = ((t && t.by_size) || []).map(s => row(`${s.bucket} orders`,
+        `${s.orders} orders | up to ${P.fundDollars(s.max_notional)} each`, 'Slippage', `${s.slippage_bps} bps`, '',
+        s.t_stat == null ? 'too few orders for a t-stat' : `t = ${s.t_stat}`)).join('');
     const gaps = b.map(r => row(r.ticker, `target ${r.target_qty} | held ${r.qty}`,
         'Gap', P.fundMoney(r.gap_usd))).join('');
     return '<h2 class="feed-sub">Risk</h2>'
         + (facts.length ? `<div class="prediction-slate">${esc(facts.join(' | '))}</div>` : '')
         + (sectors ? `<div class="prediction-content">${sectors}</div>` : '')
         + (cost ? `<h2 class="feed-sub">Trading cost</h2><div class="prediction-slate">${esc(cost)}</div>` : '')
+        + (sizes ? `<div class="prediction-content">${sizes}</div>` : '')
         + (gaps ? `<h2 class="feed-sub">Position breaks</h2><div class="prediction-content">${gaps}</div>` : '');
 }
 
@@ -1176,6 +1181,20 @@ function bookHistory(d) {
               + 'to buy-and-hold there, and the live number is the check on whether that '
               + 'was the strategy or the simulation.';
     }
+    const a = d.attribution;
+    if (a) {
+        const v = a.vs_spy || {};
+        rows.push(['Against SPY, daily returns', v.alpha_t == null
+            ? `${a.n_days} of the ${a.min_days} days needed; no alpha shown yet`
+            : `${v.n_days} days | beta ${v.beta} | alpha ${signedPct(v.alpha_annual)} a year, t = ${v.alpha_t}: `
+              + (Math.abs(v.alpha_t) > 1.96 ? 'distinguishable from zero' : 'not significant')
+              + ` | tracking error ${(v.tracking_error_annual * 100).toFixed(1)}% a year | information ratio ${v.information_ratio}`]);
+        if (a.max_drawdown_pct != null) rows.push(['Max drawdown', `${signedPct(a.max_drawdown_pct)} over ${a.n_days} days`]);
+        if (a.turnover != null) rows.push(['Turnover', `${a.turnover}x mean equity, one way, over ${a.turnover_trade_days} trading days`]);
+        if ((a.contribution || []).length) rows.push(['Contribution to return, share of starting equity',
+            a.contribution.map(c => `${c.ticker} ${signedPct(c.contribution_pct)}`).join(', ')
+            + (a.realized_contribution_pct == null ? '' : `; closed positions ${signedPct(a.realized_contribution_pct)}`)]);
+    }
     if (d.days_live != null && d.days_live < 30) {
         note += ' At ' + d.days_live + ' days this is far too short to read as anything; '
               + 'it is published from day one so the record cannot be started later and '
@@ -1520,11 +1539,14 @@ function excessPanel(data) {
     const t = data.track_record;
     if (!t) return '';
     const pts = v => `${v >= 0 ? '+' : '−'}${Math.abs(v).toFixed(2)}%`;
-    if (t.published || t.replay) {
+    const s = t.published_sample;
+    if (t.published || t.replay || s) {
         const line = (name, r) => r ? row(name, `${r.picks} picks | ${r.n} dates`, 'Mean excess', pts(r.mean_pct),
             tone(r.mean_pct), `95% CI ${pts(r.ci95_pct[0])} to ${pts(r.ci95_pct[1])}`) : '';
-        return titled('Record against the benchmark',
-            line('Published picks', t.published) + line('Replay on past bars', t.replay), t.note);
+        return titled('Record against the benchmark', line('Published picks', t.published)
+            + (s && !t.published ? row('Published picks', `${s.picks} picks | ${s.dates} dates`, 'Matured',
+                `${s.n} of ${s.min_n}`, '', 'no rate shown yet') : '')
+            + line('Replay on past bars', t.replay), t.note);
     }
     if (!Array.isArray(t.cohorts) || !t.cohorts.length) return '';
     return titled('Weekly cohorts',

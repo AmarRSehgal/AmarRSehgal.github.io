@@ -194,7 +194,9 @@ for (const key of ['stock_levels', 'swing_book', 'mf_book', 'funding', 'nfl', 'n
                 sectors: [{ sector: 'Tech', net_pct: -0.01, gross_pct: 0.3 }],
                 ex_ante: { vol_annual: 0.08, beta_spy: 0.05, var_95_1d_pct: -0.008 },
                 realised: { days: 40, max_drawdown_pct: -0.03, sharpe: 1.1, sharpe_ci95: [-2.9, 5.1] } },
-        tca: { orders: 12, slippage_bps: 1.5, median_bps: 0.9, t_stat: null, cost_usd: 4.2 },
+        tca: { orders: 12, slippage_bps: 1.5, median_bps: 0.9, t_stat: null, cost_usd: 4.2, by_size: [
+            { bucket: 'small', orders: 4, max_notional: 900, slippage_bps: 2.1, t_stat: null },
+            { bucket: 'large', orders: 8, max_notional: 5200, slippage_bps: 1.2, t_stat: 1.4 }] },
         breaks: [{ ticker: 'AAPL', target_qty: 10, qty: 8, gap_usd: 400 }],
     });
     (0, eval)(predictionsSrc);
@@ -204,6 +206,9 @@ for (const key of ['stock_levels', 'swing_book', 'mf_book', 'funding', 'nfl', 'n
     const body = text(els['feed-content'].innerHTML);
     check('feed stock_levels risk',
           /Risk gross 120\.0%.*Sharpe 1\.1 \(95% CI -2\.9 to 5\.1, 40 days\).*Tech.*12 orders.*AAPL/.test(body),
+          (body.match(/Risk gross.{0,60}/) || ['no risk panel'])[0]);
+    check('feed stock_levels cost by size',
+          /small orders 4 orders \| up to \$900 each Slippage 2\.1 bps too few orders for a t-stat .*large orders 8 orders \| up to \$5,200 each Slippage 1\.2 bps t = 1\.4/.test(body),
           (body.match(/Risk gross.{0,60}/) || ['no risk panel'])[0]);
 }
 
@@ -332,6 +337,41 @@ for (const [tripped, want] of [['2026-09-20 08:00', /now -41\.2% from the peak.*
     const h = text(els['feed-history'].innerHTML);
     check('feed news out of sample', /Out of sample, 1-day horizon slope [-−]0\.02% per sentiment decile, t = -0\.8 on 40 days: not significant after correction \(\|t\| must exceed 2\.39\) Abnormal return by decile, 1-day 1: \+0\.10% \(n=22\), 10: [-−]0\.10% \(n=18\) Out-of-sample verdict No edge.*Syndicated copies dropped 31\.4% of articles/.test(h),
           (h.match(/Out of sample.{0,90}/) || ['no out-of-sample rows'])[0]);
+}
+
+{
+    const els = freshDom('?feed=swing_book', { attribution: { n_days: 60, min_days: 20, max_drawdown_pct: -0.04, turnover: 3.1, turnover_trade_days: 14,
+        realized_contribution_pct: 0.012, contribution: [{ ticker: 'AAPL', contribution_pct: -0.004 }],
+        vs_spy: { n_days: 60, return_pct: 0.031, baseline_return_pct: 0.052, excess_return_pct: -0.021, beta: 0.62, alpha_annual: -0.04,
+                  alpha_t: -0.7, tracking_error_annual: 0.09, information_ratio: -0.5 } } });
+    (0, eval)(predictionsSrc);
+    (0, eval)(uiSrc);
+    (0, eval)(feedSrc);
+    await new Promise(r => setTimeout(r, 0));
+    const h = text(els['feed-history'].innerHTML);
+    check('feed swing_book attribution', /Against SPY, daily returns 60 days \| beta 0\.62 \| alpha .{1,3}4\.\d+% a year, t = -0\.7: not significant \| tracking error 9\.0% a year \| information ratio -0\.5 Max drawdown .*over 60 days Turnover 3\.1x mean equity, one way, over 14 trading days Contribution .*AAPL .*; closed positions/.test(h),
+          (h.match(/Against SPY, daily.{0,90}/) || ['no attribution rows'])[0]);
+}
+
+{
+    const tr = JSON.parse(read('predictions/ad_capital.json')).track_record;
+    const els = freshDom('?feed=ad_capital', { track_record: { ...tr, published: null, published_sample: { picks: 36, n: 12, dates: 4, min_n: 30 } } });
+    (0, eval)(predictionsSrc);
+    (0, eval)(uiSrc);
+    (0, eval)(feedSrc);
+    await new Promise(r => setTimeout(r, 0));
+    const sess = text(els['feed-sessions'].innerHTML);
+    check('feed ad_capital sample', /Published picks 36 picks \| 4 dates Matured 12 of 30 no rate shown yet/.test(sess) && !/Published picks.*Mean excess.*Replay/.test(sess.split('Replay on past bars')[0] + 'Replay'),
+          (sess.match(/Published picks.{0,70}/) || ['no sample row'])[0]);
+}
+
+{
+    const b = JSON.parse(read('predictions/businesses.json')).businesses;
+    const els = freshDom('', { businesses: b.map(x => ({ ...x, dscr: 1.5, dscr_by_rate: { minus_1pt: 1.58, base: 1.5, plus_1pt: 1.43 } })) });
+    (0, eval)(predictionsSrc);
+    await window.Predictions.load('business_hunter', {});
+    const t = text(els[window.Predictions.FEEDS.business_hunter.container].innerHTML);
+    check('home business_hunter DSCR by rate', /DSCR 1\.50x \(1\.43x to 1\.58x at a rate 1 point higher or lower\)/.test(t), (t.match(/DSCR 1\.50x.{0,60}/) || ['no rate range'])[0]);
 }
 
 console.log(failures ? `\n${failures} FAILED` : '\nall rendered');
