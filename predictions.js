@@ -826,6 +826,20 @@ function renderTrackRecord(tr) {
     `;
 }
 
+// Rent from comparable rentals underwritten at the feed's stated loan terms. Each cost
+// carries its source so an assumed tax or HOA figure is not read as the listing's.
+function rentalLine(r) {
+    const p1 = v => `${(v * 100).toFixed(1)}%`;
+    // formatMoney rounds to the thousand, which is most of a monthly rent.
+    const usd = v => '$' + Math.round(v).toLocaleString('en-US');
+    const cost = (name, v, source) => `${name} ${usd(v)} a year` + (source ? ` (${source})` : '');
+    return [`Rent ${usd(r.monthly_rent)} a month from ${r.rent_comps} rental comps`,
+        `cap rate ${p1(r.cap_rate)}`, `cash-on-cash ${p1(r.cash_on_cash)}`, `DSCR ${r.dscr}x`,
+        cost('taxes', r.tax_annual, r.tax_source), cost('HOA', r.hoa_annual, r.hoa_source),
+        ...(r.rent_sensitivity || []).map(s => `rent ${signedPct(s.rent_change)}: cash-on-cash ${p1(s.cash_on_cash)}, DSCR ${s.dscr}x`),
+    ].join(' | ');
+}
+
 function renderDeals(data, full) {
     const rows = data.deals.map(d => {
         const disc = Number(d.discount_vs_comps);
@@ -855,7 +869,8 @@ function renderDeals(data, full) {
                         + `${formatMoney(d.value_high)} | flip return ${signedPct(d.flip.roi)} reselling at `
                         + `${formatMoney(d.flip.arv_target)} after a mid-estimate renovation, `
                         + `${signedPct(d.flip.roi_downside)} at ${formatMoney(d.flip.arv_conservative)} after `
-                        + `${formatMoney(d.flip.reno_high)} of work | before closing, holding and selling costs`)}</div>` : ''}
+                        + `${formatMoney(d.flip.reno_high)} of work | before closing, holding and selling costs`)}</div>` : ''}${full && d.rental ? `
+                    <div class="nba-meta">${esc(rentalLine(d.rental))}</div>` : ''}
                 </div>
                 <div class="nba-pick">
                     <div class="nba-pick-label">Below comps</div>

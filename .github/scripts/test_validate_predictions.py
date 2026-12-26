@@ -1346,6 +1346,25 @@ class MarketTrends(ContractBase):
             self.rejects('real_estate', self.trends(**over), msg)
 
 
+class RentalUnderwriting(ContractBase):
+    RENTAL = {'monthly_rent': 2400, 'rent_comps': 7, 'tax_annual': 4100, 'tax_source': 'assumed', 'hoa_annual': 0,
+              'hoa_source': 'listing', 'cap_rate': 0.052, 'cash_on_cash': -0.031, 'dscr': 0.91,
+              'rent_sensitivity': [{'rent_change': -0.1, 'cap_rate': 0.045, 'cash_on_cash': -0.06, 'dscr': 0.8}]}
+
+    def deal(self, **over):
+        d = copy.deepcopy(REAL_ESTATE)
+        d['deals'][0]['rental'] = {**self.RENTAL, **over}
+        return d
+
+    def test_rental(self):
+        self.ok('real_estate', self.deal())
+        self.ok('real_estate', payload(REAL_ESTATE))
+        self.rejects('real_estate', self.deal(hoa_source='guess'), 'assumed or listing')
+        self.rejects('real_estate', self.deal(rent_comps=0), 'at least one comp')
+        self.rejects('real_estate', self.deal(dscr=None), 'JSON number')
+        self.rejects('real_estate', self.deal(rent_sensitivity=[{'rent_change': 0.1}]), 'JSON number')
+
+
 class UnreadBlocks(ContractBase):
     STUDY = {'ticker': 'SPY', 'above': {'n': 34, 'mean_return_pct': -0.308, 'up_pct': 38.2},
              'below': {'n': 30, 'mean_return_pct': 0.369, 'up_pct': 60.0},

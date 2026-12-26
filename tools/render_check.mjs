@@ -374,5 +374,19 @@ for (const [tripped, want] of [['2026-09-20 08:00', /now -41\.2% from the peak.*
     check('home business_hunter DSCR by rate', /DSCR 1\.50x \(1\.43x to 1\.58x at a rate 1 point higher or lower\)/.test(t), (t.match(/DSCR 1\.50x.{0,60}/) || ['no rate range'])[0]);
 }
 
+{
+    const deals = JSON.parse(read('predictions/real_estate.json')).deals;
+    const els = freshDom('?feed=real_estate', { deals: [{ ...deals[0], rental: { monthly_rent: 2400, rent_comps: 7, tax_annual: 4100, tax_source: 'assumed',
+        hoa_annual: 0, hoa_source: 'listing', cap_rate: 0.052, cash_on_cash: -0.031, dscr: 0.91,
+        rent_sensitivity: [{ rent_change: -0.1, cap_rate: 0.045, cash_on_cash: -0.06, dscr: 0.8 }] } }, ...deals.slice(1)] });
+    (0, eval)(predictionsSrc);
+    (0, eval)(uiSrc);
+    (0, eval)(feedSrc);
+    await new Promise(r => setTimeout(r, 0));
+    const body = text(els['feed-content'].innerHTML);
+    check('feed real_estate rental', /Rent \$2,400 a month from 7 rental comps \| cap rate 5\.2% \| cash-on-cash -3\.1% \| DSCR 0\.91x \| taxes \$4,100 a year \(assumed\) \| HOA \$0 a year \(listing\) \| rent .10\.\d+%: cash-on-cash -6\.0%, DSCR 0\.8x/.test(body)
+          && (body.match(/rental comps/g) || []).length === 1, (body.match(/Rent \$.{0,80}/) || ['no rental line'])[0]);
+}
+
 console.log(failures ? `\n${failures} FAILED` : '\nall rendered');
 process.exit(failures ? 1 : 0);

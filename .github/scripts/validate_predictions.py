@@ -420,6 +420,21 @@ def check_deal(where, d):
         for key in ('arv_conservative', 'arv_target', 'reno_high'):
             require_positive(f'{where}.flip', key, flip.get(key))
         check_interval(f'{where}.flip', 'roi range', [flip.get('roi_downside'), flip.get('roi')])
+    rental = d.get('rental')
+    if rental is not None:
+        w = f'{where}.rental'
+        require_positive(w, 'monthly_rent', rental.get('monthly_rent'))
+        if require_int(w, 'rent_comps', rental.get('rent_comps')) < 1:
+            raise Invalid(f'{w}.rent_comps={rental["rent_comps"]}: a rent estimate needs at least one comp')
+        for k in ('cap_rate', 'cash_on_cash', 'dscr', 'tax_annual', 'hoa_annual'):
+            require_number(w, k, rental.get(k))
+        # The page prints the source beside each cost so an assumed figure is not read as the listing's.
+        for k in ('tax_source', 'hoa_source'):
+            if rental.get(k, 'assumed') not in ('assumed', 'listing'):
+                raise Invalid(f'{w}.{k}={rental[k]!r} must be assumed or listing')
+        for i, s in enumerate(rental.get('rent_sensitivity') or []):
+            for k in ('rent_change', 'cap_rate', 'cash_on_cash', 'dscr'):
+                require_number(f'{w}.rent_sensitivity[{i}]', k, s.get(k))
 
 
 def check_business(where, b):
