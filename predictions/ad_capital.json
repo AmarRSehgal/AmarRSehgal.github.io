@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-24T23:42:36.780538+00:00",
+  "generated_at": "2026-12-26T01:30:22.233042+00:00",
   "as_of": "2026-12-24",
   "universe_size": 374,
   "scanned": 358,
@@ -74,8 +74,8 @@
       "trend": 3,
       "held": false,
       "stop": 945.03,
-      "target": 1258.46,
-      "stop_pct": -9.95,
+      "target": 1258.47,
+      "stop_pct": -9.96,
       "target_pct": 19.91
     },
     {
@@ -142,9 +142,9 @@
       "trend": 3,
       "held": false,
       "stop": 78.0,
-      "target": 114.38,
-      "stop_pct": -13.45,
-      "target_pct": 26.91
+      "target": 114.39,
+      "stop_pct": -13.46,
+      "target_pct": 26.92
     },
     {
       "ticker": "IBM",
@@ -178,7 +178,7 @@
       "stop": 28.33,
       "target": 41.8,
       "stop_pct": -13.68,
-      "target_pct": 27.36
+      "target_pct": 27.37
     },
     {
       "ticker": "MCD",
@@ -201,15 +201,12 @@
   "track_record": {
     "horizon_sessions": 20,
     "benchmark": "SPY",
-    "published": {
+    "published": null,
+    "published_sample": {
       "picks": 36,
       "n": 19,
-      "mean_pct": -4.62,
-      "ci95_pct": [
-        -7.62,
-        -1.61
-      ],
-      "beat_benchmark_pct": 15.8
+      "dates": 2,
+      "min_n": 30
     },
     "replay": {
       "picks": 1309,
@@ -218,9 +215,59 @@
       "ci95_pct": [
         -1.13,
         0.64
-      ]
+      ],
+      "factors": {
+        "sma_10_30": {
+          "n": 19,
+          "mean_pct": -0.01,
+          "ci95_pct": [
+            -0.65,
+            0.64
+          ]
+        },
+        "sma_20_60": {
+          "n": 19,
+          "mean_pct": -0.16,
+          "ci95_pct": [
+            -0.74,
+            0.43
+          ]
+        },
+        "sma_40_100": {
+          "n": 19,
+          "mean_pct": -0.06,
+          "ci95_pct": [
+            -0.78,
+            0.65
+          ]
+        },
+        "rsi_zone": {
+          "n": 19,
+          "mean_pct": -0.1,
+          "ci95_pct": [
+            -0.22,
+            0.02
+          ]
+        },
+        "volume_elevated": {
+          "n": 19,
+          "mean_pct": 0.48,
+          "ci95_pct": [
+            -0.4,
+            1.35
+          ]
+        },
+        "trending": {
+          "n": 19,
+          "mean_pct": 0.16,
+          "ci95_pct": [
+            -0.18,
+            0.51
+          ]
+        }
+      }
     },
-    "note": "published: picks this scan put on the site, held 20 sessions, minus SPY. replay: the score recomputed on past bars for names that still trade, qualifiers minus the average name, one date per 20 sessions. A backtest with survivorship bias, not a record."
+    "note": "published: picks this scan put on the site, held 20 sessions, minus SPY; 19 of 36 have matured, made on 2 dates, below the 30 needed to quote a rate. replay: the score recomputed on past bars for names that still trade, qualifiers minus the average name, one date per 20 sessions. A backtest with survivorship bias, not a record."
   },
   "book": {
     "inception_date": "2026-04-13",
