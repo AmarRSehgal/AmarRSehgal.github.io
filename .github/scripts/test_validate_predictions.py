@@ -12,7 +12,7 @@ import copy
 import unittest
 from datetime import datetime, timedelta, timezone
 
-from validate_predictions import Invalid, check_event_study, validate
+from validate_predictions import Invalid, check_close_age, check_event_study, validate
 
 NOW = datetime(2026, 9, 9, 13, 4, 22, tzinfo=timezone.utc)
 STAMP = '2026-09-09T13:04:22Z'
@@ -1409,6 +1409,21 @@ class NbaMarketBlocks(ContractBase):
                          (self.nba(subset={'roi_ci': [0.3, 0.1]}), 'low above high'),
                          (self.nba(subsets_tried=0), 'at most subsets_tried')):
             self.rejects('nba', bad, msg)
+
+
+class NflCloseAge(unittest.TestCase):
+    ROW = {'within_minutes': 60, 'n': 12, 'model_log_loss': 0.66, 'market_log_loss': 0.62, 'log_loss_diff': 0.04,
+           'ci_low': -0.02, 'ci_high': 0.1, 'model_brier': 0.23, 'market_brier': 0.21}
+
+    def test_close_age(self):
+        check_close_age({'n': 3})
+        check_close_age({'median_close_age_minutes': 95, 'by_close_age': [self.ROW, {'within_minutes': 15, 'n': 0}]})
+        for bad, msg in (({'median_close_age_minutes': 95.5}, 'JSON integer'),
+                         ({'by_close_age': [{**self.ROW, 'ci_low': 0.2}]}, 'low above high'),
+                         ({'by_close_age': [{'within_minutes': 60, 'n': 4}]}, 'JSON number')):
+            with self.assertRaises(Invalid) as cm:
+                check_close_age(bad)
+            self.assertIn(msg, str(cm.exception))
 
 
 class PaperABDaily(ContractBase):

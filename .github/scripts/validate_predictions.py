@@ -1231,6 +1231,19 @@ def check_reliability(where, r):
                 require_probability(w, k, b.get(k))
 
 
+def check_close_age(m):
+    """How old the "closing" quote is, and the market comparison inside each age window."""
+    if m.get('median_close_age_minutes') is not None:
+        require_int('track_record.market', 'median_close_age_minutes', m['median_close_age_minutes'])
+    for i, r in enumerate(m.get('by_close_age') or []):
+        w = f'track_record.market.by_close_age[{i}]'
+        require_int(w, 'within_minutes', r.get('within_minutes'))
+        if require_int(w, 'n', r.get('n')):
+            for k in ('model_log_loss', 'market_log_loss', 'log_loss_diff', 'model_brier', 'market_brier'):
+                require_number(w, k, r.get(k))
+            check_interval(w, 'ci', [r.get('ci_low'), r.get('ci_high')])
+
+
 def check_disagreement(d):
     n = require_int('disagreement', 'n', d.get('n'))
     tried = require_int('disagreement', 'subsets_tried', d.get('subsets_tried'))
@@ -1526,6 +1539,7 @@ def validate(sport, data, now=None):
         # two copies of that rule would drift.
         check_mlb_track_record(data.get('track_record'), sport='nfl')
         check_roi_intervals((data.get('track_record') or {}).get('betting'))
+        check_close_age((data.get('track_record') or {}).get('market') or {})
         require_int('<payload>', 'season', data['season'])
         week = require_int('<payload>', 'week', data['week'])
         if not 1 <= week <= 25:

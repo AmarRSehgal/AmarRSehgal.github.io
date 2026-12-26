@@ -1407,11 +1407,18 @@ function marketPanel(data) {
     const s = data.published_record || data.track_record || {}, m = s.market, c = s.clv;
     if (!m && !c) return '';
     const f = v => v.toFixed(4);
+    const loss = (name, r) => row(name, `${r.n} priced games | model ${f(r.model_log_loss)}, market ${f(r.market_log_loss)}`
+        + ` | Brier ${f(r.model_brier)} vs ${f(r.market_brier)}`,
+        'Model minus market', `${r.log_loss_diff >= 0 ? '+' : '−'}${f(Math.abs(r.log_loss_diff))}`,
+        tone(-r.log_loss_diff), `95% CI ${f(r.ci_low)} to ${f(r.ci_high)}`);
+    const mins = v => v < 120 ? `${v} minutes` : `${+(v / 60).toFixed(1)} hours`;
     return titled('Against the market',
-        (m ? row('Log loss', `${m.n} priced games | model ${f(m.model_log_loss)}, market ${f(m.market_log_loss)}`
-            + ` | Brier ${f(m.model_brier)} vs ${f(m.market_brier)}`,
-            'Model minus market', `${m.log_loss_diff >= 0 ? '+' : '−'}${f(Math.abs(m.log_loss_diff))}`,
-            tone(-m.log_loss_diff), `95% CI ${f(m.ci_low)} to ${f(m.ci_high)}`) : '')
+        (m ? loss('Log loss', m) : '')
+        + (m && m.median_close_age_minutes != null ? row('Age of the "closing" quote',
+            `${m.n} priced games | last quote collected before kickoff, not the true close`,
+            'Median before kickoff', mins(m.median_close_age_minutes), '') : '')
+        + ((m && m.by_close_age) || []).filter(r => r.n).map(r =>
+            loss(`Quote within ${mins(r.within_minutes)} of kickoff`, r)).join('')
         + (c ? row('Closing line value', `${c.n} bets | ${(c.beat_close * 100).toFixed(0)}% beat the close`,
             'Mean CLV', UI.FMT.pct(c.mean), tone(c.mean),
             `95% CI ${UI.FMT.pct(c.ci_low)} to ${UI.FMT.pct(c.ci_high)}`) : ''),

@@ -257,5 +257,19 @@ for (const [survive, want] of [[[], /Not significant after correction [+-]\$[\d.
           && (html.match(/nba-confidence confidence-/g) || []).length === 1, 'one surviving subset coloured');
 }
 
+{
+    const tr = JSON.parse(read('predictions/nfl.json')).track_record;
+    const cell = { model_log_loss: 0.66, market_log_loss: 0.62, log_loss_diff: 0.04, ci_low: -0.02, ci_high: 0.1, model_brier: 0.23, market_brier: 0.21 };
+    const els = freshDom('?feed=nfl', { track_record: { ...tr, market: { n: 40, basis: 'b', ...cell,
+        median_close_age_minutes: 190, by_close_age: [{ within_minutes: 15, n: 0 }, { within_minutes: 60, n: 12, ...cell }] } } });
+    (0, eval)(predictionsSrc);
+    (0, eval)(uiSrc);
+    (0, eval)(feedSrc);
+    await new Promise(r => setTimeout(r, 0));
+    const sess = text(els['feed-sessions'].innerHTML);
+    check('feed nfl close age', /Age of the &quot;closing&quot; quote 40 priced games .* Median before kickoff 3\.2 hours Quote within 60 minutes of kickoff 12 priced games/.test(sess)
+          && !/within 15 minutes/.test(sess), (sess.match(/Age of the.{0,80}/) || ['no close-age line'])[0]);
+}
+
 console.log(failures ? `\n${failures} FAILED` : '\nall rendered');
 process.exit(failures ? 1 : 0);
