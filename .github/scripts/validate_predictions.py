@@ -1183,6 +1183,17 @@ def check_fund_extras(data):
             if abs(t_of.get(name, 0.0)) < bar:
                 raise Invalid(f'edge_by_bucket: {name!r} is listed as surviving Bonferroni '
                               f'but its |t| is below {bar}')
+    risk = data.get('risk') or {}
+    if risk.get('drawdown_pct') is not None and require_number('risk', 'drawdown_pct', risk['drawdown_pct']) > 0:
+        raise Invalid(f'risk.drawdown_pct={risk["drawdown_pct"]} is above zero: equity cannot sit above its own peak')
+    ks = risk.get('kill_switch')
+    if ks is not None:
+        if require_number('risk.kill_switch', 'at_drawdown_pct', ks.get('at_drawdown_pct')) >= 0:
+            raise Invalid(f'risk.kill_switch.at_drawdown_pct={ks["at_drawdown_pct"]} must be a negative percentage')
+        if ks.get('tripped') is not None:
+            require_str('risk.kill_switch', 'tripped', ks['tripped'])
+            for k in ('equity_then', 'pnl_since'):
+                require_number('risk.kill_switch', k, ks.get(k))
     ex = data.get('exposure')
     if ex is not None:
         for k in ('gross_notional', 'largest_position_pct', 'venue_limit'):

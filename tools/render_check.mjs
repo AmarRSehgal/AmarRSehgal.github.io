@@ -292,5 +292,17 @@ for (const [survive, want] of [[[], /Not significant after correction [+-]\$[\d.
           (sess.match(/Wallet by wallet.{0,80}/) || ['no wallet panel'])[0]);
 }
 
+for (const [tripped, want] of [['2026-09-20 08:00', /now -41\.2% from the peak.*A 20% stop would have tripped on 2026-09-20 08:00 UTC at \$5,590; P&amp;L since -\$1,633\. Reported only/],
+                               [null, /A 20% stop would not have tripped\. Reported only: the fund runs no stop\./]]) {
+    const els = freshDom('?feed=crypto_fund_drift', { risk: { ...JSON.parse(read('predictions/crypto_fund_drift.json')).risk, drawdown_pct: -41.2,
+        kill_switch: { at_drawdown_pct: -20.0, tripped, equity_then: tripped && 5590.0, pnl_since: tripped && -1633.0 } } });
+    (0, eval)(predictionsSrc);
+    (0, eval)(uiSrc);
+    (0, eval)(feedSrc);
+    await new Promise(r => setTimeout(r, 0));
+    const body = text(els['feed-content'].innerHTML);
+    check(`feed crypto_fund_drift stop, ${tripped ? 'tripped' : 'not tripped'}`, want.test(body), (body.match(/A 20% stop.{0,70}/) || ['no stop line'])[0]);
+}
+
 console.log(failures ? `\n${failures} FAILED` : '\nall rendered');
 process.exit(failures ? 1 : 0);

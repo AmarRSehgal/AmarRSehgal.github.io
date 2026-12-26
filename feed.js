@@ -776,10 +776,16 @@ function renderFundFull(data) {
         e.fees_pct_of_capital_per_day == null ? ''
             : `fees ${(e.fees_pct_of_capital_per_day * 100).toFixed(1)}% of capital a day`].filter(Boolean).join(' | '))}</div>`
         + `<div class="prediction-note">${esc(e.verdict.charAt(0).toUpperCase() + e.verdict.slice(1))}.</div>` : '';
-    const k = data.risk;
+    const k = data.risk, ks = k && k.kill_switch;
+    // The fund has no stop: this reports what one at that drawdown would have done.
+    const stop = ks ? `A ${Math.abs(ks.at_drawdown_pct)}% stop ` + (ks.tripped
+        ? `would have tripped on ${ks.tripped} UTC at ${P.fundDollars(ks.equity_then)}; P&L since ${P.fundMoney(ks.pnl_since)}.`
+        : 'would not have tripped.') + ' Reported only: the fund runs no stop.' : '';
     const risk = k ? `<h2 class="feed-sub">Risk</h2><div class="prediction-slate">${esc([
         `${k.days} days`, `daily vol ${k.daily_vol_pct}%`, `Sharpe ${k.sharpe_annualized} annualised`,
-        `max drawdown ${k.max_drawdown_pct}%`, `worst day ${k.worst_day_pct}%`].join(' | '))}</div>` : '';
+        `max drawdown ${k.max_drawdown_pct}%`, k.drawdown_pct == null ? '' : `now ${k.drawdown_pct}% from the peak`,
+        `worst day ${k.worst_day_pct}%`].filter(Boolean).join(' | '))}</div>`
+        + (stop ? `<div class="prediction-note">${esc(stop)}</div>` : '') : '';
     // The same per-trade test cut by symbol, side and hour. Cutting a null result into
     // enough buckets always turns up a few |t| > 2, so each is held to the Bonferroni bar.
     const b = data.edge_by_bucket;

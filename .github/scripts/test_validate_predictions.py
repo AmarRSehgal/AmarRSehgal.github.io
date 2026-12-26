@@ -1565,6 +1565,18 @@ class CryptoFundTest(unittest.TestCase):
             with self.assertRaises(Invalid):
                 validate("crypto_fund_drift", bad, now=NOW)
 
+    def test_kill_switch_report(self):
+        def fund(**ks):
+            return self._payload(risk={"days": 30, "drawdown_pct": -41.2, "kill_switch": {
+                "at_drawdown_pct": -20.0, "tripped": "2026-09-20 08:00", "equity_then": 5590.0, "pnl_since": -1633.0, **ks}})
+        validate("crypto_fund_drift", fund(), now=NOW)
+        validate("crypto_fund_drift", fund(tripped=None, equity_then=None, pnl_since=None), now=NOW)
+        validate("crypto_fund_drift", self._payload(risk={"days": 30}), now=NOW)
+        for bad in (fund(at_drawdown_pct=20.0), fund(pnl_since=None), fund(tripped=20260920),
+                    self._payload(risk={"drawdown_pct": 3.0})):
+            with self.assertRaises(Invalid):
+                validate("crypto_fund_drift", bad, now=NOW)
+
     def test_fund_must_match_the_feed_it_is_published_as(self):
         with self.assertRaises(Invalid):
             validate("crypto_fund_carry", self._payload(), now=NOW)
