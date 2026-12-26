@@ -904,11 +904,36 @@ times a session and its ledger had reached 50 MB.
 Each item: what / why / how / done when. The 2026-12-25 audit compared every key in
 `predictions/*.json` with what `predictions.js` and `feed.js` read.
 
-- **Rental underwriting (cap rate, DSCR).** Not built because the payload has none:
-  `method.assumed` states no rent data is collected. How: a keyless rent source in the
-  real-estate generator, then a row beside the flip line in `renderDeals`. Done when a deal
-  carries `rental` with its comp count and the validator checks it. **Owner decision:**
-  which rent source.
+- **Round-9 panels have only been seen on patched payloads.** The 2026-12-25 blocks (nba
+  `market.reliability` and `disagreement`, nfl `by_close_age`, whales `verdict` / `copy` /
+  `by_wallet`, fund `risk.kill_switch`, contracts `closing_soon` / `fit_validation` /
+  `incumbents`, news `out_of_sample`, swing `attribution`, ad_capital `published_sample`,
+  businesses `dscr_by_rate`, real_estate `rental`, stock_levels `tca.by_size`) were not in
+  the live files when their panels were built; `tools/render_check.mjs` renders each from a
+  payload shaped like the producer's code. How: once each feed has run, open its page in a
+  browser and check row length and wrapping. Done when every panel has been read on live
+  data and the patched blocks in `render_check` that the live files now cover are deleted.
+- **Rental grid unread.** real_estate `deals[].rental.grid` = `[{rate, vacancy,
+  cash_on_cash, dscr}]` (rate -1/0/+1 point by vacancy 0/5/10%) is published and not
+  shown; the page prints the base case and `rent_sensitivity` only. How: a folded
+  `<details>` table under `rentalLine` in `predictions.js`, grid rows checked in
+  `check_deal`. Done when the nine cells render and the validator refuses a short grid.
+- **Swing book against the equal-weight universe.** `attribution.vs_equal_weight` (same
+  shape as `vs_spy`, published only when the producer passes the universe returns) is not
+  read. How: a second row in `bookHistory` beside "Against SPY", `check_attribution` run on
+  both. Done when the row prints its n_days and alpha t.
+- **Market row is coloured by sign alone.** `marketPanel` tones "Model minus market" (nba,
+  nfl, and now each `by_close_age` window) green or red even when its 95% CI spans zero;
+  the new panels colour only what survives. How: pass `''` as the class in `loss()` unless
+  `ci_low > 0 || ci_high < 0`. Done when `render_check` asserts an uncoloured row on the
+  patched nba payload, whose interval spans zero.
+- **Open notices by fit are not listed.** contracts `open[]` is drawn only where a notice
+  carries `incumbents`; the fit-ranked list itself (`fit`, `fit_reasons`, `days_left`)
+  still reaches the page only through the opportunities board. **Owner decision:** whether
+  to list it while `fit_validation.verdict` says the score is not shown to rank anything.
+- **render_check boot is repeated.** Every patched block in `tools/render_check.mjs`
+  repeats the same four lines to boot a detail page. How: one `detail(key, patch)` returning
+  the element map, used by all of them. Done when the output is identical before and after.
 - **Interval on the funds' Sharpe.** `risk.sharpe_annualized` is shown from 32 days with no
   interval (drift: 1.01 beside an 82% drawdown). How: publish `sharpe_ci95` from
   `funding-drift` / `funding-rate-arb/paper_fund.py` as stock-levels does in
@@ -932,10 +957,11 @@ Each item: what / why / how / done when. The 2026-12-25 audit compared every key
   `data-theme` rule, so there is nothing to check in light mode. **Owner decision:**
   whether the site gets one; if so, colours move to tokens on `:root` and the `SERIES`
   palette in `ui.js` needs a light-surface step validated the same way.
-- **Event study is one test.** news `event_study` is rendered with its n and interval
-  (64 days, upper bound -0.02 points), and the validator ties `significant` to the
-  interval. How: publish a p-value and the number of specifications tried from the news
-  generator so the verdict can state both. Done when the Verdict row prints them.
+- **In-sample event study is one test.** news `event_study.diff_pct` is rendered with its n
+  and interval and the validator ties `significant` to the interval; the out-of-sample
+  horizons are held to `bonferroni_t`, the in-sample row is not. How: publish a p-value and
+  the number of specifications tried from the news generator. Done when the Verdict row
+  prints both.
 - **Duplicated CSS.** `style.css` (1,276 lines) repeats card and row rules across the home
   and feed pages; not reached in the 2026-12-25 round. How: fold identical declarations,
   then compare `tools/render_check.mjs` output and browser screenshots of the home page and
