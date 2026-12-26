@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-25T17:30:21.326882+00:00",
-  "date": "2026-12-25",
+  "generated_at": "2026-12-26T17:30:16.780480+00:00",
+  "date": "2026-12-26",
   "season_status": "offseason",
   "games": [],
   "track_record": {
@@ -1537,6 +1537,161 @@
           "pnl": -100.0
         }
       ]
+    },
+    "calibration": [
+      {
+        "bucket": "0.50-0.55",
+        "n": 95,
+        "stated": 0.5229,
+        "realized": 0.4842,
+        "realized_ci95": [
+          0.3863,
+          0.5833
+        ]
+      },
+      {
+        "bucket": "0.55-0.60",
+        "n": 46,
+        "stated": 0.5728,
+        "realized": 0.5,
+        "realized_ci95": [
+          0.3612,
+          0.6388
+        ]
+      },
+      {
+        "bucket": "0.60-0.65",
+        "n": 18,
+        "stated": 0.6192,
+        "realized": 0.5556,
+        "realized_ci95": [
+          0.3372,
+          0.7544
+        ]
+      },
+      {
+        "bucket": "0.65-1.00",
+        "n": 14,
+        "stated": 0.7105,
+        "realized": 0.7143,
+        "realized_ci95": [
+          0.4535,
+          0.8828
+        ]
+      }
+    ],
+    "vs_market": {
+      "n": 110,
+      "model_log_loss": 0.6933,
+      "market_log_loss": 0.6777,
+      "coin_flip_log_loss": 0.6931,
+      "diff": 0.0156,
+      "diff_ci95": [
+        -0.0136,
+        0.0449
+      ],
+      "basis": "model minus market log loss (negative = model better); market is the de-vigged last pre-kickoff DraftKings/FanDuel/BetMGM quote; paired bootstrap over games"
+    },
+    "bet_breakdown": {
+      "by_edge": [
+        {
+          "cell": "0.00-0.02",
+          "n": 16,
+          "hit_rate": 0.5625,
+          "roi": 0.1263,
+          "roi_ci95": [
+            -0.3787,
+            0.6169
+          ]
+        },
+        {
+          "cell": "0.02-0.05",
+          "n": 34,
+          "hit_rate": 0.5,
+          "roi": 0.0926,
+          "roi_ci95": [
+            -0.273,
+            0.4736
+          ]
+        },
+        {
+          "cell": "0.05-0.10",
+          "n": 19,
+          "hit_rate": 0.2632,
+          "roi": -0.4574,
+          "roi_ci95": [
+            -0.8705,
+            -0.0258
+          ]
+        },
+        {
+          "cell": "0.10+",
+          "n": 20,
+          "hit_rate": 0.4,
+          "roi": 0.183,
+          "roi_ci95": [
+            -0.477,
+            0.876
+          ]
+        }
+      ],
+      "by_side": [
+        {
+          "cell": "home",
+          "n": 51,
+          "hit_rate": 0.4902,
+          "roi": 0.1245,
+          "roi_ci95": [
+            -0.2155,
+            0.4749
+          ]
+        },
+        {
+          "cell": "away",
+          "n": 38,
+          "hit_rate": 0.3684,
+          "roi": -0.1634,
+          "roi_ci95": [
+            -0.5108,
+            0.1984
+          ]
+        }
+      ],
+      "by_price": [
+        {
+          "cell": "favourite",
+          "n": 23,
+          "hit_rate": 0.5217,
+          "roi": -0.0539,
+          "roi_ci95": [
+            -0.4426,
+            0.3152
+          ]
+        },
+        {
+          "cell": "underdog",
+          "n": 66,
+          "hit_rate": 0.4091,
+          "roi": 0.0209,
+          "roi_ci95": [
+            -0.2782,
+            0.3411
+          ]
+        }
+      ],
+      "note": "8 overlapping cells from 89 bets, intervals not corrected for multiple comparisons; read them as description, not edge"
+    },
+    "bankroll": {
+      "n": 89,
+      "start": 10000.0,
+      "flat_100": {
+        "final": 10014.0,
+        "max_drawdown": 0.0772
+      },
+      "quarter_kelly": {
+        "final": 10276.58,
+        "max_drawdown": 0.2292
+      }
     }
   },
   "methodology": "Ensemble of logistic regression, XGBoost and LightGBM over margin-adjusted Elo, rolling team form, Pythagorean expectation, rest and park factors, refit on every game played before the slate date. The three FanGraphs season-aggregate feature groups are excluded: they join end-of-season totals onto in-season games, which leaks the result being predicted. This model has no demonstrated edge -- over the 2026 season it does not beat always picking the home team at any conventional significance level, and its high-confidence picks realize BELOW their stated probability. Published as model output, not as a betting recommendation.",
