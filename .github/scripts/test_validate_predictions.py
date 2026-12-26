@@ -1426,6 +1426,32 @@ class NflCloseAge(unittest.TestCase):
             self.assertIn(msg, str(cm.exception))
 
 
+class WhalesRecord(ContractBase):
+    CELL = {'n': 400, 'mean_return': -0.021, 'ci95': [-0.06, 0.018]}
+    WALLET = {'wallet': '0x12..ab', 'days': 6, 'profitable': 5, 'net_pnl': 310.5, 'roi': 0.04,
+              'p_value': 0.02, 'p_bonferroni': 0.6}
+
+    def whales(self, cell=None, wallet=None, **by_wallet):
+        return payload(WHALES, track_record={'verdict': 'No edge found.', 'copy': {
+            'days': 9, 'delay_secs': 5, 'missed': 12, 'all': {**self.CELL, **(cell or {})}, 'baseline': self.CELL,
+            'excess_daily_t': None, 'by_price': {'under 30c': self.CELL}, 'by_secs': {}},
+            'by_wallet': {'wallets_examined': 30, 'survive_bonferroni': 0,
+                          'best': [{**self.WALLET, **(wallet or {})}], **by_wallet}})
+
+    def test_blocks_pass_and_are_optional(self):
+        self.ok('polymarket_whales', self.whales())
+        self.ok('polymarket_whales', payload(WHALES, track_record={'verdict': None, 'copy': None, 'by_wallet': None}))
+
+    def test_malformed_blocks_are_refused(self):
+        for bad, msg in ((self.whales(cell={'ci95': [0.1]}), '[low, high]'),
+                         (self.whales(cell={'n': 0}), 'at least one follow'),
+                         (self.whales(wallet={'profitable': 7}), 'exceeds days'),
+                         (self.whales(wallet={'p_bonferroni': 0.01}), 'below the uncorrected'),
+                         (self.whales(wallet={'p_value': 0.001, 'p_bonferroni': 0.03}), 'fewer than the listed'),
+                         (self.whales(wallets_examined=0), 'at most wallets_examined')):
+            self.rejects('polymarket_whales', bad, msg)
+
+
 class PaperABDaily(ContractBase):
     def test_daily_series(self):
         d = copy.deepcopy(PAPER_AB)

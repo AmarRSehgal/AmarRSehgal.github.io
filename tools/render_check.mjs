@@ -271,5 +271,26 @@ for (const [survive, want] of [[[], /Not significant after correction [+-]\$[\d.
           && !/within 15 minutes/.test(sess), (sess.match(/Age of the.{0,80}/) || ['no close-age line'])[0]);
 }
 
+{
+    const cell = { n: 400, mean_return: -0.021, ci95: [-0.06, 0.018] };
+    const els = freshDom('?feed=polymarket_whales', { track_record: {
+        ...JSON.parse(read('predictions/polymarket_whales.json')).track_record, verdict: 'No edge found. 0 of 30 wallets.',
+        copy: { days: 9, delay_secs: 5, missed: 12, all: cell, baseline: { ...cell, n: 9000 }, excess_daily_t: -0.8,
+                by_price: { 'under 30c': { n: 50, mean_return: 0.2, ci95: [0.05, 0.35] } }, by_secs: { 'last 60s': null } },
+        by_wallet: { wallets_examined: 30, survive_bonferroni: 0, best: [
+            { wallet: '0x12..ab', days: 6, profitable: 5, net_pnl: 310.5, roi: null, p_value: 0.02, p_bonferroni: 0.6 }] } } });
+    (0, eval)(predictionsSrc);
+    (0, eval)(uiSrc);
+    (0, eval)(feedSrc);
+    await new Promise(r => setTimeout(r, 0));
+    const html = els['feed-sessions'].innerHTML, sess = text(html);
+    check('feed polymarket_whales verdict', /^Verdict No edge found\. 0 of 30 wallets\. Next-day record/.test(sess), sess.slice(0, 50));
+    check('feed polymarket_whales copy', /Copying the calls 5 seconds late Every follow 400 follows Return per dollar −2\.1% 95% CI −6\.0% to \+1\.8% .*9000 follows.*Price paid under 30c 50 follows.*t = -0\.8 on 9 days/.test(sess)
+          && (html.split('Copying the calls')[1].split('<h2')[0].match(/nba-confidence confidence-/g) || []).length === 1,
+          (sess.match(/Copying the calls.{0,70}/) || ['no copy panel'])[0]);
+    check('feed polymarket_whales wallets', /Wallet by wallet 0x12\.\.ab 5 of 6 days profitable \| net \+\$311 \| p = 0\.02 alone Corrected p 0\.6 not significant after correction 30 wallets tested.*0 survive/.test(sess),
+          (sess.match(/Wallet by wallet.{0,80}/) || ['no wallet panel'])[0]);
+}
+
 console.log(failures ? `\n${failures} FAILED` : '\nall rendered');
 process.exit(failures ? 1 : 0);

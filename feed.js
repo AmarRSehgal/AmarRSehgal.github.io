@@ -1397,10 +1397,30 @@ function whalesRecordPanel(data) {
     const line = (name, n, unit, r) => row(name,
         `${n} ${unit} | ${p1(r.profitable_rate)} profitable (95% CI ${p1(r.ci95[0])} to ${p1(r.ci95[1])})`,
         'ROI', UI.FMT.pct(r.roi), tone(r.roi));
-    const b = t.baseline;
-    return titled('Next-day record',
-        t.by_edge.map(r => line(r.edge, r.calls, 'calls', r)).join('')
-        + (b ? line('Baseline: every active wallet', b.wallet_days, 'wallet-days', b) : ''), t.basis);
+    const b = t.baseline, c = t.copy, w = t.by_wallet;
+    // A follow is coloured only when its interval excludes zero.
+    const follow = (name, r) => r ? row(name, `${r.n} follows`, 'Return per dollar', UI.FMT.pct(r.mean_return),
+        r.ci95[0] > 0 || r.ci95[1] < 0 ? tone(r.mean_return) : '',
+        `95% CI ${UI.FMT.pct(r.ci95[0])} to ${UI.FMT.pct(r.ci95[1])}`) : '';
+    const cut = (label, cells) => Object.entries(cells || {}).map(([k, r]) => follow(`${label} ${k}`, r)).join('');
+    return (t.verdict ? `<h2 class="feed-sub">Verdict</h2><div class="prediction-slate">${esc(t.verdict)}</div>` : '')
+        + titled('Next-day record',
+            t.by_edge.map(r => line(r.edge, r.calls, 'calls', r)).join('')
+            + (b ? line('Baseline: every active wallet', b.wallet_days, 'wallet-days', b) : ''), t.basis)
+        + (c ? titled(`Copying the calls ${c.delay_secs} seconds late`,
+            follow('Every follow', c.all) + follow('Baseline: every buy in the window', c.baseline)
+            + cut('Price paid', c.by_price) + cut('Time left', c.by_secs),
+            `${c.days} days, ${c.missed} follows missed. $1 on the first print at least ${c.delay_secs} seconds after the `
+            + 'wallet\u2019s first buy, held to resolution, net of the taker fee. Follows inside one day share a BTC path, so the test is on '
+            + (c.excess_daily_t == null ? 'daily means; too few days for a t-stat yet.'
+                : `daily mean excess over the baseline: t = ${c.excess_daily_t} on ${c.days} days.`)) : '')
+        + (w && w.best.length ? titled('Wallet by wallet', w.best.map(r => row(r.wallet,
+            `${r.profitable} of ${r.days} days profitable | net ${P.fundMoney(r.net_pnl)}`
+            + (r.roi == null ? '' : ` | ROI ${UI.FMT.pct(r.roi)}`) + ` | p = ${r.p_value} alone`,
+            'Corrected p', r.p_bonferroni, r.p_bonferroni < 0.05 ? tone(r.net_pnl) : '',
+            r.p_bonferroni < 0.05 ? 'survives correction' : 'not significant after correction')).join(''),
+            `${w.wallets_examined} wallets tested against the baseline rate (one-sided exact binomial, Bonferroni over all of them); `
+            + `${w.survive_bonferroni} survive. The ${w.best.length} lowest p-values are shown.`) : '');
 }
 
 function marketPanel(data) {

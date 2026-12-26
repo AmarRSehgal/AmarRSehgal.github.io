@@ -734,6 +734,7 @@ def check_whales_payload(data: dict) -> None:
     if c is not None:
         if require_int('coverage', 'priced', c.get('priced')) > require_int('coverage', 'expected_markets', c.get('expected_markets')):
             raise Invalid(f'coverage.priced={c["priced"]} exceeds expected_markets={c["expected_markets"]}')
+    check_whales_record(data.get('track_record') or {})
     # The project looked for manipulation, did not find any, and deliberately carries no
     # manipulation field. If the page ever implies otherwise it will be because this
     # sentence went missing, so the contract refuses a payload without it.
@@ -741,6 +742,46 @@ def check_whales_payload(data: dict) -> None:
     if 'NOT a manipulation report' not in d:
         raise Invalid('disclaimer must still state that this is NOT a manipulation '
                       'report -- that is the project\'s own finding')
+
+
+def check_whales_record(tr: dict) -> None:
+    """The verdict, the copy-trading study and the per-wallet test: each optional."""
+    if tr.get('verdict') is not None:
+        require_str('track_record', 'verdict', tr['verdict'])
+    copy = tr.get('copy')
+    if copy is not None:
+        for k in ('days', 'delay_secs', 'missed'):
+            require_int('track_record.copy', k, copy.get(k))
+        if copy.get('excess_daily_t') is not None:
+            require_number('track_record.copy', 'excess_daily_t', copy['excess_daily_t'])
+        cells = [(k, copy.get(k)) for k in ('all', 'baseline')] + [
+            (f'{dim}.{label}', c) for dim in ('by_price', 'by_secs') for label, c in (copy.get(dim) or {}).items()]
+        for name, c in cells:
+            if c is not None:
+                w = f'track_record.copy.{name}'
+                if require_int(w, 'n', c.get('n')) < 1:
+                    raise Invalid(f'{w}.n={c["n"]}: a mean return needs at least one follow')
+                require_number(w, 'mean_return', c.get('mean_return'))
+                check_interval(w, 'ci95', c.get('ci95'))
+    bw = tr.get('by_wallet')
+    if bw is not None:
+        examined = require_int('track_record.by_wallet', 'wallets_examined', bw.get('wallets_examined'))
+        survive = require_int('track_record.by_wallet', 'survive_bonferroni', bw.get('survive_bonferroni'))
+        if not isinstance(bw.get('best'), list) or len(bw['best']) > examined:
+            raise Invalid('track_record.by_wallet.best must list at most wallets_examined wallets')
+        for i, r in enumerate(bw['best']):
+            w = f'track_record.by_wallet.best[{i}]'
+            require_str(w, 'wallet', r.get('wallet'))
+            if require_int(w, 'profitable', r.get('profitable')) > require_int(w, 'days', r.get('days')):
+                raise Invalid(f'{w}.profitable={r["profitable"]} exceeds days={r["days"]}')
+            require_number(w, 'net_pnl', r.get('net_pnl'))
+            if r.get('roi') is not None:
+                require_number(w, 'roi', r['roi'])
+            if require_probability(w, 'p_value', r.get('p_value')) > require_probability(w, 'p_bonferroni', r.get('p_bonferroni')):
+                raise Invalid(f'{w}: p_bonferroni={r["p_bonferroni"]} is below the uncorrected p_value')
+        # The page marks a wallet as surviving from its corrected p; the count must cover them.
+        if sum(r['p_bonferroni'] < 0.05 for r in bw['best']) > survive:
+            raise Invalid(f'track_record.by_wallet.survive_bonferroni={survive} is fewer than the listed wallets under 0.05')
 
 
 def check_whale(where: str, t: dict) -> None:
