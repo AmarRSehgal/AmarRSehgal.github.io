@@ -649,9 +649,7 @@ def check_mlb_track_record(tr, sport='mlb'):
                       f'noise at that size.')
     acc = require_probability(where, 'accuracy', tr['accuracy'])
     base = require_probability(where, 'baseline_accuracy', tr['baseline_accuracy'])
-    pval = require_number(where, 'mcnemar_p_vs_baseline', tr['mcnemar_p_vs_baseline'])
-    if not 0.0 <= pval <= 1.0:
-        raise Invalid(f'{where}.mcnemar_p_vs_baseline={pval} must be in [0, 1]')
+    pval = require_probability(where, 'mcnemar_p_vs_baseline', tr['mcnemar_p_vs_baseline'])
 
     # beats_baseline is what the page would headline, so it may not disagree
     # with the two numbers next to it.
@@ -798,8 +796,8 @@ def check_whales_record(tr: dict) -> None:
             require_number(w, 'net_pnl', r.get('net_pnl'))
             if r.get('roi') is not None:
                 require_number(w, 'roi', r['roi'])
-            if require_probability(w, 'p_value', r.get('p_value')) > require_probability(w, 'p_bonferroni', r.get('p_bonferroni')):
-                raise Invalid(f'{w}: p_bonferroni={r["p_bonferroni"]} is below the uncorrected p_value')
+            require_probability(w, 'p_bonferroni', r.get('p_bonferroni'))
+            check_corrected_p(w, r)
         # The page marks a wallet as surviving from its corrected p; the count must cover them.
         if sum(r['p_bonferroni'] < 0.05 for r in bw['best']) > survive:
             raise Invalid(f'track_record.by_wallet.survive_bonferroni={survive} is fewer than the listed wallets under 0.05')
@@ -820,8 +818,7 @@ def check_whale(where: str, t: dict) -> None:
     for key in ('win_rate', 'window_win_rate'):
         if t.get(key) is None:
             continue
-        if not 0.0 <= require_number(where, key, t[key]) <= 1.0:
-            raise Invalid(f"{where}: {key}={t[key]} outside [0, 1]")
+        require_probability(where, key, t[key])
     # A rate must agree with the counts it claims to summarise; a mismatch means the
     # two were computed on different denominators and are not comparable.
     for rate, w, l in (('win_rate', 'wins', 'losses'),
@@ -1911,9 +1908,7 @@ def validate(sport, data, now=None):
         # when it is present, and allow the null.
         hr = perf.get('hit_rate')
         if hr is not None:
-            hr = require_number('performance', 'hit_rate', hr)
-            if not 0.0 <= hr <= 1.0:
-                raise Invalid(f'performance.hit_rate={hr} is outside [0, 1]')
+            require_probability('performance', 'hit_rate', hr)
         closed = require_int('performance', 'closed', perf['closed'])
         wins = require_int('performance', 'wins', perf['wins'])
         if wins > closed:

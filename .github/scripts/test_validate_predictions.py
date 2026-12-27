@@ -641,7 +641,7 @@ class OptionsLevelsContract(ContractBase):
     def test_hit_rate_out_of_range_rejected(self):
         d = copy.deepcopy(OPTIONS_LEVELS)
         d['performance']['hit_rate'] = 1.4
-        self.rejects('options_levels', d, 'outside [0, 1]')
+        self.rejects('options_levels', d, 'probability in [0, 1]')
 
     def test_wins_cannot_exceed_closed(self):
         d = copy.deepcopy(OPTIONS_LEVELS)
@@ -1125,7 +1125,7 @@ class PolymarketWhales(ContractBase):
     def test_window_rate_outside_zero_one_rejected(self):
         d = copy.deepcopy(payload(WHALES))
         d['traders'][0].update(window_win_rate=1.4, window_wins=9, window_losses=4)
-        self.rejects('polymarket_whales', d, 'outside [0, 1]')
+        self.rejects('polymarket_whales', d, 'probability in [0, 1]')
 
     def test_unknown_edge_rejected(self):
         d = copy.deepcopy(payload(WHALES))
@@ -1538,7 +1538,7 @@ class WhalesRecord(ContractBase):
         for bad, msg in ((self.whales(cell={'ci95': [0.1]}), '[low, high]'),
                          (self.whales(cell={'n': 0}), 'at least one follow'),
                          (self.whales(wallet={'profitable': 7}), 'exceeds days'),
-                         (self.whales(wallet={'p_bonferroni': 0.01}), 'below the uncorrected'),
+                         (self.whales(wallet={'p_bonferroni': 0.01}), 'is below its p_value'),
                          (self.whales(wallet={'p_value': 0.001, 'p_bonferroni': 0.03}), 'fewer than the listed'),
                          (self.whales(wallets_examined=0), 'at most wallets_examined')):
             self.rejects('polymarket_whales', bad, msg)
