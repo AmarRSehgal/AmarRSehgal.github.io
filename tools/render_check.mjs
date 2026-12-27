@@ -95,6 +95,17 @@ for (const key of ['stock_levels', 'swing_book', 'mf_book', 'funding', 'nfl', 'n
     if (els['feed-content'].removed || !body) { check(`feed ${key}`, false, 'no content'); continue; }
     check(`feed ${key}`, !SUPPRESSED.test(body), text(body).slice(0, 70));
 
+    const live = JSON.parse(read(window.Predictions.FEEDS[key].file));
+    // Long position and close lists fold past the tenth row, and the phase rule is said once.
+    if (key === 'stock_levels' || key === 'crypto_fund_drift') {
+        const noun = key === 'stock_levels' ? 'more positions' : 'earlier closes';
+        const n = (key === 'stock_levels' ? live.positions : live.closes).length;
+        check(`feed ${key} list folded`, n <= 10 || body.includes(`<summary>${n - 10} ${noun}</summary>`), `${n} rows`);
+    }
+    if (key === 'pm_btc_paper') {
+        const said = body.split(` Phase ${live.phase}: `).length - 1;
+        check(`feed ${key} phase rule once`, said === 0 && body.includes(`Phase ${live.phase} since `), `on ${said} cards`);
+    }
     // Every book and fund page carries its performance chart against a baseline.
     if (['stock_levels', 'swing_book', 'mf_book'].includes(key)) {
         check(`feed ${key} chart`, /class="ichart"/.test(body) && /ich-line/.test(body), 'equity chart');
@@ -170,7 +181,6 @@ for (const key of ['stock_levels', 'swing_book', 'mf_book', 'funding', 'nfl', 'n
               (f.match(/Sector mix.{0,60}/) || ['no sector mix'])[0]);
         check(`feed ${key} cohorts`, /Weekly cohorts.*All cohorts \d+ cohorts, \d+ ahead of the benchmark/.test(text(els['feed-sessions'].innerHTML)), 'cohorts');
     }
-    const live = JSON.parse(read(window.Predictions.FEEDS[key].file));
     const sessHtml = els['feed-sessions'].innerHTML, sessText = text(sessHtml);
     // A market row is green or red only when its interval excludes zero.
     for (const r of [(live.published_record || live.track_record || {}).market].filter(Boolean).flatMap(m => [m, ...(m.by_close_age || []).filter(x => x.n)])) {

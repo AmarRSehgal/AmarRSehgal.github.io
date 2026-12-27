@@ -904,6 +904,40 @@ times a session and its ledger had reached 50 MB.
 Each item: what / why / how / done when. The 2026-12-25 audit compared every key in
 `predictions/*.json` with what `predictions.js` and `feed.js` read.
 
+- **Kalshi restatement is untested on live data.** `renderPaperAB` and `powerPanel` read
+  `arms[].restated` = `{pnl, ledger_gap, cumulative, pnl_per_unit, pnl_per_unit_ci}` and
+  top-level `restated` = `{comparisons, multiple_comparisons}` (prediction-mm
+  `scripts/ab_report.py`); built on 2026-12-26 against a patched payload because the live
+  file did not carry them. How: once it does, assert on `live` in the detail loop of
+  `tools/render_check.mjs`, delete the patched block, and open the page at 1280px and 390px.
+  Done when the patched block is gone and both screenshots were read.
+- **Kalshi chart, day rows and decomposition are still the ledger's.** With `restated`
+  present the cards and power panel are restated, but `paperChart` and `paperDaily` draw
+  `daily[].pnl` and `decompositionPanel` sums to the reported `pnl` (each says so in its
+  note). How: draw `arms[].restated.cumulative` in `paperChart`, difference it for the day
+  rows, and have `check_paper_power` require the newest cumulative value to equal
+  `restated.pnl`. Done when no figure on the page is the ledger's except where labelled
+  reported. When prediction-mm fixes the ledger and drops `ledger_gap` and `restated`, the
+  validator should require `fees + unsplit` to equal `unattributed`.
+- **Drift "What if" panel is untested on live data.** `renderFundFull` reads
+  `counterfactuals` = `{note, rows: [{scenario, n, final_equity, net_per_trade, t,
+  max_drawdown_pct}], cooldown_split_sample}` (funding-drift `counterfactual.py`), built
+  against a patched payload. The book-cost rows are found by the scenario text starting
+  "book cost". How: assert on `live` once published and read it at 390px; ask the producer
+  for a `kind` field if the scenario names change. Done when the patched block is gone.
+- **Parcel tax source has no wording.** The validator accepts `rental.tax_source` =
+  `"parcel"` and `rentalLine` prints it as "(parcel)". How: once real_estate publishes it,
+  print "(county parcel record)" or the producer's own label. Done when a live deal shows it.
+- **Phone page heights were not measured.** Positions and closes fold past ten rows
+  (`foldRows` in `feed.js`) and the phase rule is printed once, but the 2026-12-26 capture
+  uses a fixed-height frame, so the under-6,000px / under-8,000px targets were judged by
+  eye. How: have the capture wrapper print the frame document's `scrollHeight`. Done when
+  each feed's height at 390px is recorded and none exceeds 8,000px.
+- **Phone chart ticks sit inside the plot.** Below 560px `style.css` raises `.ich-tick` to
+  28 viewBox units (about 10px on screen) and moves the y labels inside the plot above
+  their grid lines, where a line can cross them. How: pass a narrower `size` to `UI.chart`
+  from a `matchMedia` check so the margin fits the labels. Done when no label overlaps a
+  series at 390px.
 - **Patched render_check blocks the live files now cover.** On 2026-12-26 every page was
   opened on live data (headless Chrome, 1280px and a 390px frame) and the round-9 panels
   read correctly, but the patched payloads in `tools/render_check.mjs` for nba `market` /
@@ -943,26 +977,6 @@ Each item: what / why / how / done when. The 2026-12-25 audit compared every key
   fold the arms with a parent behind the same `<details>` as `powerPanel` in
   `decompositionPanel`; needs the parent on the arm, which the payload carries only in
   `comparisons`. Done when the panel opens on the control and the three base makers.
-- **Chart ticks are unreadable on a phone.** `UI.chart` draws a 720px viewBox scaled to
-  the card, so at 390px the 10.5px tick labels render near 5px (seen on every chart page).
-  How: pass a narrower `size` from the callers when `matchMedia('(max-width: 600px)')`
-  matches, or drop the y ticks to two there. Done when a 390px screenshot shows ticks at
-  9px or more with no overlap.
-- **Fund pages still run long.** `renderFundFull` prints every open position and every
-  recent close (carry: 14 and 24 rows); only the day rows fold (`OPEN_ROWS` in
-  `sessionsPanel`). How: the same `<details>` after ten rows in `renderFundFull` and in the
-  fund renderers in `predictions.js`. Done when the carry page is under 6,000px at 390px.
-- **Paper A/B and book pages are walls on a phone.** Seen at 390px on 2026-12-26:
-  `pm_btc_paper` prints 13 arm cards that each repeat the same phase-3 sentence
-  (`renderPaperAB`), and `stock_levels` lists all 81 open positions. How: print the shared
-  phase sentence once above the cards and strip it from each arm's description; fold
-  positions past ten in the book renderer in `predictions.js`. Done when both pages are
-  under 8,000px at 390px.
-- **Kalshi ledger gap line is temporary.** `decompositionPanel` prints
-  `decomposition.ledger_gap` and a note calling it a known accounting bug under review.
-  How: when prediction-mm fixes the ledger, the producer drops the field and the line and
-  note disappear with it; the validator then should require `fees + unsplit` to equal
-  `unattributed`. Done when the live file has no `ledger_gap`.
 - **Whale ROI is coloured by sign.** `whalesRecordPanel` tones ROI green or red; the
   producer publishes an interval on the profitable rate only, so there is nothing to gate
   the colour on. How: publish `roi_ci95` from the whales generator, colour only outside
@@ -977,11 +991,6 @@ Each item: what / why / how / done when. The 2026-12-25 audit compared every key
   `data-theme` rule, so there is nothing to check in light mode. **Owner decision:**
   whether the site gets one; if so, colours move to tokens on `:root` and the `SERIES`
   palette in `ui.js` needs a light-surface step validated the same way.
-- **In-sample event study is one test.** news `event_study.diff_pct` is rendered with its n
-  and interval and the validator ties `significant` to the interval; the out-of-sample
-  horizons are held to `bonferroni_t`, the in-sample row is not. How: publish a p-value and
-  the number of specifications tried from the news generator. Done when the Verdict row
-  prints both.
 - **Duplicated CSS.** Measured 2026-12-26 on `style.css` (255 top-level rules): only two
   pairs of rules have identical declarations (`.feed-panel h3` / `.feed-siblings h3`,
   `.prediction-date` / `.palette li span`), but 15 selectors are declared twice (`body`,

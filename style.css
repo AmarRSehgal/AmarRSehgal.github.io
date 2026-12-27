@@ -1233,6 +1233,14 @@ kbd {
 .ich-grid { stroke: var(--border); stroke-width: 1; }
 .ich-grid.zero { stroke: #3a4252; }
 .ich-tick { fill: var(--text-muted); font-size: 10.5px; font-family: var(--font); }
+/* The 720-unit chart scales to under half size on a phone, taking the tick labels to 5px.
+   Larger labels do not fit the left margin, so the y ticks move inside the plot above their lines. */
+@media (max-width: 560px) {
+    .ichart:not(.ich-cal) .ich-tick { font-size: 28px; }
+    .ichart:not(.ich-cal) .ich-ytick { text-anchor: start; transform: translate(14px, -12px); }
+    .ich-multiples .ichart .ich-tick { font-size: 11.5px; }
+    .ich-multiples .ichart .ich-ytick { text-anchor: end; transform: none; }
+}
 .ich-line { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
 .ich-ref { stroke: #8b93a1; stroke-width: 1.5; stroke-dasharray: 5 4; }
 .ich-cross { stroke: #5b6474; stroke-width: 1; }

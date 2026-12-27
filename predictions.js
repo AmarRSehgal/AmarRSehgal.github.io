@@ -376,7 +376,7 @@ function fundSlate(d) {
     return bits.join(' | ');
 }
 
-function renderFund(data) {
+function renderFund(data, fold = rows => rows.join('')) {
     const rows = data.positions.map(p => {
         const cls = p.pnl >= 0 ? 'confidence-high' : 'confidence-low';
         const facts = [p.side ? `${p.side} on ${p.legs}` : p.legs,
@@ -393,8 +393,8 @@ function renderFund(data) {
                 </div>
             </div>
         `;
-    }).join('');
-    return rows + `<div class="prediction-note">Paper fund, simulated fills at the quoted `
+    });
+    return fold(rows) + `<div class="prediction-note">Paper fund, simulated fills at the quoted `
         + `prices, ${fundDollars(data.starting_equity)} of paper capital. ${esc(data.settlement.note)} `
         + `Not advice, and nothing here is traded with real money.</div>`;
 }
@@ -417,6 +417,10 @@ function renderPaperAB(data) {
     (src.comparisons || []).forEach(c => { verdicts[c.treatment] = c; });
     const mc = src.multiple_comparisons;
     const last = (data.daily || []).slice(-1)[0];
+    // Arm descriptions end with the phase rule; when every arm carries the same one it is
+    // said once above the cards instead of on each.
+    const marker = ` Phase ${data.phase}: `;
+    const shared = new Set(data.arms.map(a => a.description.split(marker)[1]).filter(Boolean)).size === 1;
     const rows = data.arms.filter(a => !a.ladder).map(a => {
         const facts = [`${a.fills} fills`, `${a.size} ${data.unit === 'window' ? 'shares' : 'contracts'}`];
         if (a.pnl_per_size_c != null) facts.push(`${Number(a.pnl_per_size_c).toFixed(2)}c per unit traded`);
@@ -446,7 +450,7 @@ function renderPaperAB(data) {
             <div class="nba-game">
                 <div class="nba-matchup">
                     <div class="nba-teams"><span class="pick-team">${esc(a.name)}</span></div>
-                    <div class="nba-meta">${esc(a.description)}</div>
+                    <div class="nba-meta">${esc(shared ? a.description.split(marker)[0] : a.description)}</div>
                     <div class="nba-meta">${esc(facts.join(' | '))}</div>
                 </div>
                 <div class="nba-pick">
@@ -1052,7 +1056,7 @@ function renderWhales(data) {
     return rows + `<div class="prediction-note">${esc(data.disclaimer || '')}</div>`;
 }
 // Every book renders identically -- they differ in strategy, not in shape.
-function renderBook(data) {
+function renderBook(data, fold = rows => rows.join('')) {
     const rows = data.positions.map(p => {
         const cls = p.return_pct >= 0 ? 'confidence-high' : 'confidence-low';
         const facts = [`${p.qty} sh at ${formatMoney(p.avg_entry)}`,
@@ -1074,8 +1078,8 @@ function renderBook(data) {
                 </div>
             </div>
         `;
-    }).join('');
-    return rows + `<div class="prediction-note">Paper account, simulated fills. Alpaca `
+    });
+    return fold(rows) + `<div class="prediction-note">Paper account, simulated fills. Alpaca `
         + `paper does not model queue position or partial fills, so this is a large `
         + `improvement on a backtest and it is still not what a real book would have `
         + `done. Not advice, and nothing here is traded with real money.</div>`;

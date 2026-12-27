@@ -773,7 +773,7 @@ function renderFundFull(data) {
         if (data[k + '_pnl'] != null) facts.push(`${P.fundMoney(data[k + '_pnl'])} ${k}`);
     });
     const closes = (data.closes || []).map(c => row(c.coin, (c.date ? c.date + ' UTC | ' : '') + c.what,
-        'Closed', P.fundMoney(c.pnl), c.pnl >= 0 ? 'confidence-high' : 'confidence-low')).join('');
+        'Closed', P.fundMoney(c.pnl), c.pnl >= 0 ? 'confidence-high' : 'confidence-low'));
     // Is there an edge before fees? Win rate against what a driftless walk gives the same
     // stop and target, and whether gross P&L per trade is distinguishable from zero.
     const e = data.edge_test;
@@ -841,10 +841,10 @@ function renderFundFull(data) {
     return equityChart(data)
         + `<div class="prediction-slate">${esc(facts.join(' | '))}</div>` + edge + buckets + risk + whatIf + exposure
         + `<h2 class="feed-sub">Open positions</h2>`
-        + (data.positions.length ? P.FEEDS['crypto_fund_' + data.fund].render(data)
+        + (data.positions.length ? P.FEEDS['crypto_fund_' + data.fund].render(data, foldPositions)
                                  : `<p class="prediction-none">${esc(P.FEEDS['crypto_fund_' + data.fund].emptyLabel)}</p>`)
         + `<h2 class="feed-sub">Recent closes</h2>`
-        + (closes ? `<div class="prediction-content">${closes}</div>` : `<p class="prediction-none">Nothing closed yet.</p>`);
+        + (closes.length ? `<div class="prediction-content">${foldRows(closes, 'earlier closes')}</div>` : `<p class="prediction-none">Nothing closed yet.</p>`);
 }
 
 function renderBookFull(data) {
@@ -869,7 +869,7 @@ function renderBookFull(data) {
         + attributionPanel(data)
         + riskPanel(data)
         + (data.attribution ? `<h2 class="feed-sub">Open positions</h2>` : '')
-        + P.FEEDS.swing_book.render(data);
+        + P.FEEDS.swing_book.render(data, foldPositions);
 }
 
 // --- Measured history ----------------------------------------------------------
@@ -1643,16 +1643,20 @@ function marketTrends(data) {
         + 'price; every chart shares one vertical scale. The latest month is partial.</div>';
 }
 
-// Rows of a session list left open; the rest fold behind a <details>.
+// Rows of a list left open; the rest fold behind a <details>.
 const OPEN_ROWS = 10;
+
+function foldRows(html, noun) {
+    return html.slice(0, OPEN_ROWS).join('') + (html.length > OPEN_ROWS
+        ? `<details class="chart-table"><summary>${html.length - OPEN_ROWS} ${noun}</summary>${html.slice(OPEN_ROWS).join('')}</details>` : '');
+}
+const foldPositions = rows => foldRows(rows, 'more positions');
 
 function sessionsPanel(key, data) {
     const build = SESSIONS[key];
     const h = build ? build(data) : null;
     if (!h || !h.rows.length) return '';
-    const html = h.rows.map(r => row(r.when, r.facts, r.label, r.value, r.cls, r.sub));
-    const rows = html.slice(0, OPEN_ROWS).join('') + (html.length > OPEN_ROWS
-        ? `<details class="chart-table"><summary>${html.length - OPEN_ROWS} earlier rows</summary>${html.slice(OPEN_ROWS).join('')}</details>` : '');
+    const rows = foldRows(h.rows.map(r => row(r.when, r.facts, r.label, r.value, r.cls, r.sub)), 'earlier rows');
     const pr = data.published_record, tr = data.track_record;
     const charts = { mlb: 1, nba: 1 }[key] && pr
         ? recordCharts(pr.by_day || [], r => r.date, pr.baseline_accuracy, pr.baseline_label)
