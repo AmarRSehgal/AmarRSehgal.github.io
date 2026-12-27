@@ -982,11 +982,17 @@ Each item: what / why / how / done when. The 2026-12-25 audit compared every key
   horizons are held to `bonferroni_t`, the in-sample row is not. How: publish a p-value and
   the number of specifications tried from the news generator. Done when the Verdict row
   prints both.
-- **Duplicated CSS.** `style.css` (1,276 lines) repeats card and row rules across the home
-  and feed pages; not reached in the 2026-12-25 round. How: fold identical declarations,
-  then compare `tools/render_check.mjs` output and browser screenshots of the home page and
-  two feed pages from the old and new tree. Done when the diff is empty and the file is
-  shorter.
+- **Duplicated CSS.** Measured 2026-12-26 on `style.css` (255 top-level rules): only two
+  pairs of rules have identical declarations (`.feed-panel h3` / `.feed-siblings h3`,
+  `.prediction-date` / `.palette li span`), but 15 selectors are declared twice (`body`,
+  `#hero`, `.hero-greeting`, `#hero h1`, `.hero-summary`, `.hero-links a`,
+  `.prediction-block` and its hover, `.prediction-header`, `.prediction-none`,
+  `.confidence-high`, `.confidence-low`, `.prediction-title-link`, `.feed-panel`,
+  `.chart-note`), the later block overriding the earlier. Not folded in that round: merging
+  the second block into the first changes cascade order. How: merge one selector at a time,
+  then pixel-diff headless Chrome screenshots of the home page and two feed pages at 1280px
+  and 390px from the old and new tree. Done when no selector is declared twice outside a
+  media query and every diff is empty.
 - **Published and still unread.** businesses `cash_on_cash`, `profit_trend`,
   `price_change`, `market.p25_multiple`/`p75_multiple`; contracts `lane_evidence`,
   `next_expected`, `market.by_*`; f1 `races[].finishers`; mlb `vs_market.coin_flip_log_loss` is shown, `by_day` prices are not; news `volume_z`,
