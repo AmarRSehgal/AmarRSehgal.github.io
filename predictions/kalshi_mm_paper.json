@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-26T12:41:50.377368+00:00",
+  "generated_at": "2026-12-27T18:44:09.584717+00:00",
   "experiment": "Kalshi market making: v1 against the v2 engine",
   "venue": "Kalshi",
   "paper": true,
@@ -27,35 +27,35 @@
   "unit": "day",
   "min_units_for_verdict": 14,
   "status": "verdict",
-  "headline": "After 45 days: v2_niche indistinguishable than v1 (-1.68/day, 95% CI -3.57 to +0.10); v2_crypto worse than v1 (-3.57/day, 95% CI -6.79 to -0.24). v1 itself: -34.10.",
+  "headline": "After 46 days: v2_niche indistinguishable than v1 (-1.50/day, 95% CI -3.36 to +0.31); v2_crypto worse than v1 (-3.48/day, 95% CI -6.70 to -0.28). v1 itself: -34.61.",
   "arms": [
     {
       "name": "baseline",
       "role": "control",
       "description": "v1 unchanged: Avellaneda-Stoikov quotes around the touch mid on niche markets, crossing the spread to flatten before game windows and closes.",
-      "fills": 895,
-      "size": 1339,
-      "markets": 20306,
-      "pnl": -34.1,
-      "realized": -18.87,
-      "mtm": -15.23,
-      "fees": 2.97,
-      "pnl_per_size_c": -2.547,
-      "maker_notional": 569.44,
-      "breakeven_rebate_bps": 598.8,
-      "resolved_contracts": 300,
-      "realized_per_resolved_c": -6.273,
-      "passive_exit_share": 0.373,
+      "fills": 912,
+      "size": 1366,
+      "markets": 20529,
+      "pnl": -34.61,
+      "realized": -19.56,
+      "mtm": -15.05,
+      "fees": 3.01,
+      "pnl_per_size_c": -2.534,
+      "maker_notional": 581.74,
+      "breakeven_rebate_bps": 594.9,
+      "resolved_contracts": 312,
+      "realized_per_resolved_c": -6.253,
+      "passive_exit_share": 0.391,
       "exits": {
         "passive": {
-          "contracts": 112,
-          "pnl": 3.66,
-          "per_contract_c": 3.27
+          "contracts": 122,
+          "pnl": 3.15,
+          "per_contract_c": 2.58
         },
         "crossed": {
-          "contracts": 188,
-          "pnl": -22.48,
-          "per_contract_c": -11.96
+          "contracts": 190,
+          "pnl": -22.66,
+          "per_contract_c": -11.93
         }
       },
       "per_market_pnl_ci": [
@@ -63,92 +63,222 @@
         -0.001
       ],
       "markouts_c": {
-        "300": -2.983,
-        "3600": -3.046
+        "300": -3.115,
+        "3600": -3.082
+      },
+      "restated": {
+        "pnl": -34.6,
+        "ledger_gap": -0.01,
+        "cumulative": {
+          "2026-11-04": 0.0,
+          "2026-11-05": 0.0,
+          "2026-11-06": 0.0,
+          "2026-11-07": 0.0,
+          "2026-11-08": 0.0,
+          "2026-11-09": 0.0,
+          "2026-11-10": 0.0,
+          "2026-11-11": 0.0,
+          "2026-11-12": -3.12,
+          "2026-11-13": -4.88,
+          "2026-11-14": -4.88,
+          "2026-11-15": -7.45,
+          "2026-11-16": -6.52,
+          "2026-11-17": -7.64,
+          "2026-11-18": -12.56,
+          "2026-11-19": -14.07,
+          "2026-11-20": -15.12,
+          "2026-11-21": -17.95,
+          "2026-11-22": -18.55,
+          "2026-11-23": -20.95,
+          "2026-11-24": -20.93,
+          "2026-11-25": -20.97,
+          "2026-11-26": -23.13,
+          "2026-11-27": -24.31,
+          "2026-11-28": -24.15,
+          "2026-11-29": -23.46,
+          "2026-11-30": -22.55,
+          "2026-12-01": -21.84,
+          "2026-12-02": -21.94,
+          "2026-12-03": -21.14,
+          "2026-12-04": -21.55,
+          "2026-12-05": -23.73,
+          "2026-12-06": -23.36,
+          "2026-12-07": -23.12,
+          "2026-12-08": -26.61,
+          "2026-12-09": -27.42,
+          "2026-12-10": -28.78,
+          "2026-12-11": -28.99,
+          "2026-12-12": -27.92,
+          "2026-12-13": -26.82,
+          "2026-12-14": -28.74,
+          "2026-12-15": -30.23,
+          "2026-12-16": -30.58,
+          "2026-12-17": -30.91,
+          "2026-12-18": -31.06,
+          "2026-12-19": -29.26,
+          "2026-12-20": -30.91,
+          "2026-12-21": -30.95,
+          "2026-12-22": -33.71,
+          "2026-12-23": -33.26,
+          "2026-12-24": -33.58,
+          "2026-12-25": -34.36,
+          "2026-12-26": -34.1,
+          "2026-12-27": -34.6
+        },
+        "pnl_per_unit": -0.752,
+        "pnl_per_unit_ci": [
+          -1.157,
+          -0.3717
+        ]
       },
       "live_markouts_c": null,
       "ladder": null,
-      "units": 45,
-      "pnl_per_unit": -0.758,
+      "units": 46,
+      "pnl_per_unit": -0.752,
       "pnl_per_unit_ci": [
-        -1.172,
-        -0.3604
+        -1.1528,
+        -0.3746
       ]
     },
     {
       "name": "v2_niche",
       "role": "treatment",
       "description": "v2 engine on the same universe: edge curve around a depth-weighted mid, never crosses, reduce-only instead of flatten, holds to resolution. Phase 3: quotes normally, goes reduce-only once its position could not be unwound in time (5x the time to trade it at 10% of the market's 24h volume), and rests what is left at the touch to close in the last 2 hours (niche) / 15 minutes (hourly crypto).",
-      "fills": 12666,
-      "size": 17513,
-      "markets": 16680,
-      "pnl": -132.99,
-      "realized": -114.86,
-      "mtm": -18.13,
+      "fills": 12900,
+      "size": 17847,
+      "markets": 16808,
+      "pnl": -126.77,
+      "realized": -112.52,
+      "mtm": -14.25,
       "fees": 0.29,
-      "pnl_per_size_c": -0.759,
-      "maker_notional": 8494.8,
-      "breakeven_rebate_bps": 156.6,
-      "resolved_contracts": 9622,
-      "realized_per_resolved_c": -1.192,
-      "passive_exit_share": 0.785,
+      "pnl_per_size_c": -0.71,
+      "maker_notional": 8644.91,
+      "breakeven_rebate_bps": 146.6,
+      "resolved_contracts": 9803,
+      "realized_per_resolved_c": -1.146,
+      "passive_exit_share": 0.787,
       "exits": {
         "passive": {
-          "contracts": 7556,
-          "pnl": 89.16,
-          "per_contract_c": 1.18
+          "contracts": 7715,
+          "pnl": 92.86,
+          "per_contract_c": 1.2
         },
         "settled": {
-          "contracts": 2066,
-          "pnl": -203.86,
-          "per_contract_c": -9.87
+          "contracts": 2088,
+          "pnl": -205.22,
+          "per_contract_c": -9.83
         }
       },
       "per_market_pnl_ci": [
-        -0.012,
-        -0.0041
+        -0.0115,
+        -0.0036
       ],
       "markouts_c": {
-        "3600": 0.543,
-        "300": 0.258
+        "3600": 0.649,
+        "300": 0.194
+      },
+      "restated": {
+        "pnl": -184.82,
+        "ledger_gap": 58.05,
+        "cumulative": {
+          "2026-11-04": 13.99,
+          "2026-11-05": 11.85,
+          "2026-11-06": -3.0,
+          "2026-11-07": -9.81,
+          "2026-11-08": -10.47,
+          "2026-11-09": -19.9,
+          "2026-11-10": -18.96,
+          "2026-11-11": -29.3,
+          "2026-11-12": -35.31,
+          "2026-11-13": -38.06,
+          "2026-11-14": -39.92,
+          "2026-11-15": -31.07,
+          "2026-11-16": -34.83,
+          "2026-11-17": -32.56,
+          "2026-11-18": -40.4,
+          "2026-11-19": -39.71,
+          "2026-11-20": -36.81,
+          "2026-11-21": -34.17,
+          "2026-11-22": -30.09,
+          "2026-11-23": -26.05,
+          "2026-11-24": -44.87,
+          "2026-11-25": -49.11,
+          "2026-11-26": -53.04,
+          "2026-11-27": -63.14,
+          "2026-11-28": -64.88,
+          "2026-11-29": -68.21,
+          "2026-11-30": -65.72,
+          "2026-12-01": -70.11,
+          "2026-12-02": -74.42,
+          "2026-12-03": -73.45,
+          "2026-12-04": -76.86,
+          "2026-12-05": -84.97,
+          "2026-12-06": -86.24,
+          "2026-12-07": -96.55,
+          "2026-12-08": -96.84,
+          "2026-12-09": -98.04,
+          "2026-12-10": -103.06,
+          "2026-12-11": -117.23,
+          "2026-12-12": -130.03,
+          "2026-12-13": -146.92,
+          "2026-12-14": -147.26,
+          "2026-12-15": -149.24,
+          "2026-12-16": -151.23,
+          "2026-12-17": -147.94,
+          "2026-12-18": -151.56,
+          "2026-12-19": -160.19,
+          "2026-12-20": -160.98,
+          "2026-12-21": -175.4,
+          "2026-12-22": -168.33,
+          "2026-12-23": -180.74,
+          "2026-12-24": -186.16,
+          "2026-12-25": -184.01,
+          "2026-12-26": -190.17,
+          "2026-12-27": -184.82
+        },
+        "pnl_per_unit": -3.381,
+        "pnl_per_unit_ci": [
+          -5.2667,
+          -1.5513
+        ]
       },
       "live_markouts_c": {
-        "10": 1.12,
+        "10": 1.114,
         "60": 0.798,
-        "300": 0.449,
-        "3600": 0.508
+        "300": 0.448,
+        "3600": 0.492
       },
       "ladder": null,
       "decomposition": {
         "horizon_s": 60,
-        "spread": 438.62,
-        "adverse": -321.3,
-        "carry": -283.71,
-        "unattributed": 33.4,
+        "spread": 444.3,
+        "adverse": -324.56,
+        "carry": -282.6,
+        "unattributed": 36.09,
         "fees": -0.29,
-        "unsplit": -23.49,
-        "unsplit_fills": 269,
-        "ledger_gap": 57.18,
+        "unsplit": -21.67,
+        "unsplit_fills": 285,
+        "ledger_gap": 58.05,
         "adverse_by_horizon": {
           "10": {
-            "fills": 12391,
-            "dollars": -252.21,
-            "per_contract_c": -1.47
+            "fills": 12609,
+            "dollars": -255.76,
+            "per_contract_c": -1.464
           },
           "60": {
-            "fills": 12397,
-            "dollars": -321.3,
-            "per_contract_c": -1.872
+            "fills": 12615,
+            "dollars": -324.56,
+            "per_contract_c": -1.856
           },
           "300": {
-            "fills": 11756,
-            "dollars": -374.92,
-            "per_contract_c": -2.3
+            "fills": 11968,
+            "dollars": -379.21,
+            "per_contract_c": -2.283
           },
           "3600": {
-            "fills": 5715,
-            "dollars": -220.77,
-            "per_contract_c": -2.755
+            "fills": 5790,
+            "dollars": -223.61,
+            "per_contract_c": -2.756
           }
         }
       },
@@ -159,16 +289,16 @@
         "time_at_limit": 0.047,
         "time_flat": 0.226,
         "turnover_per_h": 0.041,
-        "markets": 1862
+        "markets": 1886
       },
       "fill_stats": {
-        "median_age_s": 15.0
+        "median_age_s": 15.1
       },
-      "units": 45,
-      "pnl_per_unit": -2.435,
+      "units": 46,
+      "pnl_per_unit": -2.247,
       "pnl_per_unit_ci": [
-        -4.1158,
-        -0.8087
+        -3.9141,
+        -0.6265
       ]
     },
     {
@@ -177,7 +307,7 @@
       "description": "v2 engine on hourly BTC/ETH strike ladders, fair value from Binance anchored to the Kalshi book, exposure netted across strikes. Phase 3: quotes normally, goes reduce-only once its position could not be unwound in time (5x the time to trade it at 10% of the market's 24h volume), and rests what is left at the touch to close in the last 2 hours (niche) / 15 minutes (hourly crypto).",
       "fills": 13068,
       "size": 32359,
-      "markets": 6930,
+      "markets": 7083,
       "pnl": -194.71,
       "realized": -194.71,
       "mtm": 0.0,
@@ -201,12 +331,77 @@
         }
       },
       "per_market_pnl_ci": [
-        -0.0425,
-        -0.0135
+        -0.0419,
+        -0.0128
       ],
       "markouts_c": {
         "300": -1.331,
         "3600": -0.705
+      },
+      "restated": {
+        "pnl": -346.66,
+        "ledger_gap": 151.95,
+        "cumulative": {
+          "2026-11-04": 0.0,
+          "2026-11-05": 0.0,
+          "2026-11-06": 0.0,
+          "2026-11-07": 0.0,
+          "2026-11-08": 0.0,
+          "2026-11-09": 0.0,
+          "2026-11-10": 0.0,
+          "2026-11-11": 0.0,
+          "2026-11-12": 2.63,
+          "2026-11-13": -6.68,
+          "2026-11-14": -8.88,
+          "2026-11-15": -13.19,
+          "2026-11-16": -8.73,
+          "2026-11-17": -26.07,
+          "2026-11-18": -39.65,
+          "2026-11-19": -21.21,
+          "2026-11-20": -24.9,
+          "2026-11-21": -49.03,
+          "2026-11-22": -72.04,
+          "2026-11-23": -78.13,
+          "2026-11-24": -56.81,
+          "2026-11-25": -68.96,
+          "2026-11-26": -64.13,
+          "2026-11-27": -65.28,
+          "2026-11-28": -78.05,
+          "2026-11-29": -129.08,
+          "2026-11-30": -158.36,
+          "2026-12-01": -147.28,
+          "2026-12-02": -136.4,
+          "2026-12-03": -126.47,
+          "2026-12-04": -147.2,
+          "2026-12-05": -193.84,
+          "2026-12-06": -209.73,
+          "2026-12-07": -220.8,
+          "2026-12-08": -221.31,
+          "2026-12-09": -239.51,
+          "2026-12-10": -247.19,
+          "2026-12-11": -259.56,
+          "2026-12-12": -258.69,
+          "2026-12-13": -274.46,
+          "2026-12-14": -276.25,
+          "2026-12-15": -292.14,
+          "2026-12-16": -309.94,
+          "2026-12-17": -325.53,
+          "2026-12-18": -329.86,
+          "2026-12-19": -322.53,
+          "2026-12-20": -341.52,
+          "2026-12-21": -346.66,
+          "2026-12-22": -346.66,
+          "2026-12-23": -346.66,
+          "2026-12-24": -346.66,
+          "2026-12-25": -346.66,
+          "2026-12-26": -346.66,
+          "2026-12-27": -346.66
+        },
+        "pnl_per_unit": -7.536,
+        "pnl_per_unit_ci": [
+          -11.8548,
+          -3.4935
+        ]
       },
       "live_markouts_c": {
         "10": -1.396,
@@ -260,52 +455,117 @@
       "fill_stats": {
         "median_age_s": 2.5
       },
-      "units": 45,
-      "pnl_per_unit": -4.327,
+      "units": 46,
+      "pnl_per_unit": -4.233,
       "pnl_per_unit_ci": [
-        -7.5147,
-        -0.9098
+        -7.4267,
+        -1.0459
       ]
     },
     {
       "name": "v2_crypto_0ms",
       "role": "treatment",
       "description": "v2_crypto at 0ms order latency on a faster re-quote step (latency ladder). Phase 3: quotes normally, goes reduce-only once its position could not be unwound in time (5x the time to trade it at 10% of the market's 24h volume), and rests what is left at the touch to close in the last 2 hours (niche) / 15 minutes (hourly crypto).",
-      "fills": 14906,
-      "size": 37627,
-      "markets": 6923,
-      "pnl": -90.81,
-      "realized": -90.45,
-      "mtm": -0.36,
+      "fills": 15391,
+      "size": 38738,
+      "markets": 7076,
+      "pnl": -75.77,
+      "realized": -74.29,
+      "mtm": -1.48,
       "fees": 0.0,
-      "pnl_per_size_c": -0.241,
-      "maker_notional": 19678.81,
-      "breakeven_rebate_bps": 46.1,
-      "resolved_contracts": 20285,
-      "realized_per_resolved_c": -0.446,
+      "pnl_per_size_c": -0.196,
+      "maker_notional": 20265.97,
+      "breakeven_rebate_bps": 37.4,
+      "resolved_contracts": 20899,
+      "realized_per_resolved_c": -0.355,
       "passive_exit_share": 0.852,
       "exits": {
         "passive": {
-          "contracts": 17288,
-          "pnl": -119.47,
-          "per_contract_c": -0.69
+          "contracts": 17807,
+          "pnl": -108.55,
+          "per_contract_c": -0.61
         },
         "settled": {
-          "contracts": 2997,
-          "pnl": 29.02,
-          "per_contract_c": 0.97
+          "contracts": 3092,
+          "pnl": 34.26,
+          "per_contract_c": 1.11
         }
       },
       "per_market_pnl_ci": [
-        -0.028,
-        0.0026
+        -0.0255,
+        0.0048
       ],
       "markouts_c": null,
+      "restated": {
+        "pnl": -193.17,
+        "ledger_gap": 117.4,
+        "cumulative": {
+          "2026-11-04": 0.0,
+          "2026-11-05": 0.0,
+          "2026-11-06": 0.0,
+          "2026-11-07": 0.0,
+          "2026-11-08": 0.0,
+          "2026-11-09": 0.0,
+          "2026-11-10": 0.0,
+          "2026-11-11": 0.0,
+          "2026-11-12": 1.33,
+          "2026-11-13": 1.05,
+          "2026-11-14": 0.78,
+          "2026-11-15": -3.91,
+          "2026-11-16": 0.44,
+          "2026-11-17": -19.78,
+          "2026-11-18": -21.99,
+          "2026-11-19": -1.0,
+          "2026-11-20": 5.22,
+          "2026-11-21": -15.35,
+          "2026-11-22": -34.2,
+          "2026-11-23": -31.2,
+          "2026-11-24": -1.17,
+          "2026-11-25": -2.18,
+          "2026-11-26": 2.31,
+          "2026-11-27": 0.72,
+          "2026-11-28": -18.67,
+          "2026-11-29": -65.4,
+          "2026-11-30": -86.86,
+          "2026-12-01": -82.33,
+          "2026-12-02": -76.83,
+          "2026-12-03": -58.19,
+          "2026-12-04": -64.37,
+          "2026-12-05": -107.36,
+          "2026-12-06": -112.99,
+          "2026-12-07": -117.71,
+          "2026-12-08": -106.31,
+          "2026-12-09": -125.09,
+          "2026-12-10": -124.74,
+          "2026-12-11": -129.78,
+          "2026-12-12": -121.24,
+          "2026-12-13": -137.74,
+          "2026-12-14": -141.56,
+          "2026-12-15": -158.37,
+          "2026-12-16": -175.96,
+          "2026-12-17": -177.93,
+          "2026-12-18": -178.78,
+          "2026-12-19": -163.02,
+          "2026-12-20": -183.35,
+          "2026-12-21": -190.25,
+          "2026-12-22": -212.21,
+          "2026-12-23": -209.74,
+          "2026-12-24": -194.67,
+          "2026-12-25": -204.95,
+          "2026-12-26": -206.9,
+          "2026-12-27": -193.17
+        },
+        "pnl_per_unit": -4.199,
+        "pnl_per_unit_ci": [
+          -8.4878,
+          0.2861
+        ]
+      },
       "live_markouts_c": {
-        "10": -1.063,
-        "60": -1.112,
-        "300": -0.682,
-        "3600": 0.014
+        "10": -1.046,
+        "60": -1.087,
+        "300": -0.618,
+        "3600": 0.023
       },
       "ladder": {
         "strategy": "v2_crypto",
@@ -313,94 +573,159 @@
       },
       "decomposition": {
         "horizon_s": 60,
-        "spread": 53.63,
-        "adverse": -418.76,
-        "carry": 169.85,
-        "unattributed": 104.47,
+        "spread": 57.7,
+        "adverse": -427.84,
+        "carry": 188.81,
+        "unattributed": 105.56,
         "fees": 0.0,
-        "unsplit": -11.61,
-        "unsplit_fills": 477,
-        "ledger_gap": 116.08,
+        "unsplit": -11.83,
+        "unsplit_fills": 481,
+        "ledger_gap": 117.39,
         "adverse_by_horizon": {
           "10": {
-            "fills": 14425,
-            "dollars": -389.49,
-            "per_contract_c": -1.075
+            "fills": 14906,
+            "dollars": -400.19,
+            "per_contract_c": -1.072
           },
           "60": {
-            "fills": 14429,
-            "dollars": -418.76,
-            "per_contract_c": -1.155
+            "fills": 14910,
+            "dollars": -427.84,
+            "per_contract_c": -1.145
           },
           "300": {
-            "fills": 12183,
-            "dollars": -210.58,
-            "per_contract_c": -0.707
+            "fills": 12580,
+            "dollars": -199.03,
+            "per_contract_c": -0.649
           },
           "3600": {
-            "fills": 611,
-            "dollars": -12.42,
-            "per_contract_c": -0.791
+            "fills": 614,
+            "dollars": -12.26,
+            "per_contract_c": -0.776
           }
         }
       },
       "inventory": {
-        "mean_abs": 2.91,
+        "mean_abs": 2.916,
         "max_abs": 10,
         "limit": 10,
-        "time_at_limit": 0.024,
-        "time_flat": 0.226,
+        "time_at_limit": 0.023,
+        "time_flat": 0.225,
         "turnover_per_h": 2.27,
-        "markets": 3211
+        "markets": 3270
       },
       "fill_stats": {
         "median_age_s": 1.8
       },
-      "units": 45,
-      "pnl_per_unit": -2.018,
+      "units": 46,
+      "pnl_per_unit": -1.647,
       "pnl_per_unit_ci": [
-        -5.4924,
-        1.6216
+        -5.0983,
+        1.8746
       ]
     },
     {
       "name": "v2_crypto_125ms",
       "role": "treatment",
       "description": "v2_crypto at 125ms order latency on a faster re-quote step (latency ladder). Phase 3: quotes normally, goes reduce-only once its position could not be unwound in time (5x the time to trade it at 10% of the market's 24h volume), and rests what is left at the touch to close in the last 2 hours (niche) / 15 minutes (hourly crypto).",
-      "fills": 15393,
-      "size": 38689,
-      "markets": 6923,
-      "pnl": -99.72,
-      "realized": -99.07,
-      "mtm": -0.65,
+      "fills": 15864,
+      "size": 39739,
+      "markets": 7076,
+      "pnl": -90.01,
+      "realized": -85.57,
+      "mtm": -4.44,
       "fees": 0.0,
-      "pnl_per_size_c": -0.258,
-      "maker_notional": 20204.91,
-      "breakeven_rebate_bps": 49.4,
-      "resolved_contracts": 20861,
-      "realized_per_resolved_c": -0.475,
+      "pnl_per_size_c": -0.227,
+      "maker_notional": 20775.34,
+      "breakeven_rebate_bps": 43.3,
+      "resolved_contracts": 21434,
+      "realized_per_resolved_c": -0.399,
       "passive_exit_share": 0.852,
       "exits": {
         "settled": {
-          "contracts": 3084,
-          "pnl": 33.7,
-          "per_contract_c": 1.09
+          "contracts": 3173,
+          "pnl": 38.4,
+          "per_contract_c": 1.21
         },
         "passive": {
-          "contracts": 17777,
-          "pnl": -132.77,
-          "per_contract_c": -0.75
+          "contracts": 18261,
+          "pnl": -123.97,
+          "per_contract_c": -0.68
         }
       },
       "per_market_pnl_ci": [
-        -0.0297,
-        0.0014
+        -0.0278,
+        0.0032
       ],
       "markouts_c": null,
+      "restated": {
+        "pnl": -213.79,
+        "ledger_gap": 123.78,
+        "cumulative": {
+          "2026-11-04": 0.0,
+          "2026-11-05": 0.0,
+          "2026-11-06": 0.0,
+          "2026-11-07": 0.0,
+          "2026-11-08": 0.0,
+          "2026-11-09": 0.0,
+          "2026-11-10": 0.0,
+          "2026-11-11": 0.0,
+          "2026-11-12": -3.07,
+          "2026-11-13": -2.3,
+          "2026-11-14": -3.4,
+          "2026-11-15": -6.81,
+          "2026-11-16": -0.93,
+          "2026-11-17": -21.8,
+          "2026-11-18": -23.34,
+          "2026-11-19": -4.64,
+          "2026-11-20": 7.49,
+          "2026-11-21": -10.07,
+          "2026-11-22": -29.98,
+          "2026-11-23": -36.43,
+          "2026-11-24": -5.19,
+          "2026-11-25": -9.67,
+          "2026-11-26": -2.57,
+          "2026-11-27": -0.9,
+          "2026-11-28": -16.63,
+          "2026-11-29": -63.85,
+          "2026-11-30": -84.5,
+          "2026-12-01": -77.37,
+          "2026-12-02": -72.2,
+          "2026-12-03": -51.39,
+          "2026-12-04": -57.69,
+          "2026-12-05": -100.12,
+          "2026-12-06": -101.37,
+          "2026-12-07": -106.61,
+          "2026-12-08": -98.47,
+          "2026-12-09": -121.12,
+          "2026-12-10": -125.29,
+          "2026-12-11": -125.25,
+          "2026-12-12": -113.74,
+          "2026-12-13": -127.87,
+          "2026-12-14": -131.24,
+          "2026-12-15": -152.77,
+          "2026-12-16": -169.09,
+          "2026-12-17": -178.81,
+          "2026-12-18": -180.95,
+          "2026-12-19": -169.62,
+          "2026-12-20": -183.67,
+          "2026-12-21": -194.05,
+          "2026-12-22": -219.53,
+          "2026-12-23": -218.42,
+          "2026-12-24": -204.45,
+          "2026-12-25": -219.56,
+          "2026-12-26": -221.11,
+          "2026-12-27": -213.79
+        },
+        "pnl_per_unit": -4.648,
+        "pnl_per_unit_ci": [
+          -9.0354,
+          -0.3815
+        ]
+      },
       "live_markouts_c": {
-        "10": -1.158,
-        "60": -1.173,
-        "300": -0.714,
+        "10": -1.133,
+        "60": -1.148,
+        "300": -0.66,
         "3600": 0.176
       },
       "ladder": {
@@ -409,95 +734,160 @@
       },
       "decomposition": {
         "horizon_s": 60,
-        "spread": 20.36,
-        "adverse": -409.95,
-        "carry": 179.17,
-        "unattributed": 110.7,
+        "spread": 23.3,
+        "adverse": -416.91,
+        "carry": 191.13,
+        "unattributed": 112.47,
         "fees": 0.0,
-        "unsplit": -10.67,
-        "unsplit_fills": 441,
-        "ledger_gap": 121.38,
+        "unsplit": -11.3,
+        "unsplit_fills": 446,
+        "ledger_gap": 123.78,
         "adverse_by_horizon": {
           "10": {
-            "fills": 14946,
-            "dollars": -398.41,
-            "per_contract_c": -1.066
+            "fills": 15412,
+            "dollars": -405.99,
+            "per_contract_c": -1.057
           },
           "60": {
-            "fills": 14952,
-            "dollars": -409.95,
-            "per_contract_c": -1.096
+            "fills": 15418,
+            "dollars": -416.91,
+            "per_contract_c": -1.085
           },
           "300": {
-            "fills": 12687,
-            "dollars": -202.74,
-            "per_contract_c": -0.657
+            "fills": 13072,
+            "dollars": -191.63,
+            "per_contract_c": -0.605
           },
           "3600": {
-            "fills": 611,
-            "dollars": -9.56,
-            "per_contract_c": -0.613
+            "fills": 617,
+            "dollars": -9.43,
+            "per_contract_c": -0.598
           }
         }
       },
       "inventory": {
-        "mean_abs": 2.942,
+        "mean_abs": 2.948,
         "max_abs": 10,
         "limit": 10,
-        "time_at_limit": 0.031,
-        "time_flat": 0.226,
-        "turnover_per_h": 2.346,
-        "markets": 3228
+        "time_at_limit": 0.03,
+        "time_flat": 0.225,
+        "turnover_per_h": 2.338,
+        "markets": 3289
       },
       "fill_stats": {
         "median_age_s": 1.9
       },
-      "units": 45,
-      "pnl_per_unit": -2.216,
+      "units": 46,
+      "pnl_per_unit": -1.957,
       "pnl_per_unit_ci": [
-        -5.6438,
-        1.3547
+        -5.4498,
+        1.6161
       ]
     },
     {
       "name": "v2_crypto_250ms",
       "role": "treatment",
       "description": "v2_crypto at 250ms order latency on a faster re-quote step (latency ladder). Phase 3: quotes normally, goes reduce-only once its position could not be unwound in time (5x the time to trade it at 10% of the market's 24h volume), and rests what is left at the touch to close in the last 2 hours (niche) / 15 minutes (hourly crypto).",
-      "fills": 15718,
-      "size": 39452,
-      "markets": 6923,
-      "pnl": -157.03,
-      "realized": -157.0,
-      "mtm": -0.03,
+      "fills": 16223,
+      "size": 40584,
+      "markets": 7076,
+      "pnl": -150.52,
+      "realized": -146.35,
+      "mtm": -4.17,
       "fees": 0.0,
-      "pnl_per_size_c": -0.398,
-      "maker_notional": 20676.01,
-      "breakeven_rebate_bps": 75.9,
-      "resolved_contracts": 21274,
-      "realized_per_resolved_c": -0.738,
+      "pnl_per_size_c": -0.371,
+      "maker_notional": 21280.91,
+      "breakeven_rebate_bps": 70.7,
+      "resolved_contracts": 21896,
+      "realized_per_resolved_c": -0.668,
       "passive_exit_share": 0.851,
       "exits": {
         "settled": {
-          "contracts": 3164,
-          "pnl": 26.97,
-          "per_contract_c": 0.85
+          "contracts": 3258,
+          "pnl": 29.83,
+          "per_contract_c": 0.92
         },
         "passive": {
-          "contracts": 18110,
-          "pnl": -183.97,
-          "per_contract_c": -1.02
+          "contracts": 18638,
+          "pnl": -176.18,
+          "per_contract_c": -0.95
         }
       },
       "per_market_pnl_ci": [
-        -0.0384,
-        -0.0071
+        -0.0362,
+        -0.0056
       ],
       "markouts_c": null,
+      "restated": {
+        "pnl": -279.51,
+        "ledger_gap": 128.99,
+        "cumulative": {
+          "2026-11-04": 0.0,
+          "2026-11-05": 0.0,
+          "2026-11-06": 0.0,
+          "2026-11-07": 0.0,
+          "2026-11-08": 0.0,
+          "2026-11-09": 0.0,
+          "2026-11-10": 0.0,
+          "2026-11-11": 0.0,
+          "2026-11-12": -2.01,
+          "2026-11-13": -4.0,
+          "2026-11-14": 0.48,
+          "2026-11-15": -2.88,
+          "2026-11-16": 1.66,
+          "2026-11-17": -18.53,
+          "2026-11-18": -24.6,
+          "2026-11-19": -6.05,
+          "2026-11-20": 3.23,
+          "2026-11-21": -16.38,
+          "2026-11-22": -40.43,
+          "2026-11-23": -41.1,
+          "2026-11-24": -15.26,
+          "2026-11-25": -17.94,
+          "2026-11-26": -8.99,
+          "2026-11-27": -10.99,
+          "2026-11-28": -31.53,
+          "2026-11-29": -83.57,
+          "2026-11-30": -111.21,
+          "2026-12-01": -108.24,
+          "2026-12-02": -99.5,
+          "2026-12-03": -81.77,
+          "2026-12-04": -94.55,
+          "2026-12-05": -141.07,
+          "2026-12-06": -154.39,
+          "2026-12-07": -161.76,
+          "2026-12-08": -150.21,
+          "2026-12-09": -170.5,
+          "2026-12-10": -177.16,
+          "2026-12-11": -186.19,
+          "2026-12-12": -177.89,
+          "2026-12-13": -190.5,
+          "2026-12-14": -191.85,
+          "2026-12-15": -213.89,
+          "2026-12-16": -233.01,
+          "2026-12-17": -234.32,
+          "2026-12-18": -236.76,
+          "2026-12-19": -225.75,
+          "2026-12-20": -243.03,
+          "2026-12-21": -253.07,
+          "2026-12-22": -284.18,
+          "2026-12-23": -282.71,
+          "2026-12-24": -265.3,
+          "2026-12-25": -279.31,
+          "2026-12-26": -281.73,
+          "2026-12-27": -279.51
+        },
+        "pnl_per_unit": -6.076,
+        "pnl_per_unit_ci": [
+          -10.5846,
+          -1.5517
+        ]
+      },
       "live_markouts_c": {
-        "10": -1.222,
-        "60": -1.268,
-        "300": -0.835,
-        "3600": 0.398
+        "10": -1.208,
+        "60": -1.25,
+        "300": -0.777,
+        "3600": 0.391
       },
       "ladder": {
         "strategy": "v2_crypto",
@@ -505,54 +895,54 @@
       },
       "decomposition": {
         "horizon_s": 60,
-        "spread": 2.01,
-        "adverse": -445.3,
-        "carry": 175.03,
-        "unattributed": 111.23,
+        "spread": 4.97,
+        "adverse": -459.0,
+        "carry": 188.02,
+        "unattributed": 115.49,
         "fees": 0.0,
-        "unsplit": -13.47,
-        "unsplit_fills": 466,
-        "ledger_gap": 124.7,
+        "unsplit": -13.5,
+        "unsplit_fills": 469,
+        "ledger_gap": 128.99,
         "adverse_by_horizon": {
           "10": {
-            "fills": 15247,
-            "dollars": -410.64,
-            "per_contract_c": -1.079
+            "fills": 15749,
+            "dollars": -422.15,
+            "per_contract_c": -1.078
           },
           "60": {
-            "fills": 15252,
-            "dollars": -445.3,
-            "per_contract_c": -1.17
+            "fills": 15754,
+            "dollars": -459.0,
+            "per_contract_c": -1.171
           },
           "300": {
-            "fills": 12960,
-            "dollars": -241.15,
-            "per_contract_c": -0.766
+            "fills": 13385,
+            "dollars": -231.5,
+            "per_contract_c": -0.715
           },
           "3600": {
-            "fills": 605,
-            "dollars": -3.38,
-            "per_contract_c": -0.219
+            "fills": 612,
+            "dollars": -3.27,
+            "per_contract_c": -0.21
           }
         }
       },
       "inventory": {
-        "mean_abs": 2.894,
+        "mean_abs": 2.91,
         "max_abs": 10,
         "limit": 10,
-        "time_at_limit": 0.02,
-        "time_flat": 0.243,
-        "turnover_per_h": 2.402,
-        "markets": 3269
+        "time_at_limit": 0.019,
+        "time_flat": 0.242,
+        "turnover_per_h": 2.378,
+        "markets": 3330
       },
       "fill_stats": {
-        "median_age_s": 2.0
+        "median_age_s": 2.1
       },
-      "units": 45,
-      "pnl_per_unit": -3.49,
+      "units": 46,
+      "pnl_per_unit": -3.272,
       "pnl_per_unit_ci": [
-        -7.07,
-        0.336
+        -6.9089,
+        0.432
       ]
     },
     {
@@ -561,7 +951,7 @@
       "description": "v2_crypto at 375ms order latency on a faster re-quote step (latency ladder). Phase 3: quotes normally, goes reduce-only once its position could not be unwound in time (5x the time to trade it at 10% of the market's 24h volume), and rests what is left at the touch to close in the last 2 hours (niche) / 15 minutes (hourly crypto).",
       "fills": 14135,
       "size": 35477,
-      "markets": 6923,
+      "markets": 7076,
       "pnl": -197.07,
       "realized": -197.07,
       "mtm": 0.0,
@@ -585,10 +975,75 @@
         }
       },
       "per_market_pnl_ci": [
-        -0.0438,
-        -0.0123
+        -0.0425,
+        -0.0127
       ],
       "markouts_c": null,
+      "restated": {
+        "pnl": -334.21,
+        "ledger_gap": 137.14,
+        "cumulative": {
+          "2026-11-04": 0.0,
+          "2026-11-05": 0.0,
+          "2026-11-06": 0.0,
+          "2026-11-07": 0.0,
+          "2026-11-08": 0.0,
+          "2026-11-09": 0.0,
+          "2026-11-10": 0.0,
+          "2026-11-11": 0.0,
+          "2026-11-12": -1.86,
+          "2026-11-13": -6.08,
+          "2026-11-14": -6.58,
+          "2026-11-15": -8.35,
+          "2026-11-16": -5.15,
+          "2026-11-17": -26.8,
+          "2026-11-18": -41.23,
+          "2026-11-19": -25.17,
+          "2026-11-20": -16.64,
+          "2026-11-21": -43.82,
+          "2026-11-22": -72.17,
+          "2026-11-23": -76.58,
+          "2026-11-24": -56.99,
+          "2026-11-25": -57.95,
+          "2026-11-26": -52.62,
+          "2026-11-27": -59.36,
+          "2026-11-28": -73.47,
+          "2026-11-29": -116.44,
+          "2026-11-30": -149.74,
+          "2026-12-01": -138.64,
+          "2026-12-02": -131.92,
+          "2026-12-03": -115.95,
+          "2026-12-04": -130.27,
+          "2026-12-05": -175.87,
+          "2026-12-06": -192.01,
+          "2026-12-07": -210.29,
+          "2026-12-08": -206.59,
+          "2026-12-09": -227.38,
+          "2026-12-10": -233.33,
+          "2026-12-11": -248.93,
+          "2026-12-12": -234.98,
+          "2026-12-13": -248.0,
+          "2026-12-14": -252.1,
+          "2026-12-15": -273.64,
+          "2026-12-16": -288.81,
+          "2026-12-17": -288.56,
+          "2026-12-18": -293.04,
+          "2026-12-19": -284.08,
+          "2026-12-20": -308.28,
+          "2026-12-21": -316.65,
+          "2026-12-22": -334.21,
+          "2026-12-23": -334.21,
+          "2026-12-24": -334.21,
+          "2026-12-25": -334.21,
+          "2026-12-26": -334.21,
+          "2026-12-27": -334.21
+        },
+        "pnl_per_unit": -7.265,
+        "pnl_per_unit_ci": [
+          -11.5943,
+          -3.1478
+        ]
+      },
       "live_markouts_c": {
         "10": -1.229,
         "60": -1.261,
@@ -644,11 +1099,11 @@
       "fill_stats": {
         "median_age_s": 2.1
       },
-      "units": 45,
-      "pnl_per_unit": -4.379,
+      "units": 46,
+      "pnl_per_unit": -4.284,
       "pnl_per_unit_ci": [
-        -7.6502,
-        -0.912
+        -7.603,
+        -0.9067
       ]
     },
     {
@@ -657,7 +1112,7 @@
       "description": "v2_crypto at 500ms order latency on a faster re-quote step (latency ladder). Phase 3: quotes normally, goes reduce-only once its position could not be unwound in time (5x the time to trade it at 10% of the market's 24h volume), and rests what is left at the touch to close in the last 2 hours (niche) / 15 minutes (hourly crypto).",
       "fills": 14528,
       "size": 36571,
-      "markets": 6923,
+      "markets": 7076,
       "pnl": -194.53,
       "realized": -194.53,
       "mtm": 0.0,
@@ -681,10 +1136,75 @@
         }
       },
       "per_market_pnl_ci": [
-        -0.0431,
-        -0.0119
+        -0.0419,
+        -0.0118
       ],
       "markouts_c": null,
+      "restated": {
+        "pnl": -353.16,
+        "ledger_gap": 158.63,
+        "cumulative": {
+          "2026-11-04": 0.0,
+          "2026-11-05": 0.0,
+          "2026-11-06": 0.0,
+          "2026-11-07": 0.0,
+          "2026-11-08": 0.0,
+          "2026-11-09": 0.0,
+          "2026-11-10": 0.0,
+          "2026-11-11": 0.0,
+          "2026-11-12": -3.35,
+          "2026-11-13": -9.67,
+          "2026-11-14": -8.94,
+          "2026-11-15": -9.2,
+          "2026-11-16": -4.62,
+          "2026-11-17": -23.55,
+          "2026-11-18": -30.56,
+          "2026-11-19": -13.45,
+          "2026-11-20": -12.68,
+          "2026-11-21": -39.58,
+          "2026-11-22": -67.8,
+          "2026-11-23": -66.62,
+          "2026-11-24": -47.96,
+          "2026-11-25": -50.39,
+          "2026-11-26": -51.17,
+          "2026-11-27": -50.59,
+          "2026-11-28": -67.45,
+          "2026-11-29": -117.59,
+          "2026-11-30": -149.0,
+          "2026-12-01": -140.37,
+          "2026-12-02": -135.75,
+          "2026-12-03": -120.05,
+          "2026-12-04": -124.44,
+          "2026-12-05": -175.79,
+          "2026-12-06": -190.46,
+          "2026-12-07": -201.73,
+          "2026-12-08": -194.06,
+          "2026-12-09": -213.29,
+          "2026-12-10": -219.89,
+          "2026-12-11": -233.61,
+          "2026-12-12": -223.18,
+          "2026-12-13": -243.15,
+          "2026-12-14": -246.38,
+          "2026-12-15": -271.52,
+          "2026-12-16": -286.06,
+          "2026-12-17": -290.61,
+          "2026-12-18": -297.85,
+          "2026-12-19": -287.39,
+          "2026-12-20": -313.77,
+          "2026-12-21": -321.3,
+          "2026-12-22": -352.06,
+          "2026-12-23": -352.52,
+          "2026-12-24": -352.3,
+          "2026-12-25": -352.73,
+          "2026-12-26": -353.16,
+          "2026-12-27": -353.16
+        },
+        "pnl_per_unit": -7.677,
+        "pnl_per_unit_ci": [
+          -12.2791,
+          -3.3667
+        ]
+      },
       "live_markouts_c": {
         "10": -1.312,
         "60": -1.346,
@@ -740,52 +1260,117 @@
       "fill_stats": {
         "median_age_s": 2.3
       },
-      "units": 45,
-      "pnl_per_unit": -4.323,
+      "units": 46,
+      "pnl_per_unit": -4.229,
       "pnl_per_unit_ci": [
-        -7.5487,
-        -0.9527
+        -7.5715,
+        -0.9187
       ]
     },
     {
       "name": "v2_niche_0ms",
       "role": "treatment",
       "description": "v2_niche at 0ms order latency on a faster re-quote step (latency ladder). Phase 3: quotes normally, goes reduce-only once its position could not be unwound in time (5x the time to trade it at 10% of the market's 24h volume), and rests what is left at the touch to close in the last 2 hours (niche) / 15 minutes (hourly crypto).",
-      "fills": 12712,
-      "size": 17604,
-      "markets": 16685,
-      "pnl": -126.28,
-      "realized": -111.17,
-      "mtm": -15.1,
+      "fills": 12937,
+      "size": 17917,
+      "markets": 16813,
+      "pnl": -121.06,
+      "realized": -110.16,
+      "mtm": -10.9,
       "fees": 0.29,
-      "pnl_per_size_c": -0.717,
-      "maker_notional": 8531.67,
-      "breakeven_rebate_bps": 148.0,
-      "resolved_contracts": 9682,
-      "realized_per_resolved_c": -1.147,
-      "passive_exit_share": 0.783,
+      "pnl_per_size_c": -0.676,
+      "maker_notional": 8669.16,
+      "breakeven_rebate_bps": 139.6,
+      "resolved_contracts": 9852,
+      "realized_per_resolved_c": -1.116,
+      "passive_exit_share": 0.784,
       "exits": {
         "passive": {
-          "contracts": 7578,
-          "pnl": 89.91,
-          "per_contract_c": 1.19
+          "contracts": 7726,
+          "pnl": 92.59,
+          "per_contract_c": 1.2
         },
         "settled": {
-          "contracts": 2104,
-          "pnl": -200.92,
-          "per_contract_c": -9.55
+          "contracts": 2126,
+          "pnl": -202.59,
+          "per_contract_c": -9.53
         }
       },
       "per_market_pnl_ci": [
-        -0.0114,
-        -0.0037
+        -0.0111,
+        -0.0033
       ],
       "markouts_c": null,
+      "restated": {
+        "pnl": -190.36,
+        "ledger_gap": 69.3,
+        "cumulative": {
+          "2026-11-04": 15.71,
+          "2026-11-05": 13.68,
+          "2026-11-06": 1.08,
+          "2026-11-07": -2.91,
+          "2026-11-08": -2.01,
+          "2026-11-09": -10.95,
+          "2026-11-10": -11.38,
+          "2026-11-11": -20.61,
+          "2026-11-12": -25.15,
+          "2026-11-13": -27.85,
+          "2026-11-14": -29.49,
+          "2026-11-15": -20.54,
+          "2026-11-16": -22.58,
+          "2026-11-17": -19.91,
+          "2026-11-18": -31.98,
+          "2026-11-19": -31.5,
+          "2026-11-20": -26.06,
+          "2026-11-21": -21.49,
+          "2026-11-22": -15.46,
+          "2026-11-23": -13.63,
+          "2026-11-24": -32.19,
+          "2026-11-25": -37.04,
+          "2026-11-26": -41.08,
+          "2026-11-27": -50.84,
+          "2026-11-28": -58.46,
+          "2026-11-29": -67.14,
+          "2026-11-30": -64.83,
+          "2026-12-01": -72.4,
+          "2026-12-02": -80.04,
+          "2026-12-03": -78.12,
+          "2026-12-04": -89.06,
+          "2026-12-05": -97.88,
+          "2026-12-06": -100.67,
+          "2026-12-07": -109.2,
+          "2026-12-08": -108.66,
+          "2026-12-09": -110.84,
+          "2026-12-10": -113.99,
+          "2026-12-11": -120.59,
+          "2026-12-12": -137.17,
+          "2026-12-13": -150.0,
+          "2026-12-14": -154.7,
+          "2026-12-15": -155.96,
+          "2026-12-16": -159.15,
+          "2026-12-17": -159.3,
+          "2026-12-18": -165.46,
+          "2026-12-19": -173.17,
+          "2026-12-20": -171.82,
+          "2026-12-21": -181.42,
+          "2026-12-22": -175.18,
+          "2026-12-23": -189.67,
+          "2026-12-24": -191.15,
+          "2026-12-25": -192.99,
+          "2026-12-26": -195.66,
+          "2026-12-27": -190.36
+        },
+        "pnl_per_unit": -3.69,
+        "pnl_per_unit_ci": [
+          -5.5635,
+          -1.8341
+        ]
+      },
       "live_markouts_c": {
-        "10": 1.044,
+        "10": 1.039,
         "60": 0.699,
-        "300": 0.264,
-        "3600": 0.49
+        "300": 0.268,
+        "3600": 0.457
       },
       "ladder": {
         "strategy": "v2_niche",
@@ -793,95 +1378,160 @@
       },
       "decomposition": {
         "horizon_s": 60,
-        "spread": 416.21,
-        "adverse": -319.67,
-        "carry": -265.15,
-        "unattributed": 42.33,
+        "spread": 421.27,
+        "adverse": -322.48,
+        "carry": -262.96,
+        "unattributed": 43.11,
         "fees": -0.29,
-        "unsplit": -26.76,
-        "unsplit_fills": 428,
-        "ledger_gap": 69.38,
+        "unsplit": -25.9,
+        "unsplit_fills": 440,
+        "ledger_gap": 69.31,
         "adverse_by_horizon": {
           "10": {
-            "fills": 12237,
-            "dollars": -251.57,
-            "per_contract_c": -1.483
+            "fills": 12450,
+            "dollars": -254.47,
+            "per_contract_c": -1.474
           },
           "60": {
-            "fills": 12284,
-            "dollars": -319.67,
-            "per_contract_c": -1.877
+            "fills": 12497,
+            "dollars": -322.48,
+            "per_contract_c": -1.861
           },
           "300": {
-            "fills": 11540,
-            "dollars": -369.73,
-            "per_contract_c": -2.307
+            "fills": 11744,
+            "dollars": -372.96,
+            "per_contract_c": -2.286
           },
           "3600": {
-            "fills": 5556,
-            "dollars": -214.01,
-            "per_contract_c": -2.767
+            "fills": 5621,
+            "dollars": -217.07,
+            "per_contract_c": -2.775
           }
         }
       },
       "inventory": {
-        "mean_abs": 1.718,
+        "mean_abs": 1.719,
         "max_abs": 5,
         "limit": 5,
         "time_at_limit": 0.046,
         "time_flat": 0.223,
         "turnover_per_h": 0.041,
-        "markets": 1861
+        "markets": 1884
       },
       "fill_stats": {
         "median_age_s": 17.0
       },
-      "units": 45,
-      "pnl_per_unit": -2.446,
+      "units": 46,
+      "pnl_per_unit": -2.28,
       "pnl_per_unit_ci": [
-        -3.9036,
-        -0.9564
+        -3.7213,
+        -0.7624
       ]
     },
     {
       "name": "v2_niche_125ms",
       "role": "treatment",
       "description": "v2_niche at 125ms order latency on a faster re-quote step (latency ladder). Phase 3: quotes normally, goes reduce-only once its position could not be unwound in time (5x the time to trade it at 10% of the market's 24h volume), and rests what is left at the touch to close in the last 2 hours (niche) / 15 minutes (hourly crypto).",
-      "fills": 12712,
-      "size": 17604,
-      "markets": 16685,
-      "pnl": -126.28,
-      "realized": -111.17,
-      "mtm": -15.1,
+      "fills": 12937,
+      "size": 17917,
+      "markets": 16813,
+      "pnl": -121.06,
+      "realized": -110.16,
+      "mtm": -10.9,
       "fees": 0.29,
-      "pnl_per_size_c": -0.717,
-      "maker_notional": 8531.67,
-      "breakeven_rebate_bps": 148.0,
-      "resolved_contracts": 9682,
-      "realized_per_resolved_c": -1.147,
-      "passive_exit_share": 0.783,
+      "pnl_per_size_c": -0.676,
+      "maker_notional": 8669.16,
+      "breakeven_rebate_bps": 139.6,
+      "resolved_contracts": 9852,
+      "realized_per_resolved_c": -1.116,
+      "passive_exit_share": 0.784,
       "exits": {
         "passive": {
-          "contracts": 7578,
-          "pnl": 89.91,
-          "per_contract_c": 1.19
+          "contracts": 7726,
+          "pnl": 92.59,
+          "per_contract_c": 1.2
         },
         "settled": {
-          "contracts": 2104,
-          "pnl": -200.92,
-          "per_contract_c": -9.55
+          "contracts": 2126,
+          "pnl": -202.59,
+          "per_contract_c": -9.53
         }
       },
       "per_market_pnl_ci": [
-        -0.0114,
-        -0.0037
+        -0.0111,
+        -0.0033
       ],
       "markouts_c": null,
+      "restated": {
+        "pnl": -190.36,
+        "ledger_gap": 69.3,
+        "cumulative": {
+          "2026-11-04": 15.71,
+          "2026-11-05": 13.68,
+          "2026-11-06": 1.08,
+          "2026-11-07": -2.91,
+          "2026-11-08": -2.01,
+          "2026-11-09": -10.95,
+          "2026-11-10": -11.38,
+          "2026-11-11": -20.61,
+          "2026-11-12": -25.15,
+          "2026-11-13": -27.85,
+          "2026-11-14": -29.49,
+          "2026-11-15": -20.54,
+          "2026-11-16": -22.58,
+          "2026-11-17": -19.91,
+          "2026-11-18": -31.98,
+          "2026-11-19": -31.5,
+          "2026-11-20": -26.06,
+          "2026-11-21": -21.49,
+          "2026-11-22": -15.46,
+          "2026-11-23": -13.63,
+          "2026-11-24": -32.19,
+          "2026-11-25": -37.04,
+          "2026-11-26": -41.08,
+          "2026-11-27": -50.84,
+          "2026-11-28": -58.46,
+          "2026-11-29": -67.14,
+          "2026-11-30": -64.83,
+          "2026-12-01": -72.4,
+          "2026-12-02": -80.04,
+          "2026-12-03": -78.12,
+          "2026-12-04": -89.06,
+          "2026-12-05": -97.88,
+          "2026-12-06": -100.67,
+          "2026-12-07": -109.2,
+          "2026-12-08": -108.66,
+          "2026-12-09": -110.84,
+          "2026-12-10": -113.99,
+          "2026-12-11": -120.59,
+          "2026-12-12": -137.17,
+          "2026-12-13": -150.0,
+          "2026-12-14": -154.7,
+          "2026-12-15": -155.96,
+          "2026-12-16": -159.15,
+          "2026-12-17": -159.3,
+          "2026-12-18": -165.46,
+          "2026-12-19": -173.17,
+          "2026-12-20": -171.82,
+          "2026-12-21": -181.42,
+          "2026-12-22": -175.18,
+          "2026-12-23": -189.67,
+          "2026-12-24": -191.15,
+          "2026-12-25": -192.99,
+          "2026-12-26": -195.66,
+          "2026-12-27": -190.36
+        },
+        "pnl_per_unit": -3.69,
+        "pnl_per_unit_ci": [
+          -5.5635,
+          -1.8341
+        ]
+      },
       "live_markouts_c": {
-        "10": 1.044,
+        "10": 1.039,
         "60": 0.699,
-        "300": 0.264,
-        "3600": 0.49
+        "300": 0.268,
+        "3600": 0.457
       },
       "ladder": {
         "strategy": "v2_niche",
@@ -889,95 +1539,160 @@
       },
       "decomposition": {
         "horizon_s": 60,
-        "spread": 416.21,
-        "adverse": -319.67,
-        "carry": -265.15,
-        "unattributed": 42.33,
+        "spread": 421.27,
+        "adverse": -322.48,
+        "carry": -262.96,
+        "unattributed": 43.11,
         "fees": -0.29,
-        "unsplit": -26.76,
-        "unsplit_fills": 428,
-        "ledger_gap": 69.38,
+        "unsplit": -25.9,
+        "unsplit_fills": 440,
+        "ledger_gap": 69.31,
         "adverse_by_horizon": {
           "10": {
-            "fills": 12237,
-            "dollars": -251.57,
-            "per_contract_c": -1.483
+            "fills": 12450,
+            "dollars": -254.47,
+            "per_contract_c": -1.474
           },
           "60": {
-            "fills": 12284,
-            "dollars": -319.67,
-            "per_contract_c": -1.877
+            "fills": 12497,
+            "dollars": -322.48,
+            "per_contract_c": -1.861
           },
           "300": {
-            "fills": 11540,
-            "dollars": -369.73,
-            "per_contract_c": -2.307
+            "fills": 11744,
+            "dollars": -372.96,
+            "per_contract_c": -2.286
           },
           "3600": {
-            "fills": 5556,
-            "dollars": -214.01,
-            "per_contract_c": -2.767
+            "fills": 5621,
+            "dollars": -217.07,
+            "per_contract_c": -2.775
           }
         }
       },
       "inventory": {
-        "mean_abs": 1.718,
+        "mean_abs": 1.719,
         "max_abs": 5,
         "limit": 5,
         "time_at_limit": 0.046,
         "time_flat": 0.223,
         "turnover_per_h": 0.041,
-        "markets": 1861
+        "markets": 1884
       },
       "fill_stats": {
         "median_age_s": 17.0
       },
-      "units": 45,
-      "pnl_per_unit": -2.446,
+      "units": 46,
+      "pnl_per_unit": -2.28,
       "pnl_per_unit_ci": [
-        -3.9036,
-        -0.9564
+        -3.7213,
+        -0.7624
       ]
     },
     {
       "name": "v2_niche_250ms",
       "role": "treatment",
       "description": "v2_niche at 250ms order latency on a faster re-quote step (latency ladder). Phase 3: quotes normally, goes reduce-only once its position could not be unwound in time (5x the time to trade it at 10% of the market's 24h volume), and rests what is left at the touch to close in the last 2 hours (niche) / 15 minutes (hourly crypto).",
-      "fills": 12712,
-      "size": 17604,
-      "markets": 16685,
-      "pnl": -126.28,
-      "realized": -111.17,
-      "mtm": -15.1,
+      "fills": 12937,
+      "size": 17917,
+      "markets": 16813,
+      "pnl": -121.06,
+      "realized": -110.16,
+      "mtm": -10.9,
       "fees": 0.29,
-      "pnl_per_size_c": -0.717,
-      "maker_notional": 8531.67,
-      "breakeven_rebate_bps": 148.0,
-      "resolved_contracts": 9682,
-      "realized_per_resolved_c": -1.147,
-      "passive_exit_share": 0.783,
+      "pnl_per_size_c": -0.676,
+      "maker_notional": 8669.16,
+      "breakeven_rebate_bps": 139.6,
+      "resolved_contracts": 9852,
+      "realized_per_resolved_c": -1.116,
+      "passive_exit_share": 0.784,
       "exits": {
         "passive": {
-          "contracts": 7578,
-          "pnl": 89.91,
-          "per_contract_c": 1.19
+          "contracts": 7726,
+          "pnl": 92.59,
+          "per_contract_c": 1.2
         },
         "settled": {
-          "contracts": 2104,
-          "pnl": -200.92,
-          "per_contract_c": -9.55
+          "contracts": 2126,
+          "pnl": -202.59,
+          "per_contract_c": -9.53
         }
       },
       "per_market_pnl_ci": [
-        -0.0114,
-        -0.0037
+        -0.0111,
+        -0.0033
       ],
       "markouts_c": null,
+      "restated": {
+        "pnl": -190.36,
+        "ledger_gap": 69.3,
+        "cumulative": {
+          "2026-11-04": 15.71,
+          "2026-11-05": 13.68,
+          "2026-11-06": 1.08,
+          "2026-11-07": -2.91,
+          "2026-11-08": -2.01,
+          "2026-11-09": -10.95,
+          "2026-11-10": -11.38,
+          "2026-11-11": -20.61,
+          "2026-11-12": -25.15,
+          "2026-11-13": -27.85,
+          "2026-11-14": -29.49,
+          "2026-11-15": -20.54,
+          "2026-11-16": -22.58,
+          "2026-11-17": -19.91,
+          "2026-11-18": -31.98,
+          "2026-11-19": -31.5,
+          "2026-11-20": -26.06,
+          "2026-11-21": -21.49,
+          "2026-11-22": -15.46,
+          "2026-11-23": -13.63,
+          "2026-11-24": -32.19,
+          "2026-11-25": -37.04,
+          "2026-11-26": -41.08,
+          "2026-11-27": -50.84,
+          "2026-11-28": -58.46,
+          "2026-11-29": -67.14,
+          "2026-11-30": -64.83,
+          "2026-12-01": -72.4,
+          "2026-12-02": -80.04,
+          "2026-12-03": -78.12,
+          "2026-12-04": -89.06,
+          "2026-12-05": -97.88,
+          "2026-12-06": -100.67,
+          "2026-12-07": -109.2,
+          "2026-12-08": -108.66,
+          "2026-12-09": -110.84,
+          "2026-12-10": -113.99,
+          "2026-12-11": -120.59,
+          "2026-12-12": -137.17,
+          "2026-12-13": -150.0,
+          "2026-12-14": -154.7,
+          "2026-12-15": -155.96,
+          "2026-12-16": -159.15,
+          "2026-12-17": -159.3,
+          "2026-12-18": -165.46,
+          "2026-12-19": -173.17,
+          "2026-12-20": -171.82,
+          "2026-12-21": -181.42,
+          "2026-12-22": -175.18,
+          "2026-12-23": -189.67,
+          "2026-12-24": -191.15,
+          "2026-12-25": -192.99,
+          "2026-12-26": -195.66,
+          "2026-12-27": -190.36
+        },
+        "pnl_per_unit": -3.69,
+        "pnl_per_unit_ci": [
+          -5.5635,
+          -1.8341
+        ]
+      },
       "live_markouts_c": {
-        "10": 1.044,
+        "10": 1.039,
         "60": 0.699,
-        "300": 0.264,
-        "3600": 0.49
+        "300": 0.268,
+        "3600": 0.457
       },
       "ladder": {
         "strategy": "v2_niche",
@@ -985,95 +1700,160 @@
       },
       "decomposition": {
         "horizon_s": 60,
-        "spread": 416.21,
-        "adverse": -319.67,
-        "carry": -265.15,
-        "unattributed": 42.33,
+        "spread": 421.27,
+        "adverse": -322.48,
+        "carry": -262.96,
+        "unattributed": 43.11,
         "fees": -0.29,
-        "unsplit": -26.76,
-        "unsplit_fills": 428,
-        "ledger_gap": 69.38,
+        "unsplit": -25.9,
+        "unsplit_fills": 440,
+        "ledger_gap": 69.31,
         "adverse_by_horizon": {
           "10": {
-            "fills": 12237,
-            "dollars": -251.57,
-            "per_contract_c": -1.483
+            "fills": 12450,
+            "dollars": -254.47,
+            "per_contract_c": -1.474
           },
           "60": {
-            "fills": 12284,
-            "dollars": -319.67,
-            "per_contract_c": -1.877
+            "fills": 12497,
+            "dollars": -322.48,
+            "per_contract_c": -1.861
           },
           "300": {
-            "fills": 11540,
-            "dollars": -369.73,
-            "per_contract_c": -2.307
+            "fills": 11744,
+            "dollars": -372.96,
+            "per_contract_c": -2.286
           },
           "3600": {
-            "fills": 5556,
-            "dollars": -214.01,
-            "per_contract_c": -2.767
+            "fills": 5621,
+            "dollars": -217.07,
+            "per_contract_c": -2.775
           }
         }
       },
       "inventory": {
-        "mean_abs": 1.718,
+        "mean_abs": 1.719,
         "max_abs": 5,
         "limit": 5,
         "time_at_limit": 0.046,
         "time_flat": 0.223,
         "turnover_per_h": 0.041,
-        "markets": 1861
+        "markets": 1884
       },
       "fill_stats": {
         "median_age_s": 17.0
       },
-      "units": 45,
-      "pnl_per_unit": -2.446,
+      "units": 46,
+      "pnl_per_unit": -2.28,
       "pnl_per_unit_ci": [
-        -3.9036,
-        -0.9564
+        -3.7213,
+        -0.7624
       ]
     },
     {
       "name": "v2_niche_375ms",
       "role": "treatment",
       "description": "v2_niche at 375ms order latency on a faster re-quote step (latency ladder). Phase 3: quotes normally, goes reduce-only once its position could not be unwound in time (5x the time to trade it at 10% of the market's 24h volume), and rests what is left at the touch to close in the last 2 hours (niche) / 15 minutes (hourly crypto).",
-      "fills": 12712,
-      "size": 17604,
-      "markets": 16685,
-      "pnl": -126.28,
-      "realized": -111.17,
-      "mtm": -15.1,
+      "fills": 12937,
+      "size": 17917,
+      "markets": 16813,
+      "pnl": -121.06,
+      "realized": -110.16,
+      "mtm": -10.9,
       "fees": 0.29,
-      "pnl_per_size_c": -0.717,
-      "maker_notional": 8531.67,
-      "breakeven_rebate_bps": 148.0,
-      "resolved_contracts": 9682,
-      "realized_per_resolved_c": -1.147,
-      "passive_exit_share": 0.783,
+      "pnl_per_size_c": -0.676,
+      "maker_notional": 8669.16,
+      "breakeven_rebate_bps": 139.6,
+      "resolved_contracts": 9852,
+      "realized_per_resolved_c": -1.116,
+      "passive_exit_share": 0.784,
       "exits": {
         "passive": {
-          "contracts": 7578,
-          "pnl": 89.91,
-          "per_contract_c": 1.19
+          "contracts": 7726,
+          "pnl": 92.59,
+          "per_contract_c": 1.2
         },
         "settled": {
-          "contracts": 2104,
-          "pnl": -200.92,
-          "per_contract_c": -9.55
+          "contracts": 2126,
+          "pnl": -202.59,
+          "per_contract_c": -9.53
         }
       },
       "per_market_pnl_ci": [
-        -0.0114,
-        -0.0037
+        -0.0111,
+        -0.0033
       ],
       "markouts_c": null,
+      "restated": {
+        "pnl": -190.36,
+        "ledger_gap": 69.3,
+        "cumulative": {
+          "2026-11-04": 15.71,
+          "2026-11-05": 13.68,
+          "2026-11-06": 1.08,
+          "2026-11-07": -2.91,
+          "2026-11-08": -2.01,
+          "2026-11-09": -10.95,
+          "2026-11-10": -11.38,
+          "2026-11-11": -20.61,
+          "2026-11-12": -25.15,
+          "2026-11-13": -27.85,
+          "2026-11-14": -29.49,
+          "2026-11-15": -20.54,
+          "2026-11-16": -22.58,
+          "2026-11-17": -19.91,
+          "2026-11-18": -31.98,
+          "2026-11-19": -31.5,
+          "2026-11-20": -26.06,
+          "2026-11-21": -21.49,
+          "2026-11-22": -15.46,
+          "2026-11-23": -13.63,
+          "2026-11-24": -32.19,
+          "2026-11-25": -37.04,
+          "2026-11-26": -41.08,
+          "2026-11-27": -50.84,
+          "2026-11-28": -58.46,
+          "2026-11-29": -67.14,
+          "2026-11-30": -64.83,
+          "2026-12-01": -72.4,
+          "2026-12-02": -80.04,
+          "2026-12-03": -78.12,
+          "2026-12-04": -89.06,
+          "2026-12-05": -97.88,
+          "2026-12-06": -100.67,
+          "2026-12-07": -109.2,
+          "2026-12-08": -108.66,
+          "2026-12-09": -110.84,
+          "2026-12-10": -113.99,
+          "2026-12-11": -120.59,
+          "2026-12-12": -137.17,
+          "2026-12-13": -150.0,
+          "2026-12-14": -154.7,
+          "2026-12-15": -155.96,
+          "2026-12-16": -159.15,
+          "2026-12-17": -159.3,
+          "2026-12-18": -165.46,
+          "2026-12-19": -173.17,
+          "2026-12-20": -171.82,
+          "2026-12-21": -181.42,
+          "2026-12-22": -175.18,
+          "2026-12-23": -189.67,
+          "2026-12-24": -191.15,
+          "2026-12-25": -192.99,
+          "2026-12-26": -195.66,
+          "2026-12-27": -190.36
+        },
+        "pnl_per_unit": -3.69,
+        "pnl_per_unit_ci": [
+          -5.5635,
+          -1.8341
+        ]
+      },
       "live_markouts_c": {
-        "10": 1.044,
+        "10": 1.039,
         "60": 0.699,
-        "300": 0.264,
-        "3600": 0.49
+        "300": 0.268,
+        "3600": 0.457
       },
       "ladder": {
         "strategy": "v2_niche",
@@ -1081,95 +1861,160 @@
       },
       "decomposition": {
         "horizon_s": 60,
-        "spread": 416.21,
-        "adverse": -319.67,
-        "carry": -265.15,
-        "unattributed": 42.33,
+        "spread": 421.27,
+        "adverse": -322.48,
+        "carry": -262.96,
+        "unattributed": 43.11,
         "fees": -0.29,
-        "unsplit": -26.76,
-        "unsplit_fills": 428,
-        "ledger_gap": 69.38,
+        "unsplit": -25.9,
+        "unsplit_fills": 440,
+        "ledger_gap": 69.31,
         "adverse_by_horizon": {
           "10": {
-            "fills": 12237,
-            "dollars": -251.57,
-            "per_contract_c": -1.483
+            "fills": 12450,
+            "dollars": -254.47,
+            "per_contract_c": -1.474
           },
           "60": {
-            "fills": 12284,
-            "dollars": -319.67,
-            "per_contract_c": -1.877
+            "fills": 12497,
+            "dollars": -322.48,
+            "per_contract_c": -1.861
           },
           "300": {
-            "fills": 11540,
-            "dollars": -369.73,
-            "per_contract_c": -2.307
+            "fills": 11744,
+            "dollars": -372.96,
+            "per_contract_c": -2.286
           },
           "3600": {
-            "fills": 5556,
-            "dollars": -214.01,
-            "per_contract_c": -2.767
+            "fills": 5621,
+            "dollars": -217.07,
+            "per_contract_c": -2.775
           }
         }
       },
       "inventory": {
-        "mean_abs": 1.718,
+        "mean_abs": 1.719,
         "max_abs": 5,
         "limit": 5,
         "time_at_limit": 0.046,
         "time_flat": 0.223,
         "turnover_per_h": 0.041,
-        "markets": 1861
+        "markets": 1884
       },
       "fill_stats": {
         "median_age_s": 17.0
       },
-      "units": 45,
-      "pnl_per_unit": -2.446,
+      "units": 46,
+      "pnl_per_unit": -2.28,
       "pnl_per_unit_ci": [
-        -3.9036,
-        -0.9564
+        -3.7213,
+        -0.7624
       ]
     },
     {
       "name": "v2_niche_500ms",
       "role": "treatment",
       "description": "v2_niche at 500ms order latency on a faster re-quote step (latency ladder). Phase 3: quotes normally, goes reduce-only once its position could not be unwound in time (5x the time to trade it at 10% of the market's 24h volume), and rests what is left at the touch to close in the last 2 hours (niche) / 15 minutes (hourly crypto).",
-      "fills": 12712,
-      "size": 17604,
-      "markets": 16685,
-      "pnl": -126.28,
-      "realized": -111.17,
-      "mtm": -15.1,
+      "fills": 12937,
+      "size": 17917,
+      "markets": 16813,
+      "pnl": -121.06,
+      "realized": -110.16,
+      "mtm": -10.9,
       "fees": 0.29,
-      "pnl_per_size_c": -0.717,
-      "maker_notional": 8531.67,
-      "breakeven_rebate_bps": 148.0,
-      "resolved_contracts": 9682,
-      "realized_per_resolved_c": -1.147,
-      "passive_exit_share": 0.783,
+      "pnl_per_size_c": -0.676,
+      "maker_notional": 8669.16,
+      "breakeven_rebate_bps": 139.6,
+      "resolved_contracts": 9852,
+      "realized_per_resolved_c": -1.116,
+      "passive_exit_share": 0.784,
       "exits": {
         "passive": {
-          "contracts": 7578,
-          "pnl": 89.91,
-          "per_contract_c": 1.19
+          "contracts": 7726,
+          "pnl": 92.59,
+          "per_contract_c": 1.2
         },
         "settled": {
-          "contracts": 2104,
-          "pnl": -200.92,
-          "per_contract_c": -9.55
+          "contracts": 2126,
+          "pnl": -202.59,
+          "per_contract_c": -9.53
         }
       },
       "per_market_pnl_ci": [
-        -0.0114,
-        -0.0037
+        -0.0111,
+        -0.0033
       ],
       "markouts_c": null,
+      "restated": {
+        "pnl": -190.36,
+        "ledger_gap": 69.3,
+        "cumulative": {
+          "2026-11-04": 15.71,
+          "2026-11-05": 13.68,
+          "2026-11-06": 1.08,
+          "2026-11-07": -2.91,
+          "2026-11-08": -2.01,
+          "2026-11-09": -10.95,
+          "2026-11-10": -11.38,
+          "2026-11-11": -20.61,
+          "2026-11-12": -25.15,
+          "2026-11-13": -27.85,
+          "2026-11-14": -29.49,
+          "2026-11-15": -20.54,
+          "2026-11-16": -22.58,
+          "2026-11-17": -19.91,
+          "2026-11-18": -31.98,
+          "2026-11-19": -31.5,
+          "2026-11-20": -26.06,
+          "2026-11-21": -21.49,
+          "2026-11-22": -15.46,
+          "2026-11-23": -13.63,
+          "2026-11-24": -32.19,
+          "2026-11-25": -37.04,
+          "2026-11-26": -41.08,
+          "2026-11-27": -50.84,
+          "2026-11-28": -58.46,
+          "2026-11-29": -67.14,
+          "2026-11-30": -64.83,
+          "2026-12-01": -72.4,
+          "2026-12-02": -80.04,
+          "2026-12-03": -78.12,
+          "2026-12-04": -89.06,
+          "2026-12-05": -97.88,
+          "2026-12-06": -100.67,
+          "2026-12-07": -109.2,
+          "2026-12-08": -108.66,
+          "2026-12-09": -110.84,
+          "2026-12-10": -113.99,
+          "2026-12-11": -120.59,
+          "2026-12-12": -137.17,
+          "2026-12-13": -150.0,
+          "2026-12-14": -154.7,
+          "2026-12-15": -155.96,
+          "2026-12-16": -159.15,
+          "2026-12-17": -159.3,
+          "2026-12-18": -165.46,
+          "2026-12-19": -173.17,
+          "2026-12-20": -171.82,
+          "2026-12-21": -181.42,
+          "2026-12-22": -175.18,
+          "2026-12-23": -189.67,
+          "2026-12-24": -191.15,
+          "2026-12-25": -192.99,
+          "2026-12-26": -195.66,
+          "2026-12-27": -190.36
+        },
+        "pnl_per_unit": -3.69,
+        "pnl_per_unit_ci": [
+          -5.5635,
+          -1.8341
+        ]
+      },
       "live_markouts_c": {
-        "10": 1.044,
+        "10": 1.039,
         "60": 0.699,
-        "300": 0.264,
-        "3600": 0.49
+        "300": 0.268,
+        "3600": 0.457
       },
       "ladder": {
         "strategy": "v2_niche",
@@ -1177,519 +2022,594 @@
       },
       "decomposition": {
         "horizon_s": 60,
-        "spread": 416.21,
-        "adverse": -319.67,
-        "carry": -265.15,
-        "unattributed": 42.33,
+        "spread": 421.27,
+        "adverse": -322.48,
+        "carry": -262.96,
+        "unattributed": 43.11,
         "fees": -0.29,
-        "unsplit": -26.76,
-        "unsplit_fills": 428,
-        "ledger_gap": 69.38,
+        "unsplit": -25.9,
+        "unsplit_fills": 440,
+        "ledger_gap": 69.31,
         "adverse_by_horizon": {
           "10": {
-            "fills": 12237,
-            "dollars": -251.57,
-            "per_contract_c": -1.483
+            "fills": 12450,
+            "dollars": -254.47,
+            "per_contract_c": -1.474
           },
           "60": {
-            "fills": 12284,
-            "dollars": -319.67,
-            "per_contract_c": -1.877
+            "fills": 12497,
+            "dollars": -322.48,
+            "per_contract_c": -1.861
           },
           "300": {
-            "fills": 11540,
-            "dollars": -369.73,
-            "per_contract_c": -2.307
+            "fills": 11744,
+            "dollars": -372.96,
+            "per_contract_c": -2.286
           },
           "3600": {
-            "fills": 5556,
-            "dollars": -214.01,
-            "per_contract_c": -2.767
+            "fills": 5621,
+            "dollars": -217.07,
+            "per_contract_c": -2.775
           }
         }
       },
       "inventory": {
-        "mean_abs": 1.718,
+        "mean_abs": 1.719,
         "max_abs": 5,
         "limit": 5,
         "time_at_limit": 0.046,
         "time_flat": 0.223,
         "turnover_per_h": 0.041,
-        "markets": 1861
+        "markets": 1884
       },
       "fill_stats": {
         "median_age_s": 17.0
       },
-      "units": 45,
-      "pnl_per_unit": -2.446,
+      "units": 46,
+      "pnl_per_unit": -2.28,
       "pnl_per_unit_ci": [
-        -3.9036,
-        -0.9564
+        -3.7213,
+        -0.7624
       ]
     },
     {
       "name": "v2_crypto_ref",
       "role": "treatment",
       "description": "v2_crypto again, untilted, started flat on 2026-12-24 beside the skew arms: v2_crypto itself hit its loss limit and is reduce-only, so this is the control the crypto skew arms are compared with. Phase 3: quotes normally, goes reduce-only once its position could not be unwound in time (5x the time to trade it at 10% of the market's 24h volume), and rests what is left at the touch to close in the last 2 hours (niche) / 15 minutes (hourly crypto).",
-      "fills": 965,
-      "size": 2426,
-      "markets": 418,
-      "pnl": -0.07,
-      "realized": 0.91,
-      "mtm": -0.98,
+      "fills": 1416,
+      "size": 3475,
+      "markets": 571,
+      "pnl": 6.32,
+      "realized": 9.43,
+      "mtm": -3.11,
       "fees": 0.0,
-      "pnl_per_size_c": -0.003,
-      "maker_notional": 1221.88,
-      "breakeven_rebate_bps": 0.6,
-      "resolved_contracts": 1288,
-      "realized_per_resolved_c": 0.07,
-      "passive_exit_share": 0.839,
+      "pnl_per_size_c": 0.182,
+      "maker_notional": 1781.97,
+      "breakeven_rebate_bps": -35.5,
+      "resolved_contracts": 1872,
+      "realized_per_resolved_c": 0.504,
+      "passive_exit_share": 0.836,
       "exits": {
         "passive": {
-          "contracts": 1081,
-          "pnl": 8.43,
-          "per_contract_c": 0.78
+          "contracts": 1565,
+          "pnl": 13.25,
+          "per_contract_c": 0.85
         },
         "settled": {
-          "contracts": 207,
-          "pnl": -7.52,
-          "per_contract_c": -3.63
+          "contracts": 307,
+          "pnl": -3.82,
+          "per_contract_c": -1.24
         }
       },
       "per_market_pnl_ci": [
-        -0.054,
-        0.0495
+        -0.0359,
+        0.0581
       ],
       "markouts_c": null,
+      "restated": {
+        "pnl": 11.15,
+        "ledger_gap": -4.83,
+        "cumulative": {
+          "2026-12-24": 12.17,
+          "2026-12-25": 1.12,
+          "2026-12-26": 2.42,
+          "2026-12-27": 11.15
+        },
+        "pnl_per_unit": -0.34,
+        "pnl_per_unit_ci": [
+          -11.05,
+          8.73
+        ]
+      },
       "live_markouts_c": {
-        "10": -1.573,
-        "60": -1.035,
-        "300": 0.222,
-        "3600": -1.135
+        "10": -1.264,
+        "60": -0.824,
+        "300": 0.326,
+        "3600": -0.649
       },
       "ladder": null,
       "decomposition": {
         "horizon_s": 60,
-        "spread": -6.41,
-        "adverse": -14.66,
-        "carry": 20.53,
-        "unattributed": 0.47,
+        "spread": -4.88,
+        "adverse": -20.65,
+        "carry": 33.2,
+        "unattributed": -1.35,
         "fees": 0.0,
-        "unsplit": 2.97,
-        "unsplit_fills": 23,
-        "ledger_gap": -2.5,
+        "unsplit": 3.48,
+        "unsplit_fills": 28,
+        "ledger_gap": -4.83,
         "adverse_by_horizon": {
           "10": {
-            "fills": 942,
-            "dollars": -26.31,
-            "per_contract_c": -1.12
+            "fills": 1387,
+            "dollars": -32.84,
+            "per_contract_c": -0.971
           },
           "60": {
-            "fills": 942,
-            "dollars": -14.66,
-            "per_contract_c": -0.624
+            "fills": 1388,
+            "dollars": -20.65,
+            "per_contract_c": -0.61
           },
           "300": {
-            "fills": 820,
-            "dollars": 5.92,
-            "per_contract_c": 0.295
+            "fills": 1207,
+            "dollars": 15.37,
+            "per_contract_c": 0.533
           },
           "3600": {
-            "fills": 48,
-            "dollars": -1.34,
-            "per_contract_c": -1.059
+            "fills": 56,
+            "dollars": -1.03,
+            "per_contract_c": -0.682
           }
         }
       },
       "inventory": {
-        "mean_abs": 3.047,
+        "mean_abs": 3.039,
         "max_abs": 10,
         "limit": 10,
-        "time_at_limit": 0.049,
-        "time_flat": 0.246,
-        "turnover_per_h": 2.096,
-        "markets": 209
+        "time_at_limit": 0.036,
+        "time_flat": 0.238,
+        "turnover_per_h": 2.048,
+        "markets": 268
       },
       "fill_stats": {
         "median_age_s": 3.3
       },
-      "units": 2,
-      "pnl_per_unit": -5.285,
+      "units": 3,
+      "pnl_per_unit": -1.393,
       "pnl_per_unit_ci": [
         -9.68,
-        -0.89
+        6.39
       ]
     },
     {
       "name": "v2_niche_micro",
       "role": "treatment",
       "description": "v2_niche with fair value moved by the Kalshi book's microprice minus its mid (top three levels a side). Phase 3: quotes normally, goes reduce-only once its position could not be unwound in time (5x the time to trade it at 10% of the market's 24h volume), and rests what is left at the touch to close in the last 2 hours (niche) / 15 minutes (hourly crypto).",
-      "fills": 434,
-      "size": 591,
-      "markets": 807,
-      "pnl": -5.65,
-      "realized": -0.48,
-      "mtm": -5.17,
+      "fills": 664,
+      "size": 927,
+      "markets": 936,
+      "pnl": -1.54,
+      "realized": -1.87,
+      "mtm": 0.33,
       "fees": 0.0,
-      "pnl_per_size_c": -0.955,
-      "maker_notional": 271.86,
-      "breakeven_rebate_bps": 207.7,
-      "resolved_contracts": 272,
-      "realized_per_resolved_c": -0.177,
-      "passive_exit_share": 0.89,
+      "pnl_per_size_c": -0.166,
+      "maker_notional": 425.26,
+      "breakeven_rebate_bps": 36.1,
+      "resolved_contracts": 448,
+      "realized_per_resolved_c": -0.418,
+      "passive_exit_share": 0.9,
       "exits": {
         "settled": {
-          "contracts": 30,
-          "pnl": -3.39,
-          "per_contract_c": -11.3
+          "contracts": 45,
+          "pnl": -6.52,
+          "per_contract_c": -14.49
         },
         "passive": {
-          "contracts": 242,
-          "pnl": 2.91,
-          "per_contract_c": 1.2
+          "contracts": 403,
+          "pnl": 4.65,
+          "per_contract_c": 1.15
         }
       },
       "per_market_pnl_ci": [
-        -0.0196,
-        0.0038
+        -0.0136,
+        0.0092
       ],
       "markouts_c": null,
+      "restated": {
+        "pnl": -3.92,
+        "ledger_gap": 2.39,
+        "cumulative": {
+          "2026-12-24": -3.43,
+          "2026-12-25": -2.69,
+          "2026-12-26": -5.8,
+          "2026-12-27": -3.93
+        },
+        "pnl_per_unit": -0.167,
+        "pnl_per_unit_ci": [
+          -3.11,
+          1.87
+        ]
+      },
       "live_markouts_c": {
-        "10": 0.356,
-        "60": 0.155,
-        "300": 0.058,
-        "3600": 1.415
+        "10": 0.505,
+        "60": 0.398,
+        "300": 0.153,
+        "3600": 0.398
       },
       "ladder": null,
       "decomposition": {
         "horizon_s": 60,
-        "spread": 10.31,
-        "adverse": -10.35,
-        "carry": -7.68,
-        "unattributed": 2.07,
+        "spread": 16.15,
+        "adverse": -12.86,
+        "carry": -10.7,
+        "unattributed": 5.87,
         "fees": 0.0,
-        "unsplit": 1.92,
-        "unsplit_fills": 11,
-        "ledger_gap": 0.14,
+        "unsplit": 3.48,
+        "unsplit_fills": 22,
+        "ledger_gap": 2.39,
         "adverse_by_horizon": {
           "10": {
-            "fills": 423,
-            "dollars": -7.85,
-            "per_contract_c": -1.362
+            "fills": 642,
+            "dollars": -11.28,
+            "per_contract_c": -1.253
           },
           "60": {
-            "fills": 423,
-            "dollars": -10.35,
-            "per_contract_c": -1.797
+            "fills": 642,
+            "dollars": -12.86,
+            "per_contract_c": -1.429
           },
           "300": {
-            "fills": 406,
-            "dollars": -9.88,
-            "per_contract_c": -1.807
+            "fills": 617,
+            "dollars": -13.42,
+            "per_contract_c": -1.56
           },
           "3600": {
-            "fills": 210,
-            "dollars": -1.0,
-            "per_contract_c": -0.343
+            "fills": 288,
+            "dollars": -5.22,
+            "per_contract_c": -1.293
           }
         }
       },
       "inventory": {
-        "mean_abs": 1.878,
+        "mean_abs": 1.641,
         "max_abs": 5,
         "limit": 5,
-        "time_at_limit": 0.051,
-        "time_flat": 0.132,
-        "turnover_per_h": 0.147,
-        "markets": 74
+        "time_at_limit": 0.057,
+        "time_flat": 0.246,
+        "turnover_per_h": 0.13,
+        "markets": 98
       },
       "fill_stats": {
-        "median_age_s": 12.6
+        "median_age_s": 12.8
       },
-      "units": 2,
-      "pnl_per_unit": -1.06,
+      "units": 3,
+      "pnl_per_unit": 0.663,
       "pnl_per_unit_ci": [
         -2.47,
-        0.35
+        4.11
       ]
     },
     {
       "name": "v2_crypto_bookskew",
       "role": "treatment",
       "description": "v2_crypto with the same Kalshi-book tilt. Phase 3: quotes normally, goes reduce-only once its position could not be unwound in time (5x the time to trade it at 10% of the market's 24h volume), and rests what is left at the touch to close in the last 2 hours (niche) / 15 minutes (hourly crypto).",
-      "fills": 940,
-      "size": 2346,
-      "markets": 418,
-      "pnl": -7.15,
-      "realized": -6.49,
-      "mtm": -0.66,
+      "fills": 1384,
+      "size": 3359,
+      "markets": 571,
+      "pnl": 7.96,
+      "realized": 9.21,
+      "mtm": -1.25,
       "fees": 0.0,
-      "pnl_per_size_c": -0.305,
-      "maker_notional": 1177.61,
-      "breakeven_rebate_bps": 60.7,
-      "resolved_contracts": 1243,
-      "realized_per_resolved_c": -0.522,
-      "passive_exit_share": 0.854,
+      "pnl_per_size_c": 0.237,
+      "maker_notional": 1704.85,
+      "breakeven_rebate_bps": -46.7,
+      "resolved_contracts": 1792,
+      "realized_per_resolved_c": 0.514,
+      "passive_exit_share": 0.852,
       "exits": {
         "passive": {
-          "contracts": 1061,
-          "pnl": 5.16,
-          "per_contract_c": 0.49
+          "contracts": 1526,
+          "pnl": 13.6,
+          "per_contract_c": 0.89
         },
         "settled": {
-          "contracts": 182,
-          "pnl": -11.65,
-          "per_contract_c": -6.4
+          "contracts": 266,
+          "pnl": -4.39,
+          "per_contract_c": -1.65
         }
       },
       "per_market_pnl_ci": [
-        -0.0612,
-        0.027
+        -0.0263,
+        0.0539
       ],
       "markouts_c": null,
+      "restated": {
+        "pnl": 9.66,
+        "ledger_gap": -1.69,
+        "cumulative": {
+          "2026-12-24": 10.68,
+          "2026-12-25": -3.12,
+          "2026-12-26": -4.53,
+          "2026-12-27": 9.65
+        },
+        "pnl_per_unit": -0.343,
+        "pnl_per_unit_ci": [
+          -13.8,
+          14.18
+        ]
+      },
       "live_markouts_c": {
-        "10": -1.576,
-        "60": -1.105,
-        "300": 0.531,
-        "3600": -1.391
+        "10": -1.298,
+        "60": -0.874,
+        "300": 0.556,
+        "3600": -1.0
       },
       "ladder": null,
       "decomposition": {
         "horizon_s": 60,
-        "spread": -7.63,
-        "adverse": -16.63,
-        "carry": 16.97,
-        "unattributed": 0.14,
+        "spread": -8.24,
+        "adverse": -19.92,
+        "carry": 33.35,
+        "unattributed": 2.77,
         "fees": 0.0,
-        "unsplit": 2.77,
-        "unsplit_fills": 19,
-        "ledger_gap": -2.63,
+        "unsplit": 4.46,
+        "unsplit_fills": 24,
+        "ledger_gap": -1.69,
         "adverse_by_horizon": {
           "10": {
-            "fills": 921,
-            "dollars": -24.5,
-            "per_contract_c": -1.072
+            "fills": 1359,
+            "dollars": -30.3,
+            "per_contract_c": -0.923
           },
           "60": {
-            "fills": 921,
-            "dollars": -16.63,
-            "per_contract_c": -0.728
+            "fills": 1360,
+            "dollars": -19.92,
+            "per_contract_c": -0.606
           },
           "300": {
-            "fills": 795,
-            "dollars": 15.15,
-            "per_contract_c": 0.78
+            "fills": 1176,
+            "dollars": 25.57,
+            "per_contract_c": 0.914
           },
           "3600": {
-            "fills": 46,
-            "dollars": -1.43,
-            "per_contract_c": -1.172
+            "fills": 51,
+            "dollars": -1.2,
+            "per_contract_c": -0.88
           }
         }
       },
       "inventory": {
-        "mean_abs": 2.662,
+        "mean_abs": 2.605,
         "max_abs": 10,
         "limit": 10,
-        "time_at_limit": 0.001,
-        "time_flat": 0.281,
-        "turnover_per_h": 2.369,
-        "markets": 204
+        "time_at_limit": 0.002,
+        "time_flat": 0.279,
+        "turnover_per_h": 2.398,
+        "markets": 261
       },
       "fill_stats": {
         "median_age_s": 2.8
       },
-      "units": 2,
-      "pnl_per_unit": -6.73,
+      "units": 3,
+      "pnl_per_unit": 0.55,
       "pnl_per_unit_ci": [
         -12.18,
-        -1.28
+        15.11
       ]
     },
     {
       "name": "v2_crypto_spotskew",
       "role": "treatment",
       "description": "v2_crypto priced at the spot the Binance book is leaning toward (imbalance of its top 20 levels). Phase 3: quotes normally, goes reduce-only once its position could not be unwound in time (5x the time to trade it at 10% of the market's 24h volume), and rests what is left at the touch to close in the last 2 hours (niche) / 15 minutes (hourly crypto).",
-      "fills": 920,
-      "size": 2298,
-      "markets": 418,
-      "pnl": -1.37,
-      "realized": -0.45,
-      "mtm": -0.91,
+      "fills": 1384,
+      "size": 3353,
+      "markets": 571,
+      "pnl": 13.52,
+      "realized": 14.81,
+      "mtm": -1.3,
       "fees": 0.0,
-      "pnl_per_size_c": -0.06,
-      "maker_notional": 1123.64,
-      "breakeven_rebate_bps": 12.2,
-      "resolved_contracts": 1227,
-      "realized_per_resolved_c": -0.037,
-      "passive_exit_share": 0.831,
+      "pnl_per_size_c": 0.403,
+      "maker_notional": 1677.84,
+      "breakeven_rebate_bps": -80.6,
+      "resolved_contracts": 1802,
+      "realized_per_resolved_c": 0.822,
+      "passive_exit_share": 0.834,
       "exits": {
         "passive": {
-          "contracts": 1020,
-          "pnl": 6.79,
-          "per_contract_c": 0.67
+          "contracts": 1502,
+          "pnl": 17.88,
+          "per_contract_c": 1.19
         },
         "settled": {
-          "contracts": 207,
-          "pnl": -7.24,
-          "per_contract_c": -3.5
+          "contracts": 300,
+          "pnl": -3.07,
+          "per_contract_c": -1.02
         }
       },
       "per_market_pnl_ci": [
-        -0.0538,
-        0.0469
+        -0.0224,
+        0.0704
       ],
       "markouts_c": null,
+      "restated": {
+        "pnl": 13.7,
+        "ledger_gap": -0.18,
+        "cumulative": {
+          "2026-12-24": 12.81,
+          "2026-12-25": 3.24,
+          "2026-12-26": 1.28,
+          "2026-12-27": 13.7
+        },
+        "pnl_per_unit": 0.297,
+        "pnl_per_unit_ci": [
+          -9.57,
+          12.42
+        ]
+      },
       "live_markouts_c": {
-        "10": -1.798,
-        "60": -1.372,
-        "300": 0.488,
-        "3600": -1.062
+        "10": -1.468,
+        "60": -1.053,
+        "300": 0.784,
+        "3600": -0.5
       },
       "ladder": null,
       "decomposition": {
         "horizon_s": 60,
-        "spread": -7.32,
-        "adverse": -21.3,
-        "carry": 27.66,
-        "unattributed": -0.41,
+        "spread": -6.7,
+        "adverse": -29.55,
+        "carry": 44.69,
+        "unattributed": 5.08,
         "fees": 0.0,
-        "unsplit": 2.25,
-        "unsplit_fills": 22,
-        "ledger_gap": -2.66,
+        "unsplit": 5.26,
+        "unsplit_fills": 28,
+        "ledger_gap": -0.17,
         "adverse_by_horizon": {
           "10": {
-            "fills": 898,
-            "dollars": -29.07,
-            "per_contract_c": -1.302
+            "fills": 1356,
+            "dollars": -37.97,
+            "per_contract_c": -1.162
           },
           "60": {
-            "fills": 898,
-            "dollars": -21.3,
-            "per_contract_c": -0.955
+            "fills": 1356,
+            "dollars": -29.55,
+            "per_contract_c": -0.904
           },
           "300": {
-            "fills": 770,
-            "dollars": 15.24,
-            "per_contract_c": 0.81
+            "fills": 1163,
+            "dollars": 28.72,
+            "per_contract_c": 1.039
           },
           "3600": {
-            "fills": 48,
-            "dollars": -1.53,
-            "per_contract_c": -1.23
+            "fills": 56,
+            "dollars": -1.09,
+            "per_contract_c": -0.736
           }
         }
       },
       "inventory": {
-        "mean_abs": 3.142,
+        "mean_abs": 3.015,
         "max_abs": 10,
         "limit": 10,
-        "time_at_limit": 0.048,
-        "time_flat": 0.236,
-        "turnover_per_h": 1.896,
-        "markets": 207
+        "time_at_limit": 0.035,
+        "time_flat": 0.243,
+        "turnover_per_h": 1.992,
+        "markets": 267
       },
       "fill_stats": {
         "median_age_s": 3.0
       },
-      "units": 2,
-      "pnl_per_unit": -6.21,
+      "units": 3,
+      "pnl_per_unit": 0.823,
       "pnl_per_unit_ci": [
         -9.48,
-        -2.94
+        14.89
       ]
     },
     {
       "name": "v2_crypto_skew",
       "role": "treatment",
       "description": "v2_crypto with both the Kalshi-book and the Binance-book tilt. Phase 3: quotes normally, goes reduce-only once its position could not be unwound in time (5x the time to trade it at 10% of the market's 24h volume), and rests what is left at the touch to close in the last 2 hours (niche) / 15 minutes (hourly crypto).",
-      "fills": 918,
-      "size": 2322,
-      "markets": 418,
-      "pnl": -6.29,
-      "realized": -5.63,
-      "mtm": -0.66,
+      "fills": 1337,
+      "size": 3258,
+      "markets": 571,
+      "pnl": 11.25,
+      "realized": 14.54,
+      "mtm": -3.29,
       "fees": 0.0,
-      "pnl_per_size_c": -0.271,
-      "maker_notional": 1159.78,
-      "breakeven_rebate_bps": 54.2,
-      "resolved_contracts": 1237,
-      "realized_per_resolved_c": -0.455,
-      "passive_exit_share": 0.843,
+      "pnl_per_size_c": 0.345,
+      "maker_notional": 1650.92,
+      "breakeven_rebate_bps": -68.2,
+      "resolved_contracts": 1752,
+      "realized_per_resolved_c": 0.83,
+      "passive_exit_share": 0.841,
       "exits": {
         "settled": {
-          "contracts": 194,
-          "pnl": -8.85,
-          "per_contract_c": -4.56
+          "contracts": 278,
+          "pnl": -1.5,
+          "per_contract_c": -0.54
         },
         "passive": {
-          "contracts": 1043,
-          "pnl": 3.22,
-          "per_contract_c": 0.31
+          "contracts": 1474,
+          "pnl": 16.04,
+          "per_contract_c": 1.09
         }
       },
       "per_market_pnl_ci": [
-        -0.0651,
-        0.0332
+        -0.0237,
+        0.0629
       ],
       "markouts_c": null,
+      "restated": {
+        "pnl": 12.39,
+        "ledger_gap": -1.14,
+        "cumulative": {
+          "2026-12-24": 8.71,
+          "2026-12-25": -3.49,
+          "2026-12-26": -3.86,
+          "2026-12-27": 12.39
+        },
+        "pnl_per_unit": 1.227,
+        "pnl_per_unit_ci": [
+          -12.2,
+          16.25
+        ]
+      },
       "live_markouts_c": {
-        "10": -1.765,
-        "60": -1.372,
-        "300": 0.369,
-        "3600": -0.295
+        "10": -1.375,
+        "60": -1.058,
+        "300": 0.734,
+        "3600": -0.227
       },
       "ladder": null,
       "decomposition": {
         "horizon_s": 60,
-        "spread": -9.11,
-        "adverse": -17.42,
-        "carry": 19.9,
-        "unattributed": 0.34,
+        "spread": -9.73,
+        "adverse": -20.23,
+        "carry": 38.51,
+        "unattributed": 2.7,
         "fees": 0.0,
-        "unsplit": 2.78,
-        "unsplit_fills": 27,
-        "ledger_gap": -2.43,
+        "unsplit": 3.84,
+        "unsplit_fills": 30,
+        "ledger_gap": -1.14,
         "adverse_by_horizon": {
           "10": {
-            "fills": 891,
-            "dollars": -26.62,
-            "per_contract_c": -1.197
+            "fills": 1307,
+            "dollars": -30.09,
+            "per_contract_c": -0.955
           },
           "60": {
-            "fills": 891,
-            "dollars": -17.42,
-            "per_contract_c": -0.784
+            "fills": 1307,
+            "dollars": -20.23,
+            "per_contract_c": -0.642
           },
           "300": {
-            "fills": 761,
-            "dollars": 14.67,
-            "per_contract_c": 0.795
+            "fills": 1127,
+            "dollars": 26.63,
+            "per_contract_c": 1.006
           },
           "3600": {
-            "fills": 39,
-            "dollars": -0.34,
-            "per_contract_c": -0.319
+            "fills": 44,
+            "dollars": -0.11,
+            "per_contract_c": -0.092
           }
         }
       },
       "inventory": {
-        "mean_abs": 3.033,
+        "mean_abs": 2.84,
         "max_abs": 10,
         "limit": 10,
-        "time_at_limit": 0.024,
-        "time_flat": 0.236,
-        "turnover_per_h": 2.196,
-        "markets": 202
+        "time_at_limit": 0.018,
+        "time_flat": 0.254,
+        "turnover_per_h": 2.23,
+        "markets": 258
       },
       "fill_stats": {
-        "median_age_s": 2.5
+        "median_age_s": 2.3
       },
-      "units": 2,
-      "pnl_per_unit": -6.865,
+      "units": 3,
+      "pnl_per_unit": 1.27,
       "pnl_per_unit_ci": [
         -13.79,
-        0.06
+        17.54
       ]
     }
   ],
@@ -1698,85 +2618,85 @@
       "treatment": "v2_niche",
       "control": "baseline",
       "metric": "pnl_per_day",
-      "diff": -1.678,
+      "diff": -1.495,
       "ci": [
-        -3.5696,
-        0.0976
+        -3.3641,
+        0.3148
       ],
       "verdict": "indistinguishable",
-      "p_value": 0.0656,
-      "mde": 2.552,
-      "sessions_to_detect": 60
+      "p_value": 0.1004,
+      "mde": 2.547,
+      "sessions_to_detect": 88
     },
     {
       "treatment": "v2_crypto",
       "control": "baseline",
       "metric": "pnl_per_day",
-      "diff": -3.569,
+      "diff": -3.48,
       "ci": [
-        -6.7856,
-        -0.2427
+        -6.695,
+        -0.2789
       ],
       "verdict": "worse",
-      "p_value": 0.0326,
-      "mde": 4.677,
-      "sessions_to_detect": 33
+      "p_value": 0.0334,
+      "mde": 4.581,
+      "sessions_to_detect": 34
     },
     {
       "treatment": "v2_niche_micro",
       "control": "v2_niche",
       "metric": "pnl_per_day",
-      "diff": 0.155,
+      "diff": -0.6,
       "ci": [
         -2.12,
         2.43
       ],
       "verdict": "collecting",
-      "p_value": 0.9457,
-      "mde": 6.37,
-      "sessions_to_detect": 3376
+      "p_value": 0.6921,
+      "mde": 4.242,
+      "sessions_to_detect": 147
     },
     {
       "treatment": "v2_crypto_bookskew",
       "control": "v2_crypto_ref",
       "metric": "pnl_per_day",
-      "diff": -1.445,
+      "diff": 1.943,
       "ci": [
         -2.5,
-        -0.39
+        8.72
       ],
       "verdict": "collecting",
-      "p_value": 0.1708,
-      "mde": 2.954,
-      "sessions_to_detect": 7
+      "p_value": 0.5724,
+      "mde": 9.639,
+      "sessions_to_detect": 71
     },
     {
       "treatment": "v2_crypto_spotskew",
       "control": "v2_crypto_ref",
       "metric": "pnl_per_day",
-      "diff": -0.925,
+      "diff": 2.217,
       "ci": [
         -2.05,
-        0.2
+        8.5
       ],
       "verdict": "collecting",
-      "p_value": 0.411,
-      "mde": 3.15,
-      "sessions_to_detect": 22
+      "p_value": 0.4896,
+      "mde": 8.983,
+      "sessions_to_detect": 47
     },
     {
       "treatment": "v2_crypto_skew",
       "control": "v2_crypto_ref",
       "metric": "pnl_per_day",
-      "diff": -1.58,
+      "diff": 2.663,
       "ci": [
         -4.11,
-        0.95
+        11.15
       ],
       "verdict": "collecting",
-      "p_value": 0.5323,
-      "mde": 7.084,
-      "sessions_to_detect": 39
+      "p_value": 0.5529,
+      "mde": 12.566,
+      "sessions_to_detect": 64
     }
   ],
   "daily": [
@@ -3566,6 +4486,49 @@
         "v2_crypto_spotskew": 1,
         "v2_crypto_skew": 1
       }
+    },
+    {
+      "date": "2026-12-27",
+      "pnl": {
+        "baseline": -0.51,
+        "v2_niche": 6.22,
+        "v2_crypto": 0.0,
+        "v2_crypto_0ms": 15.04,
+        "v2_crypto_125ms": 9.71,
+        "v2_crypto_250ms": 6.51,
+        "v2_crypto_375ms": 0.0,
+        "v2_crypto_500ms": 0.0,
+        "v2_niche_0ms": 5.22,
+        "v2_niche_125ms": 5.22,
+        "v2_niche_250ms": 5.22,
+        "v2_niche_375ms": 5.22,
+        "v2_niche_500ms": 5.22,
+        "v2_crypto_ref": 6.39,
+        "v2_niche_micro": 4.11,
+        "v2_crypto_bookskew": 15.11,
+        "v2_crypto_spotskew": 14.89,
+        "v2_crypto_skew": 17.54
+      },
+      "units": {
+        "baseline": 1,
+        "v2_niche": 1,
+        "v2_crypto": 1,
+        "v2_crypto_0ms": 1,
+        "v2_crypto_125ms": 1,
+        "v2_crypto_250ms": 1,
+        "v2_crypto_375ms": 1,
+        "v2_crypto_500ms": 1,
+        "v2_niche_0ms": 1,
+        "v2_niche_125ms": 1,
+        "v2_niche_250ms": 1,
+        "v2_niche_375ms": 1,
+        "v2_niche_500ms": 1,
+        "v2_crypto_ref": 1,
+        "v2_niche_micro": 1,
+        "v2_crypto_bookskew": 1,
+        "v2_crypto_spotskew": 1,
+        "v2_crypto_skew": 1
+      }
     }
   ],
   "latency_curve": [
@@ -3576,35 +4539,35 @@
         {
           "latency_ms": 0,
           "arm": "v2_crypto_0ms",
-          "fills": 14906,
-          "pnl": -90.81,
-          "breakeven_rebate_bps": 46.1,
-          "realized_per_resolved_c": -0.446,
-          "passive_per_contract_c": -0.69,
-          "settled_per_contract_c": 0.97,
-          "markout_c": -1.112
+          "fills": 15391,
+          "pnl": -75.77,
+          "breakeven_rebate_bps": 37.4,
+          "realized_per_resolved_c": -0.355,
+          "passive_per_contract_c": -0.61,
+          "settled_per_contract_c": 1.11,
+          "markout_c": -1.087
         },
         {
           "latency_ms": 125,
           "arm": "v2_crypto_125ms",
-          "fills": 15393,
-          "pnl": -99.72,
-          "breakeven_rebate_bps": 49.4,
-          "realized_per_resolved_c": -0.475,
-          "passive_per_contract_c": -0.75,
-          "settled_per_contract_c": 1.09,
-          "markout_c": -1.173
+          "fills": 15864,
+          "pnl": -90.01,
+          "breakeven_rebate_bps": 43.3,
+          "realized_per_resolved_c": -0.399,
+          "passive_per_contract_c": -0.68,
+          "settled_per_contract_c": 1.21,
+          "markout_c": -1.148
         },
         {
           "latency_ms": 250,
           "arm": "v2_crypto_250ms",
-          "fills": 15718,
-          "pnl": -157.03,
-          "breakeven_rebate_bps": 75.9,
-          "realized_per_resolved_c": -0.738,
-          "passive_per_contract_c": -1.02,
-          "settled_per_contract_c": 0.85,
-          "markout_c": -1.268
+          "fills": 16223,
+          "pnl": -150.52,
+          "breakeven_rebate_bps": 70.7,
+          "realized_per_resolved_c": -0.668,
+          "passive_per_contract_c": -0.95,
+          "settled_per_contract_c": 0.92,
+          "markout_c": -1.25
         },
         {
           "latency_ms": 375,
@@ -3637,56 +4600,56 @@
         {
           "latency_ms": 0,
           "arm": "v2_niche_0ms",
-          "fills": 12712,
-          "pnl": -126.28,
-          "breakeven_rebate_bps": 148.0,
-          "realized_per_resolved_c": -1.147,
-          "passive_per_contract_c": 1.19,
-          "settled_per_contract_c": -9.55,
+          "fills": 12937,
+          "pnl": -121.06,
+          "breakeven_rebate_bps": 139.6,
+          "realized_per_resolved_c": -1.116,
+          "passive_per_contract_c": 1.2,
+          "settled_per_contract_c": -9.53,
           "markout_c": 0.699
         },
         {
           "latency_ms": 125,
           "arm": "v2_niche_125ms",
-          "fills": 12712,
-          "pnl": -126.28,
-          "breakeven_rebate_bps": 148.0,
-          "realized_per_resolved_c": -1.147,
-          "passive_per_contract_c": 1.19,
-          "settled_per_contract_c": -9.55,
+          "fills": 12937,
+          "pnl": -121.06,
+          "breakeven_rebate_bps": 139.6,
+          "realized_per_resolved_c": -1.116,
+          "passive_per_contract_c": 1.2,
+          "settled_per_contract_c": -9.53,
           "markout_c": 0.699
         },
         {
           "latency_ms": 250,
           "arm": "v2_niche_250ms",
-          "fills": 12712,
-          "pnl": -126.28,
-          "breakeven_rebate_bps": 148.0,
-          "realized_per_resolved_c": -1.147,
-          "passive_per_contract_c": 1.19,
-          "settled_per_contract_c": -9.55,
+          "fills": 12937,
+          "pnl": -121.06,
+          "breakeven_rebate_bps": 139.6,
+          "realized_per_resolved_c": -1.116,
+          "passive_per_contract_c": 1.2,
+          "settled_per_contract_c": -9.53,
           "markout_c": 0.699
         },
         {
           "latency_ms": 375,
           "arm": "v2_niche_375ms",
-          "fills": 12712,
-          "pnl": -126.28,
-          "breakeven_rebate_bps": 148.0,
-          "realized_per_resolved_c": -1.147,
-          "passive_per_contract_c": 1.19,
-          "settled_per_contract_c": -9.55,
+          "fills": 12937,
+          "pnl": -121.06,
+          "breakeven_rebate_bps": 139.6,
+          "realized_per_resolved_c": -1.116,
+          "passive_per_contract_c": 1.2,
+          "settled_per_contract_c": -9.53,
           "markout_c": 0.699
         },
         {
           "latency_ms": 500,
           "arm": "v2_niche_500ms",
-          "fills": 12712,
-          "pnl": -126.28,
-          "breakeven_rebate_bps": 148.0,
-          "realized_per_resolved_c": -1.147,
-          "passive_per_contract_c": 1.19,
-          "settled_per_contract_c": -9.55,
+          "fills": 12937,
+          "pnl": -121.06,
+          "breakeven_rebate_bps": 139.6,
+          "realized_per_resolved_c": -1.116,
+          "passive_per_contract_c": 1.2,
+          "settled_per_contract_c": -9.53,
           "markout_c": 0.699
         }
       ]
@@ -3697,24 +4660,24 @@
       "feature": "book_imb3",
       "horizon_s": 60,
       "with": {
-        "fills": 3075,
-        "markout_c": 0.219
+        "fills": 4960,
+        "markout_c": 0.493
       },
       "against": {
-        "fills": 5095,
-        "markout_c": -1.358
+        "fills": 7913,
+        "markout_c": -1.134
       }
     },
     {
       "feature": "spot_imb20",
       "horizon_s": 60,
       "with": {
-        "fills": 1708,
-        "markout_c": -1.144
+        "fills": 2436,
+        "markout_c": -0.366
       },
       "against": {
-        "fills": 4055,
-        "markout_c": -1.228
+        "fills": 6535,
+        "markout_c": -1.133
       }
     }
   ],
@@ -3740,5 +4703,106 @@
       "v2_crypto vs baseline"
     ],
     "survive_bonferroni": []
+  },
+  "restated": {
+    "comparisons": [
+      {
+        "treatment": "v2_niche",
+        "control": "baseline",
+        "metric": "pnl_per_day",
+        "diff": -2.629,
+        "ci": [
+          -4.695,
+          -0.665
+        ],
+        "verdict": "worse",
+        "p_value": 0.0093,
+        "mde": 2.83,
+        "sessions_to_detect": 8
+      },
+      {
+        "treatment": "v2_crypto",
+        "control": "baseline",
+        "metric": "pnl_per_day",
+        "diff": -6.784,
+        "ci": [
+          -11.0872,
+          -2.6472
+        ],
+        "verdict": "worse",
+        "p_value": 0.0012,
+        "mde": 5.875,
+        "sessions_to_detect": 0
+      },
+      {
+        "treatment": "v2_niche_micro",
+        "control": "v2_niche",
+        "metric": "pnl_per_day",
+        "diff": -0.613,
+        "ci": [
+          -3.48,
+          3.05
+        ],
+        "verdict": "collecting",
+        "p_value": 0.7502,
+        "mde": 5.395,
+        "sessions_to_detect": 230
+      },
+      {
+        "treatment": "v2_crypto_bookskew",
+        "control": "v2_crypto_ref",
+        "metric": "pnl_per_day",
+        "diff": -0.003,
+        "ci": [
+          -2.75,
+          5.45
+        ],
+        "verdict": "collecting",
+        "p_value": 0.999,
+        "mde": 7.635,
+        "sessions_to_detect": 15738076
+      },
+      {
+        "treatment": "v2_crypto_spotskew",
+        "control": "v2_crypto_ref",
+        "metric": "pnl_per_day",
+        "diff": 0.637,
+        "ci": [
+          -3.26,
+          3.69
+        ],
+        "verdict": "collecting",
+        "p_value": 0.7561,
+        "mde": 5.74,
+        "sessions_to_detect": 241
+      },
+      {
+        "treatment": "v2_crypto_skew",
+        "control": "v2_crypto_ref",
+        "metric": "pnl_per_day",
+        "diff": 1.567,
+        "ci": [
+          -1.67,
+          7.52
+        ],
+        "verdict": "collecting",
+        "p_value": 0.5991,
+        "mde": 8.345,
+        "sessions_to_detect": 83
+      }
+    ],
+    "multiple_comparisons": {
+      "tests": 6,
+      "alpha": 0.05,
+      "bonferroni_alpha": 0.008333333333333333,
+      "expected_false_positives": 0.3,
+      "nominal": [
+        "v2_niche vs baseline",
+        "v2_crypto vs baseline"
+      ],
+      "survive_bonferroni": [
+        "v2_crypto vs baseline"
+      ]
+    }
   }
 }
