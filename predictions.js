@@ -410,9 +410,12 @@ function paperFeed(file, slug) {
 }
 
 function renderPaperAB(data) {
+    // The ledger misstates P&L after a partial close; when the producer restates it from
+    // the fills' cash flows, the verdicts and per-unit figures are the restated ones.
+    const src = data.restated || data;
     const verdicts = {};
-    (data.comparisons || []).forEach(c => { verdicts[c.treatment] = c; });
-    const mc = data.multiple_comparisons;
+    (src.comparisons || []).forEach(c => { verdicts[c.treatment] = c; });
+    const mc = src.multiple_comparisons;
     const last = (data.daily || []).slice(-1)[0];
     const rows = data.arms.filter(a => !a.ladder).map(a => {
         const facts = [`${a.fills} fills`, `${a.size} ${data.unit === 'window' ? 'shares' : 'contracts'}`];
@@ -424,9 +427,10 @@ function renderPaperAB(data) {
         const mk = a.markouts_c || {};
         const h = Object.keys(mk).sort((x, y) => x - y)[0];
         if (h != null) facts.push(`${Number(mk[h]).toFixed(2)}c markout at ${h}s`);
-        if (a.pnl_per_unit != null) {
-            const ci = a.pnl_per_unit_ci;
-            facts.push(`${signedCents(a.pnl_per_unit)}/${data.unit}`
+        const rs = a.restated, per = rs || a, pnl = per.pnl;
+        if (per.pnl_per_unit != null) {
+            const ci = per.pnl_per_unit_ci;
+            facts.push(`${signedCents(per.pnl_per_unit)}/${data.unit}`
                 + (ci ? ` (95% CI ${signedCents(ci[0])} to ${signedCents(ci[1])})` : ''));
         }
         const v = verdicts[a.name];
@@ -447,7 +451,8 @@ function renderPaperAB(data) {
                 </div>
                 <div class="nba-pick">
                     <div class="nba-pick-label">${esc(label)}</div>
-                    <div class="nba-confidence ${a.pnl >= 0 ? 'confidence-high' : 'confidence-low'}">${esc(signedCents(a.pnl))}</div>
+                    <div class="nba-confidence ${pnl >= 0 ? 'confidence-high' : 'confidence-low'}">${esc(signedCents(pnl))}</div>
+                    ${rs ? `<div class="nba-meta">${esc(`restated | reported ${signedCents(a.pnl)}`)}</div>` : ''}
                     <div class="nba-meta">${esc((uncorrected ? `p = ${v.p_value} alone, ${mc.tests} tests | ` : '') + `${a.units} ${data.unit}s`
                         + (last && last.pnl[a.name] != null ? ` | ${last.date}: ${signedCents(last.pnl[a.name])}` : ''))}</div>
                 </div>
@@ -458,7 +463,10 @@ function renderPaperAB(data) {
     const phase = data.phase ? `<div class="prediction-note">${esc(`Phase ${data.phase} since ${data.started}: `
         + `${data.phase_rule || ''}.`)}</div>`
         + prev.map(t => `<div class="prediction-note">${esc(t)}</div>`).join('') : '';
-    return phase + `<div class="prediction-note">${esc(data.headline)}</div>` + rows + renderLatencyCurve(data)
+    const restated = data.restated ? '<div class="prediction-note">P&amp;L and verdicts on this page are restated from the '
+        + 'fills\u2019 cash flows, because the ledger reset a position\u2019s cost basis on a partial close and misstated '
+        + 'the reported figure. The reported number stays beside each restated one.</div>' : '';
+    return restated + phase + `<div class="prediction-note">${esc(data.headline)}</div>` + rows + renderLatencyCurve(data)
         + `<div class="prediction-note">${esc((data.caveats || []).join(' '))}</div>`;
 }
 

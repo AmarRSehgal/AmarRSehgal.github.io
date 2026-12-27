@@ -183,7 +183,7 @@ for (const key of ['stock_levels', 'swing_book', 'mf_book', 'funding', 'nfl', 'n
         const gap = live.arms.find(a => a.decomposition && a.decomposition.ledger_gap != null).decomposition.ledger_gap;
         const shown = sessText.match(/Net P&amp;L \S+ ledger gap [+−-]\$([\d.]+) /);
         check(`feed ${key} ledger gap`, shown && +shown[1] === Math.abs(gap)
-              && /Ledger gap: reported P&amp;L differs from the fills’ cash flows by this amount, a known accounting bug under review\./.test(sessText),
+              && /Ledger gap: the reported P&amp;L in this panel differs from the fills’ cash flows by this amount, because the ledger reset the cost basis on a partial close\./.test(sessText),
               shown ? shown[0] : 'no ledger gap line');
         check(`feed ${key} sessions folded`, /<summary>\d+ earlier rows<\/summary>/.test(sessHtml), 'day rows past the tenth fold');
     }
@@ -276,6 +276,31 @@ for (const [survive, want] of [[[], /Not significant after correction [+-]\$[\d.
     const t = text(els[window.Predictions.FEEDS.kalshi_mm_paper.container].innerHTML);
     check(`home kalshi_mm_paper verdict, ${survive.length} surviving`, want.test(t) && (survive.length > 0 || !/(worse|better) than control/.test(t)),
           (t.match(want) || ['wrong label'])[0]);
+}
+
+// The restatement, on a payload shaped like ab_report.py's: the live file does not carry it yet.
+{
+    const live = JSON.parse(read('predictions/kalshi_mm_paper.json'));
+    const c = live.comparisons.find(x => x.p_value != null), pair = `${c.treatment} vs ${c.control}`;
+    const reported = live.arms.find(a => a.name === c.treatment).pnl;
+    const els = freshDom('?feed=kalshi_mm_paper', {
+        arms: live.arms.map(a => a.name === c.treatment
+            ? { ...a, restated: { pnl: 12.34, ledger_gap: a.pnl - 12.34, cumulative: {}, pnl_per_unit: 0.56, pnl_per_unit_ci: [-0.1, 1.2] } } : a),
+        restated: { comparisons: [{ ...c, diff: 7.77, p_value: 0.0001, verdict: 'better' }],
+                    multiple_comparisons: { ...live.multiple_comparisons, survive_bonferroni: [pair] } } });
+    (0, eval)(predictionsSrc);
+    (0, eval)(uiSrc);
+    (0, eval)(feedSrc);
+    await new Promise(r => setTimeout(r, 0));
+    const body = text(els['feed-content'].innerHTML), sess = text(els['feed-sessions'].innerHTML);
+    check('feed kalshi_mm_paper restated cards', body.startsWith('P&amp;L and verdicts on this page are restated from the fills’ cash flows')
+          && body.includes(`+$0.56/day (95% CI -$0.10 to +$1.20) better than control +$12.34 restated | reported ${reported < 0 ? '-' : '+'}$${Math.abs(reported).toFixed(2)}`),
+          (body.match(/.{60}restated \| reported.{0,20}/) || [body.slice(0, 80)])[0]);
+    const power = sess.slice(sess.indexOf('Statistical power'));
+    check('feed kalshi_mm_paper restated power', power.includes(`Statistical power ${pair} `) && /survives correction/.test(power)
+          && power.includes(`+$7.77 95% CI`) && power.includes(`| reported ${c.diff < 0 ? '-' : '+'}$${Math.abs(c.diff).toFixed(2)}, p = ${c.p_value} `)
+          && power.includes('Restated from the fills’ cash flows') && power.includes('the restated figures remove it.'),
+          power.slice(0, 260));
 }
 
 // The market panel, on a payload shaped like the scorer's: the live file may not carry it yet.

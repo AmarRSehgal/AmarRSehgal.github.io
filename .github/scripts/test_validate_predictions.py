@@ -1729,6 +1729,24 @@ class LivePayloads(unittest.TestCase):
         self.accepted('kalshi_mm_paper', lambda d: arm(d).pop('ledger_gap'))
         self.refused('kalshi_mm_paper', lambda d: arm(d).update(ledger_gap='57.18'))
 
+    def test_kalshi_restated(self):
+        def add(d, **over):
+            a = d['arms'][1]
+            a['restated'] = {'pnl': round(a['pnl'] - 5, 2), 'ledger_gap': 5.0, 'cumulative': {'2026-12-25': -1.5},
+                             'pnl_per_unit': -0.4, 'pnl_per_unit_ci': [-1.0, 0.2], **over}
+            d['restated'] = {'comparisons': d['comparisons'], 'multiple_comparisons': d['multiple_comparisons']}
+        self.accepted('kalshi_mm_paper', add)
+        self.accepted('kalshi_mm_paper', lambda d: add(d, pnl_per_unit=None, pnl_per_unit_ci=None))
+        self.refused('kalshi_mm_paper', lambda d: add(d, ledger_gap=9.0))
+        self.refused('kalshi_mm_paper', lambda d: add(d, cumulative=[1.0]))
+        self.refused('kalshi_mm_paper', lambda d: add(d, cumulative={'2026-12-25': None}))
+        self.refused('kalshi_mm_paper', lambda d: add(d, pnl_per_unit_ci=[1.0, -1.0]))
+        self.refused('kalshi_mm_paper', lambda d: (add(d), d['restated'].pop('multiple_comparisons')))
+        self.refused('kalshi_mm_paper', lambda d: (add(d), d.update(restated={
+            'comparisons': [{**d['comparisons'][0], 'p_value': 0.5}],
+            'multiple_comparisons': {**d['multiple_comparisons'], 'survive_bonferroni': [
+                f"{d['comparisons'][0]['treatment']} vs {d['comparisons'][0]['control']}"]}})))
+
     def test_f1_grid_baseline(self):
         tr = lambda d: d['track_record']
         self.accepted('f1', lambda d: (tr(d).pop('vs_grid'), [r.pop('grid_baseline') for r in tr(d)['races']]))

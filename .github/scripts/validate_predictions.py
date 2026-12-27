@@ -1233,11 +1233,10 @@ def check_fund_extras(data):
             require_number('funding_forecast', 'capture', ff['capture'])
 
 
-def check_paper_power(data):
-    """The power figures and P&L split the A/B page draws when present."""
+def check_comparisons(block, tag=''):
     p_of = {}
-    for c in data['comparisons']:
-        where = f'{c.get("treatment")} vs {c.get("control")}'
+    for c in block['comparisons']:
+        where = f'{tag}{c.get("treatment")} vs {c.get("control")}'
         if c.get('p_value') is not None:
             p_of[where] = require_probability(where, 'p_value', c['p_value'])
             check_interval(where, 'ci', c.get('ci'))
@@ -1246,22 +1245,46 @@ def check_paper_power(data):
                 raise Invalid(f'{where}.mde={c["mde"]} cannot be negative')
         if c.get('sessions_to_detect') is not None and require_int(where, 'sessions_to_detect', c['sessions_to_detect']) < 0:
             raise Invalid(f'{where}.sessions_to_detect={c["sessions_to_detect"]} cannot be negative')
-    mc = data.get('multiple_comparisons')
+    mc, where = block.get('multiple_comparisons'), f'{tag}multiple_comparisons'
     if mc is not None:
-        require_int('multiple_comparisons', 'tests', mc.get('tests'))
+        require_int(where, 'tests', mc.get('tests'))
         for k in ('alpha', 'expected_false_positives'):
-            require_number('multiple_comparisons', k, mc.get(k))
-        bar = require_probability('multiple_comparisons', 'bonferroni_alpha', mc.get('bonferroni_alpha'))
+            require_number(where, k, mc.get(k))
+        bar = require_probability(where, 'bonferroni_alpha', mc.get('bonferroni_alpha'))
         for k in ('nominal', 'survive_bonferroni'):
             if not isinstance(mc.get(k), list):
-                raise Invalid(f'multiple_comparisons.{k} must be a list')
+                raise Invalid(f'{where}.{k} must be a list')
         # The page tones a difference as real only for these; one above the bar is a false claim.
         for name in mc['survive_bonferroni']:
-            if p_of.get(name, 1.0) >= bar:
-                raise Invalid(f'multiple_comparisons: {name!r} is listed as surviving Bonferroni '
+            if p_of.get(tag + name, 1.0) >= bar:
+                raise Invalid(f'{where}: {name!r} is listed as surviving Bonferroni '
                               f'but its p-value is not below {bar}')
+
+
+def check_paper_power(data):
+    """The power figures and P&L split the A/B page draws when present."""
+    check_comparisons(data)
+    r = data.get('restated')
+    if r is not None:
+        # The page takes its verdicts from this block instead of the reported one.
+        if not isinstance(r.get('comparisons'), list) or not isinstance(r.get('multiple_comparisons'), dict):
+            raise Invalid('restated needs a comparisons list and a multiple_comparisons object')
+        check_comparisons(r, 'restated.')
     for a in data['arms']:
         name = a.get('name', '<arm>')
+        rs = a.get('restated')
+        if rs is not None:
+            gap = require_number(name, 'restated.ledger_gap', rs.get('ledger_gap'))
+            if abs(require_number(name, 'restated.pnl', rs.get('pnl')) + gap - a['pnl']) > 0.02:
+                raise Invalid(f'{name}: restated.pnl {rs["pnl"]} plus ledger_gap {gap} is not its reported pnl {a["pnl"]}')
+            if not isinstance(rs.get('cumulative'), dict):
+                raise Invalid(f'{name}: restated.cumulative must map dates to dollars')
+            for day, v in rs['cumulative'].items():
+                require_number(name, f'restated.cumulative[{day}]', v)
+            if rs.get('pnl_per_unit') is not None:
+                require_number(name, 'restated.pnl_per_unit', rs['pnl_per_unit'])
+            if rs.get('pnl_per_unit_ci') is not None:
+                check_interval(name, 'restated.pnl_per_unit_ci', rs['pnl_per_unit_ci'])
         d = a.get('decomposition')
         if d is not None:
             require_int(name, 'decomposition.horizon_s', d.get('horizon_s'))

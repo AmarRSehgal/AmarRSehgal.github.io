@@ -699,20 +699,24 @@ function paperChart(data) {
     return UI.chart({ labels: days.map(d => d.date), fmt: 'usd',
         series: [control].concat(names).filter(Boolean).map(n => ({ name: n === control ? `${n} (control)` : n, values: run(n) })),
         title: 'Cumulative paper profit and loss by arm',
-        note: 'Cumulative paper P&L, net of fees. The control is the comparison every other arm is scored against.' });
+        note: 'Cumulative paper P&L, net of fees' + (data.restated ? ', as reported by the ledger before the restatement' : '')
+            + '. The control is the comparison every other arm is scored against.' });
 }
 
 // What each comparison can and cannot show. A difference is toned only when it survives
 // the correction for every comparison run at once; the rest is printed neutral, because
 // with this many arms a few p < 0.05 results arrive by chance.
 function powerPanel(data) {
-    const mc = data.multiple_comparisons;
-    const tested = (data.comparisons || []).filter(c => c.p_value != null && !LATENCY_RUNG.test(c.treatment));
+    const src = data.restated || data;
+    const mc = src.multiple_comparisons;
+    const tested = (src.comparisons || []).filter(c => c.p_value != null && !LATENCY_RUNG.test(c.treatment));
     if (!mc || !tested.length) return '';
+    const reported = data.restated ? data.comparisons : [];
     const units = Object.fromEntries(data.arms.map(a => [a.name, a.units]));
     const control = data.arms.find(a => a.role === 'control').name;
     const line = c => {
         const survives = mc.survive_bonferroni.includes(`${c.treatment} vs ${c.control}`);
+        const rep = reported.find(r => r.treatment === c.treatment && r.control === c.control && r.p_value != null);
         return row(`${c.treatment} vs ${c.control}`,
             `${units[c.treatment]} ${data.unit}s | p ${c.p_value < 0.0001 ? '< 0.0001' : '= ' + c.p_value} | `
                 + (survives ? 'survives correction' : c.p_value < mc.alpha
@@ -720,14 +724,16 @@ function powerPanel(data) {
                 + ` | could detect ${signedCents(c.mde).slice(1)} per ${data.unit}`
                 + (c.sessions_to_detect ? ` | ${c.sessions_to_detect.toLocaleString('en-US')} more sessions to confirm a difference this size` : ''),
             `Difference per ${data.unit}`, signedCents(c.diff), survives ? tone(c.diff) : '',
-            `95% CI ${signedCents(c.ci[0])} to ${signedCents(c.ci[1])}`);
+            `95% CI ${signedCents(c.ci[0])} to ${signedCents(c.ci[1])}`
+                + (rep ? ` | reported ${signedCents(rep.diff)}, p = ${rep.p_value}` : ''));
     };
     const parent = tested.filter(c => c.control !== control);
     const rows = tested.filter(c => c.control === control).map(line).join('') + (parent.length
         ? `<details class="chart-table"><summary>${parent.length} comparisons of an arm against its parent arm</summary>`
             + `${parent.map(line).join('')}</details>` : '');
     return titled('Statistical power', rows,
-        `${mc.tests} comparisons were tested together`
+        (data.restated ? 'Restated from the fills\u2019 cash flows; the difference as reported by the ledger is beside each. ' : '')
+        + `${mc.tests} comparisons were tested together`
         + (mc.tests > tested.length ? ' (the latency rungs are counted but not listed)' : '')
         + `: ${mc.nominal.length} below p = ${mc.alpha} taken one at a time, where about `
         + `${mc.expected_false_positives} would be by chance alone, and ${mc.survive_bonferroni.length} below the `
@@ -755,7 +761,8 @@ function decompositionPanel(data) {
         `Adverse selection is measured ${data.arms.find(a => a.decomposition).decomposition.horizon_s} seconds after each fill; `
         + 'the four parts sum to the net. Quoting time covers the last runner process only.'
         + (data.arms.some(a => a.decomposition && a.decomposition.ledger_gap != null)
-            ? ' Ledger gap: reported P&L differs from the fills\u2019 cash flows by this amount, a known accounting bug under review.' : '')) : '';
+            ? ' Ledger gap: the reported P&L in this panel differs from the fills\u2019 cash flows by this amount, because '
+              + 'the ledger reset the cost basis on a partial close' + (data.restated ? '; the restated figures remove it.' : '.') : '')) : '';
 }
 
 function renderFundFull(data) {
