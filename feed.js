@@ -1647,7 +1647,7 @@ function historyPanel(key, data) {
         return `<h3>Measured history</h3><p class="feed-norecord">${esc(why)}</p>`;
     }
     const body = h.rows.map(([k, v]) =>
-        `<div class="feed-fact"><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('');
+        `<div class="feed-fact${String(v).length > 40 ? ' feed-fact-long' : ''}"><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('');
     return `<h3>Measured history</h3>`
         + (body ? `<dl class="feed-facts">${body}</dl>` : '')
         + `<p class="feed-norecord">${esc(h.note)}</p>`;
@@ -1793,8 +1793,7 @@ function renderPortfolio(port) {
 
 function projectPanel(proj) {
     const tags = proj.stack.map(t => `<span>${esc(t)}</span>`).join('');
-    const para = (heading, body) =>
-        `<h4>${esc(heading)}</h4><p>${esc(body)}</p>`;
+    const para = (heading, body) => body ? `<h4>${esc(heading)}</h4><p>${esc(body)}</p>` : '';
     return `
         <h3>About this model</h3>
         <div class="project-tags">${tags}</div>
