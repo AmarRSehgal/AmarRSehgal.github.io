@@ -1207,6 +1207,11 @@ def check_fund_extras(data):
     risk = data.get('risk') or {}
     if risk.get('drawdown_pct') is not None and require_number('risk', 'drawdown_pct', risk['drawdown_pct']) > 0:
         raise Invalid(f'risk.drawdown_pct={risk["drawdown_pct"]} is above zero: equity cannot sit above its own peak')
+    if risk.get('sharpe_ci95') is not None:
+        check_interval('risk', 'sharpe_ci95', risk['sharpe_ci95'])
+        sharpe = require_number('risk', 'sharpe_annualized', risk.get('sharpe_annualized'))
+        if not risk['sharpe_ci95'][0] <= sharpe <= risk['sharpe_ci95'][1]:
+            raise Invalid(f'risk.sharpe_annualized={sharpe} is outside its own sharpe_ci95={risk["sharpe_ci95"]}')
     ks = risk.get('kill_switch')
     if ks is not None:
         if require_number('risk.kill_switch', 'at_drawdown_pct', ks.get('at_drawdown_pct')) >= 0:
@@ -1264,6 +1269,8 @@ def check_paper_power(data):
                         for k in ('spread', 'adverse', 'carry', 'unattributed'))
             if abs(parts - a['pnl']) > 0.05:
                 raise Invalid(f'{name}: decomposition sums to {parts:.2f}, not its pnl {a["pnl"]}')
+            if d.get('ledger_gap') is not None:
+                require_number(name, 'decomposition.ledger_gap', d['ledger_gap'])
         inv = a.get('inventory')
         if inv is not None:
             for k in ('mean_abs', 'limit'):
@@ -1407,6 +1414,76 @@ def check_event_study(e):
             raise Invalid(f'{where}.verdict disagrees with its t-stats against bonferroni_t={bar}')
 
 
+def check_f1_vs_grid(tr):
+    """The starting-grid baseline, per race and in total. The page prints the baseline's
+    podium count over the model's podium_slots, so the two must be scored on the same races."""
+    races = tr.get('races') or []
+    for i, r in enumerate(races):
+        g = r.get('grid_baseline')
+        if g is None:
+            continue
+        w = f'track_record.races[{i}].grid_baseline'
+        if not 0 <= require_int(w, 'podium_hits', g.get('podium_hits')) <= 3:
+            raise Invalid(f'{w}.podium_hits={g["podium_hits"]} must be 0 to 3')
+        for k in ('mean_abs_position_error', 'spearman'):
+            require_number(w, k, g.get(k))
+    g = tr.get('vs_grid')
+    if g is None:
+        return
+    w = 'track_record.vs_grid'
+    require_str(w, 'baseline_label', g.get('baseline_label'))
+    require_probability(w, 'baseline_winner_hit_rate', g.get('baseline_winner_hit_rate'))
+    for k in ('baseline_mean_abs_position_error', 'baseline_mean_spearman', 'spearman_diff', 'spearman_diff_t'):
+        require_number(w, k, g.get(k))
+    if require_int(w, 'n_races', g.get('n_races')) != tr.get('races_scored'):
+        raise Invalid(f'{w}.n_races={g["n_races"]} does not match races_scored={tr.get("races_scored")}')
+    if not 0 <= require_int(w, 'baseline_podium_hits', g.get('baseline_podium_hits')) <= 3 * g['n_races']:
+        raise Invalid(f'{w}.baseline_podium_hits={g["baseline_podium_hits"]} exceeds 3 per race')
+
+
+def check_mlb_published(pr):
+    """Calibration buckets, market log loss, bet cells and bankroll paths of the published picks."""
+    if pr.get('calibration') is not None:
+        if not isinstance(pr['calibration'], list):
+            raise Invalid('published_record.calibration must be a list')
+        for i, r in enumerate(pr['calibration']):
+            w = f'published_record.calibration[{i}]'
+            require_str(w, 'bucket', r.get('bucket'))
+            require_int(w, 'n', r.get('n'))
+            for k in ('stated', 'realized'):
+                require_probability(w, k, r.get(k))
+            check_interval(w, 'realized_ci95', r.get('realized_ci95'))
+    v = pr.get('vs_market')
+    if v is not None:
+        w = 'published_record.vs_market'
+        require_int(w, 'n', v.get('n'))
+        for k in ('model_log_loss', 'market_log_loss', 'coin_flip_log_loss'):
+            require_number(w, k, v.get(k))
+        check_interval(w, 'diff_ci95', v.get('diff_ci95'))
+        if abs(require_number(w, 'diff', v.get('diff')) - (v['model_log_loss'] - v['market_log_loss'])) > 0.001:
+            raise Invalid(f'{w}.diff={v["diff"]} is not model_log_loss minus market_log_loss')
+    b = pr.get('bet_breakdown')
+    if b is not None:
+        for cut in ('by_edge', 'by_side', 'by_price'):
+            for i, r in enumerate(b.get(cut) or []):
+                w = f'published_record.bet_breakdown.{cut}[{i}]'
+                require_str(w, 'cell', r.get('cell'))
+                require_int(w, 'n', r.get('n'))
+                require_probability(w, 'hit_rate', r.get('hit_rate'))
+                require_number(w, 'roi', r.get('roi'))
+                check_interval(w, 'roi_ci95', r.get('roi_ci95'))
+    k = pr.get('bankroll')
+    if k is not None:
+        require_int('published_record.bankroll', 'n', k.get('n'))
+        require_number('published_record.bankroll', 'start', k.get('start'))
+        for path in ('flat_100', 'quarter_kelly'):
+            w = f'published_record.bankroll.{path}'
+            if not isinstance(k.get(path), dict):
+                raise Invalid(f'{w} must be an object')
+            require_number(w, 'final', k[path].get('final'))
+            require_probability(w, 'max_drawdown', k[path].get('max_drawdown'))
+
+
 def check_interval(where, key, val):
     if not isinstance(val, list) or len(val) != 2:
         raise Invalid(f'{where}.{key}={val!r} must be [low, high]')
@@ -1522,6 +1599,16 @@ def check_lane(where, lane):
     cadence = lane['cadence']
     if not isinstance(cadence, str):
         raise Invalid(f'{where}: cadence={cadence!r} must be a string ("" when unknown)')
+    if not isinstance(lane.get('office_awards', []), list):
+        raise Invalid(f'{where}.office_awards must be a list')
+    for j, a in enumerate(lane.get('office_awards', [])):
+        w = f'{where}.office_awards[{j}]'
+        require_str(w, 'awardee', a.get('awardee'))
+        if a.get('amount') is not None:
+            require_number(w, 'amount', a['amount'])
+        check_date_string(w, 'date', a.get('date'))
+        if not isinstance(a.get('lane_solicitation'), bool):
+            raise Invalid(f'{w}.lane_solicitation={a.get("lane_solicitation")!r} must be true or false')
     if cadence and lane.get('cadence_days') is None:
         raise Invalid(f'{where}: cadence={cadence!r} claimed with cadence_days=null -- '
                       f'emit the measured gap or emit no cadence')
@@ -1536,6 +1623,10 @@ def check_open_notice(where, n, snapshot_day):
 
     if not isinstance(n.get('set_aside', ''), str):
         raise Invalid(f'{where}.set_aside={n["set_aside"]!r} must be a string')
+    if n.get('fit_reasons') is not None:
+        require_number(where, 'fit', n.get('fit'))
+        if not isinstance(n['fit_reasons'], list) or not all(isinstance(r, str) and r for r in n['fit_reasons']):
+            raise Invalid(f'{where}.fit_reasons must be a list of non-empty strings')
     if not isinstance(n.get('incumbents', []), list):
         raise Invalid(f'{where}.incumbents must be a list')
     for j, a in enumerate(n.get('incumbents', [])):
@@ -1689,6 +1780,7 @@ def validate(sport, data, now=None):
         check_date_string('<payload>', 'date', data['date'])
         check_mlb_track_record(data.get('track_record'))
         check_roi_intervals((data.get('published_record') or {}).get('betting'))
+        check_mlb_published(data.get('published_record') or {})
     elif sport == 'nfl':
         # Same shape as mlb's, and checked by the same function on purpose: both are
         # "accuracy against a baseline, plus calibration of the confident picks", and
@@ -1845,6 +1937,7 @@ def validate(sport, data, now=None):
     elif sport == 'f1':
         require_int('<payload>', 'year', data['year'])
         require_str('<payload>', 'race_name', data['race_name'])
+        check_f1_vs_grid(data.get('track_record') or {})
     elif sport == 'ad_capital':
         scanned = require_int('<payload>', 'scanned', data['scanned'])
         universe = require_int('<payload>', 'universe_size', data['universe_size'])

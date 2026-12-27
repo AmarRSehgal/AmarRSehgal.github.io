@@ -904,41 +904,35 @@ times a session and its ledger had reached 50 MB.
 Each item: what / why / how / done when. The 2026-12-25 audit compared every key in
 `predictions/*.json` with what `predictions.js` and `feed.js` read.
 
-- **Round-9 panels have only been seen on patched payloads.** The 2026-12-25 blocks (nba
-  `market.reliability` and `disagreement`, nfl `by_close_age`, whales `verdict` / `copy` /
-  `by_wallet`, fund `risk.kill_switch`, contracts `closing_soon` / `fit_validation` /
-  `incumbents`, news `out_of_sample`, swing `attribution`, ad_capital `published_sample`,
-  businesses `dscr_by_rate`, real_estate `rental`, stock_levels `tca.by_size`) were not in
-  the live files when their panels were built; `tools/render_check.mjs` renders each from a
-  payload shaped like the producer's code. How: once each feed has run, open its page in a
-  browser and check row length and wrapping. Done when every panel has been read on live
-  data and the patched blocks in `render_check` that the live files now cover are deleted.
+- **Patched render_check blocks the live files now cover.** On 2026-12-26 every page was
+  opened on live data (headless Chrome, 1280px and a 390px frame) and the round-9 panels
+  read correctly, but the patched payloads in `tools/render_check.mjs` for nba `market` /
+  `reliability` / `disagreement`, whales `verdict` / `copy` / `by_wallet`, fund
+  `risk.kill_switch`, contracts `closing_soon` / `fit_validation` / `incumbents`, news
+  `out_of_sample`, swing `attribution`, ad_capital `published_sample`, businesses
+  `dscr_by_rate`, real_estate `rental` and stock_levels `tca.by_size` are still there. How:
+  for each, assert on the live file the way the 2026-12-26 blocks do (`live` in the detail
+  loop) and delete the patch unless it exercises a branch the live file cannot (the
+  not-tripped stop, a failed incumbents lookup). Done when no patched block duplicates a
+  live assertion.
 - **Rental grid unread.** real_estate `deals[].rental.grid` = `[{rate, vacancy,
-  cash_on_cash, dscr}]` (rate -1/0/+1 point by vacancy 0/5/10%) is published and not
-  shown; the page prints the base case and `rent_sensitivity` only. How: a folded
+  cash_on_cash, dscr}]` (rate -1/0/+1 point by vacancy 0/5/10%) is in the producer and not
+  shown; the page prints the base case and `rent_sensitivity` only. The live file carried no
+  `grid` on 2026-12-26 (the feed last ran 12-24), so it was not built blind. How: a folded
   `<details>` table under `rentalLine` in `predictions.js`, grid rows checked in
   `check_deal`. Done when the nine cells render and the validator refuses a short grid.
 - **Swing book against the equal-weight universe.** `attribution.vs_equal_weight` (same
   shape as `vs_spy`, published only when the producer passes the universe returns) is not
   read. How: a second row in `bookHistory` beside "Against SPY", `check_attribution` run on
   both. Done when the row prints its n_days and alpha t.
-- **Market row is coloured by sign alone.** `marketPanel` tones "Model minus market" (nba,
-  nfl, and now each `by_close_age` window) green or red even when its 95% CI spans zero;
-  the new panels colour only what survives. How: pass `''` as the class in `loss()` unless
-  `ci_low > 0 || ci_high < 0`. Done when `render_check` asserts an uncoloured row on the
-  patched nba payload, whose interval spans zero.
 - **Open notices by fit are not listed.** contracts `open[]` is drawn only where a notice
   carries `incumbents`; the fit-ranked list itself (`fit`, `fit_reasons`, `days_left`)
-  still reaches the page only through the opportunities board. **Owner decision:** whether
+  still reaches the page only through the opportunities board; `fit` and `fit_reasons` are
+  printed on the candidate-incumbent rows since 2026-12-26. **Owner decision:** whether
   to list it while `fit_validation.verdict` says the score is not shown to rank anything.
 - **render_check boot is repeated.** Every patched block in `tools/render_check.mjs`
   repeats the same four lines to boot a detail page. How: one `detail(key, patch)` returning
   the element map, used by all of them. Done when the output is identical before and after.
-- **Interval on the funds' Sharpe.** `risk.sharpe_annualized` is shown from 32 days with no
-  interval (drift: 1.01 beside an 82% drawdown). How: publish `sharpe_ci95` from
-  `funding-drift` / `funding-rate-arb/paper_fund.py` as stock-levels does in
-  `risk.realised`, render it in `renderFundFull`. Done when the Risk line prints the CI and
-  the validator requires it whenever a Sharpe is present.
 - **Arm card reads the last comparison for an arm.** `renderPaperAB` keys `verdicts` by
   treatment, so an arm compared with both the control and its parent (`pm_btc_paper`
   `maker_micro`, the skew arms) shows the parent comparison under a "than control" label.
@@ -949,10 +943,30 @@ Each item: what / why / how / done when. The 2026-12-25 audit compared every key
   fold the arms with a parent behind the same `<details>` as `powerPanel` in
   `decompositionPanel`; needs the parent on the arm, which the payload carries only in
   `comparisons`. Done when the panel opens on the control and the three base makers.
-- **Y-axis tick crowding.** `UI.chart` draws the zero tick next to the top or bottom tick
-  when the range barely crosses zero (carry fund: +2.3% directly above +0.0%; seen in a
-  browser, legible but tight). How: drop a non-zero tick within 12px of `y(0)` in `chart`.
-  Done when no two tick labels sit closer than their own height on every live chart.
+- **Chart ticks are unreadable on a phone.** `UI.chart` draws a 720px viewBox scaled to
+  the card, so at 390px the 10.5px tick labels render near 5px (seen on every chart page).
+  How: pass a narrower `size` from the callers when `matchMedia('(max-width: 600px)')`
+  matches, or drop the y ticks to two there. Done when a 390px screenshot shows ticks at
+  9px or more with no overlap.
+- **Fund pages still run long.** `renderFundFull` prints every open position and every
+  recent close (carry: 14 and 24 rows); only the day rows fold (`OPEN_ROWS` in
+  `sessionsPanel`). How: the same `<details>` after ten rows in `renderFundFull` and in the
+  fund renderers in `predictions.js`. Done when the carry page is under 6,000px at 390px.
+- **Kalshi ledger gap line is temporary.** `decompositionPanel` prints
+  `decomposition.ledger_gap` and a note calling it a known accounting bug under review.
+  How: when prediction-mm fixes the ledger, the producer drops the field and the line and
+  note disappear with it; the validator then should require `fees + unsplit` to equal
+  `unattributed`. Done when the live file has no `ledger_gap`.
+- **Whale ROI is coloured by sign.** `whalesRecordPanel` tones ROI green or red; the
+  producer publishes an interval on the profitable rate only, so there is nothing to gate
+  the colour on. How: publish `roi_ci95` from the whales generator, colour only outside
+  it. Done when `render_check` asserts the class against the interval as it does for the
+  market rows.
+- **mlb bet cells are uncorrected.** `bet_breakdown` carries eight overlapping cells with
+  per-cell intervals and a note saying so; one (edge 0.05-0.10) is coloured red because its
+  own interval excludes zero. How: publish a Bonferroni-adjusted interval or a `survives`
+  flag from `mlb-prediction/track_record.py` and gate the colour on that. Done when no cell is
+  coloured on an uncorrected interval.
 - **No light theme.** `style.css` has one dark palette and no `prefers-color-scheme` or
   `data-theme` rule, so there is nothing to check in light mode. **Owner decision:**
   whether the site gets one; if so, colours move to tokens on `:root` and the `SERIES`
@@ -968,9 +982,8 @@ Each item: what / why / how / done when. The 2026-12-25 audit compared every key
   two feed pages from the old and new tree. Done when the diff is empty and the file is
   shorter.
 - **Published and still unread.** businesses `cash_on_cash`, `profit_trend`,
-  `price_change`, `market.p25_multiple`/`p75_multiple`; contracts `fit_reasons`,
-  `lane_evidence`, `days_left`, `next_expected`, `office_awards`, `market.by_*` (not reached
-  in the 2026-12-25 round; `office_awards` is filled on 4 of 8 live lanes); news `volume_z`,
+  `price_change`, `market.p25_multiple`/`p75_multiple`; contracts `lane_evidence`,
+  `next_expected`, `market.by_*`; f1 `races[].finishers`; mlb `vs_market.coin_flip_log_loss` is shown, `by_day` prices are not; news `volume_z`,
   `sentiment_mean`; polymarket_whales `pnl_t_stat`, `late_window_*`; kalshi
   `exits.*.per_contract_c`, `live_markouts_c`, `per_market_pnl_ci`; pm `fill_stats.tactics`,
   `quote_uptime.blocked_by`, `max_drawdown`; nba/nfl `ev_per_dollar`; f1 `winner_hit_rate`;

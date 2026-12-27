@@ -9,6 +9,8 @@ is a failure this gate has to keep catching; the "README example" cases assert t
 documented payloads in predictions/README.md stay valid.
 """
 import copy
+import json
+import pathlib
 import unittest
 from datetime import datetime, timedelta, timezone
 
@@ -1684,3 +1686,75 @@ class CryptoFundTest(unittest.TestCase):
         bad["positions"][0]["side"] = "both"
         with self.assertRaises(Invalid):
             validate("crypto_fund_drift", bad, now=NOW)
+
+
+LIVE = pathlib.Path(__file__).resolve().parents[2] / 'predictions'
+FEED_OF = {'businesses': 'business_hunter'}
+
+
+def live(name):
+    data = json.loads((LIVE / f'{name}.json').read_text())
+    return data, datetime.fromisoformat(data['generated_at'].replace('Z', '+00:00'))
+
+
+class LivePayloads(unittest.TestCase):
+    """The published files themselves, each judged at its own generated_at."""
+
+    def refused(self, name, edit):
+        data, now = live(name)
+        edit(data)
+        with self.assertRaises(Invalid):
+            validate(FEED_OF.get(name, name), data, now=now)
+
+    def accepted(self, name, edit):
+        data, now = live(name)
+        edit(data)
+        validate(FEED_OF.get(name, name), data, now=now)
+
+    def test_every_live_file_passes(self):
+        for path in sorted(LIVE.glob('*.json')):
+            with self.subTest(path.stem):
+                data, now = live(path.stem)
+                validate(FEED_OF.get(path.stem, path.stem), data, now=now)
+
+    def test_fund_sharpe_interval(self):
+        for fund in ('crypto_fund_carry', 'crypto_fund_drift'):
+            self.accepted(fund, lambda d: d['risk'].pop('sharpe_ci95'))
+            self.refused(fund, lambda d: d['risk'].update(sharpe_ci95=[1.0]))
+            self.refused(fund, lambda d: d['risk'].update(sharpe_ci95=[5.0, -5.0]))
+            self.refused(fund, lambda d: d['risk'].update(sharpe_ci95=[d['risk']['sharpe_annualized'] + 1, d['risk']['sharpe_annualized'] + 2]))
+
+    def test_kalshi_ledger_gap(self):
+        arm = lambda d: next(a for a in d['arms'] if a.get('decomposition'))['decomposition']
+        self.accepted('kalshi_mm_paper', lambda d: arm(d).pop('ledger_gap'))
+        self.refused('kalshi_mm_paper', lambda d: arm(d).update(ledger_gap='57.18'))
+
+    def test_f1_grid_baseline(self):
+        tr = lambda d: d['track_record']
+        self.accepted('f1', lambda d: (tr(d).pop('vs_grid'), [r.pop('grid_baseline') for r in tr(d)['races']]))
+        self.refused('f1', lambda d: tr(d)['vs_grid'].update(n_races=tr(d)['races_scored'] + 1))
+        self.refused('f1', lambda d: tr(d)['vs_grid'].update(baseline_winner_hit_rate=1.5))
+        self.refused('f1', lambda d: tr(d)['vs_grid'].update(baseline_podium_hits=99))
+        self.refused('f1', lambda d: tr(d)['vs_grid'].pop('spearman_diff_t'))
+        self.refused('f1', lambda d: tr(d)['races'][0]['grid_baseline'].update(podium_hits=4))
+
+    def test_contracts_office_awards_and_fit_reasons(self):
+        lane = lambda d: next(x for x in d['lanes'] if x.get('office_awards'))
+        self.accepted('contracts', lambda d: ([x.pop('office_awards', None) for x in d['lanes']], [n.pop('fit_reasons') for n in d['open']]))
+        self.refused('contracts', lambda d: lane(d)['office_awards'][0].update(awardee=''))
+        self.refused('contracts', lambda d: lane(d)['office_awards'][0].update(amount='9M'))
+        self.refused('contracts', lambda d: lane(d)['office_awards'][0].update(date='22 Dec'))
+        self.refused('contracts', lambda d: lane(d)['office_awards'][0].pop('lane_solicitation'))
+        self.refused('contracts', lambda d: d['open'][0].update(fit_reasons='+40 OBSERVED lane'))
+        self.refused('contracts', lambda d: d['open'][0].update(fit=None))
+
+    def test_mlb_published_blocks(self):
+        pr = lambda d: d['published_record']
+        self.accepted('mlb', lambda d: [pr(d).pop(k) for k in ('calibration', 'vs_market', 'bet_breakdown', 'bankroll')])
+        self.refused('mlb', lambda d: pr(d)['calibration'][0].update(realized=1.2))
+        self.refused('mlb', lambda d: pr(d)['calibration'][0].update(realized_ci95=[0.6, 0.4]))
+        self.refused('mlb', lambda d: pr(d)['vs_market'].update(diff=-pr(d)['vs_market']['diff']))
+        self.refused('mlb', lambda d: pr(d)['vs_market'].pop('diff_ci95'))
+        self.refused('mlb', lambda d: pr(d)['bet_breakdown']['by_side'][0].pop('roi_ci95'))
+        self.refused('mlb', lambda d: pr(d)['bankroll'].pop('quarter_kelly'))
+        self.refused('mlb', lambda d: pr(d)['bankroll']['flat_100'].update(max_drawdown=-0.1))

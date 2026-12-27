@@ -179,7 +179,39 @@ for (const key of ['stock_levels', 'swing_book', 'mf_book', 'funding', 'nfl', 'n
         check(`feed ${key} market colour, n=${r.n}`, cls != null && (cls !== '') === want, `CI ${r.ci_low} to ${r.ci_high}, class "${cls}"`);
     }
     if (key === 'kalshi_mm_paper') {
+        // Latency rungs carry a decomposition and are not drawn, so the first arm's figure is what is checked.
+        const gap = live.arms.find(a => a.decomposition && a.decomposition.ledger_gap != null).decomposition.ledger_gap;
+        const shown = sessText.match(/Net P&amp;L \S+ ledger gap [+−-]\$([\d.]+) /);
+        check(`feed ${key} ledger gap`, shown && +shown[1] === Math.abs(gap)
+              && /Ledger gap: reported P&amp;L differs from the fills’ cash flows by this amount, a known accounting bug under review\./.test(sessText),
+              shown ? shown[0] : 'no ledger gap line');
         check(`feed ${key} sessions folded`, /<summary>\d+ earlier rows<\/summary>/.test(sessHtml), 'day rows past the tenth fold');
+    }
+    if (key === 'crypto_fund_carry' || key === 'crypto_fund_drift') {
+        const [lo, hi] = live.risk.sharpe_ci95, m = text(body).match(/Sharpe -?[\d.]+ annualised \(95% CI (-?[\d.]+) to (-?[\d.]+) on \d+ days(, not distinguishable from zero)?\)/);
+        check(`feed ${key} Sharpe interval`, m && +m[1] === lo && +m[2] === hi && !!m[3] === (lo <= 0 && hi >= 0), m ? m[0] : 'no interval');
+    }
+    if (key === 'mlb') {
+        check(`feed ${key} published record`, /Calibration of the published picks Picks rated [\d.-]+ \d+ games .*Against the market Log loss \d+ priced games .*Model minus market .*Bets by cell Edge .*Side home .*Price .*Bankroll Flat \$100 \d+ bets from \$10,000 Final \$[\d,]+ max drawdown [\d.]+% Quarter Kelly/.test(sessText),
+              (sessText.match(/Bankroll.{0,80}/) || ['no bankroll panel'])[0]);
+    }
+    if (key === 'contracts') {
+        const own = JSON.parse(read('predictions/contracts.json'));
+        const won = own.lanes.filter(l => (l.office_awards || []).length).length;
+        check(`feed ${key} office awards`, won > 0 && new RegExp(`Who the lane offices already buy from .* Awards recorded \\d .* on \\d{4}-\\d\\d-\\d\\d.* on ${won} of ${own.lanes.length} lanes`).test(sessText)
+              && sessText.includes(`fit ${own.open[0].fit}: ${text(own.open[0].fit_reasons.join(', '))}`),
+              (sessText.match(/Who the lane offices.{0,90}/) || ['no office awards panel'])[0]);
+    }
+    if (key === 'opportunities') {
+        const biz = live.sources.find(s => s.source === 'businesses');
+        check(`feed ${key} businesses source`, biz.opportunities.length > 0 && text(body).includes(`${biz.label} -- scanned`)
+              && body.includes(biz.opportunities[0].link) && text(body).includes(biz.opportunities[0].metric_display),
+              `${biz.opportunities.length} listings, first ${biz.opportunities[0].metric_display}`);
+    }
+    if (key === 'f1') {
+        const h = text(els['feed-history'].innerHTML);
+        check(`feed ${key} grid baseline`, /Starting grid: winner, podium \d+%, \d+ of \d+ Starting grid: error, rho [\d.]+ places, [\d.]+ Rho, model less grid [+-][\d.]+, t = -?[\d.]+ on \d+ races: (not )?distinguishable from zero/.test(h)
+              && /starting grid alone: podium \d\/3, mean error [\d.]+ places, rho -?[\d.]+/.test(sessText), (h.match(/model less grid.{0,60}/) || ['no baseline row'])[0]);
     }
     if (['nba', 'mlb', 'nfl'].includes(key)) {
         const h = text(els['feed-history'].innerHTML);

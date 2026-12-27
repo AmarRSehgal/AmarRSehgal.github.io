@@ -524,6 +524,9 @@ h2::before {
 .nba-pick {
     text-align: right;
     min-width: 100px;
+    /* A long line under the value must not squeeze the row's own text into a sliver. */
+    max-width: 50%;
+    padding-left: 16px;
 }
 
 .nba-pick-label {
@@ -760,6 +763,8 @@ button:focus-visible {
 
     .nba-pick {
         text-align: left;
+        max-width: none;
+        padding-left: 0;
     }
 
     .f1-grid {

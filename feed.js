@@ -748,11 +748,14 @@ function decompositionPanel(data) {
             f ? `median fill after ${f.median_age_s}s resting` : '',
             v ? `mean inventory ${v.mean_abs} of ${v.limit}, at the limit ${(v.time_at_limit * 100).toFixed(1)}% of the time` : '',
             q[a.name] == null ? '' : `quoting ${(q[a.name] * 100).toFixed(0)}% of the time`,
-        ].filter(Boolean).join(' | '), 'Net P&L', signedCents(a.pnl), tone(a.pnl));
+        ].filter(Boolean).join(' | '), 'Net P&L', signedCents(a.pnl), tone(a.pnl),
+            d.ledger_gap == null ? undefined : `ledger gap ${signedCents(d.ledger_gap)}`);
     }).join('');
     return rows ? titled('Where the P&amp;L came from', rows,
         `Adverse selection is measured ${data.arms.find(a => a.decomposition).decomposition.horizon_s} seconds after each fill; `
-        + 'the four parts sum to the net. Quoting time covers the last runner process only.') : '';
+        + 'the four parts sum to the net. Quoting time covers the last runner process only.'
+        + (data.arms.some(a => a.decomposition && a.decomposition.ledger_gap != null)
+            ? ' Ledger gap: reported P&L differs from the fills\u2019 cash flows by this amount, a known accounting bug under review.' : '')) : '';
 }
 
 function renderFundFull(data) {
@@ -787,7 +790,9 @@ function renderFundFull(data) {
         ? `would have tripped on ${ks.tripped} UTC at ${P.fundDollars(ks.equity_then)}; P&L since ${P.fundMoney(ks.pnl_since)}.`
         : 'would not have tripped.') + ' Reported only: the fund runs no stop.' : '';
     const risk = k ? `<h2 class="feed-sub">Risk</h2><div class="prediction-slate">${esc([
-        `${k.days} days`, `daily vol ${k.daily_vol_pct}%`, `Sharpe ${k.sharpe_annualized} annualised`,
+        `${k.days} days`, `daily vol ${k.daily_vol_pct}%`, `Sharpe ${k.sharpe_annualized} annualised` + (k.sharpe_ci95
+            ? ` (95% CI ${k.sharpe_ci95[0]} to ${k.sharpe_ci95[1]} on ${k.days} days`
+              + (k.sharpe_ci95[0] <= 0 && k.sharpe_ci95[1] >= 0 ? ', not distinguishable from zero)' : ')') : ''),
         `max drawdown ${k.max_drawdown_pct}%`, k.drawdown_pct == null ? '' : `now ${k.drawdown_pct}% from the peak`,
         `worst day ${k.worst_day_pct}%`].filter(Boolean).join(' | '))}</div>`
         + (stop ? `<div class="prediction-note">${esc(stop)}</div>` : '') : '';
@@ -933,6 +938,12 @@ const HISTORY = {
             ['Mean position error', `${t.mean_abs_position_error} places`],
         ];
         if (t.mean_spearman != null) rows.push(['Rank correlation', String(t.mean_spearman)]);
+        const g = t.vs_grid;
+        if (g) rows.push(
+            ['Starting grid: winner, podium', `${(g.baseline_winner_hit_rate * 100).toFixed(0)}%, ${g.baseline_podium_hits} of ${t.podium_slots}`],
+            ['Starting grid: error, rho', `${g.baseline_mean_abs_position_error} places, ${g.baseline_mean_spearman}`],
+            ['Rho, model less grid', `${g.spearman_diff >= 0 ? '+' : ''}${g.spearman_diff}, t = ${g.spearman_diff_t} on ${g.n_races} races: `
+                + (Math.abs(g.spearman_diff_t) >= 2 ? 'distinguishable from zero' : 'not distinguishable from zero')]);
         const fragile = t.races_scored < 5;
         return { rows, note: (t.basis ? `Scored from the ${t.basis}. ` : '')
             + (fragile
@@ -1275,6 +1286,8 @@ function f1Races(data) {
                        `podium ${r.podium_hits}/3`,
                        `mean error ${r.mean_abs_position_error} places`];
         if (r.spearman != null) facts.push(`rho ${r.spearman}`);
+        const g = r.grid_baseline;
+        if (g) facts.push(`starting grid alone: podium ${g.podium_hits}/3, mean error ${g.mean_abs_position_error} places, rho ${g.spearman}`);
         return {
             when: `R${r.round} ${r.race_name}`,
             facts: facts.join(' | '),
@@ -1459,6 +1472,28 @@ function whalesRecordPanel(data) {
             + `${w.survive_bonferroni} survive. The ${w.best.length} lowest p-values are shown.`) : '');
 }
 
+// mlb's published picks: calibration, the market's log loss, bet cells and staking.
+// A number is coloured only when its interval excludes the value it is compared with.
+function mlbRecordPanel(data) {
+    const p = data.published_record || {}, v = p.vs_market, b = p.bet_breakdown, k = p.bankroll;
+    const p1 = x => `${(x * 100).toFixed(1)}%`, f = x => x.toFixed(4);
+    const clear = (ci, at) => ci[0] > at ? 'confidence-high' : ci[1] < at ? 'confidence-low' : '';
+    const cells = (name, list) => (list || []).map(r => row(`${name} ${r.cell}`, `${r.n} bets | ${p1(r.hit_rate)} won`,
+        'ROI', UI.FMT.pct(r.roi), clear(r.roi_ci95, 0), `95% CI ${UI.FMT.pct(r.roi_ci95[0])} to ${UI.FMT.pct(r.roi_ci95[1])}`)).join('');
+    const stake = (name, r) => row(name, `${k.n} bets from ${P.fundDollars(k.start)}`, 'Final', P.fundDollars(r.final), '',
+        `max drawdown ${p1(r.max_drawdown)}`);
+    return (Array.isArray(p.calibration) ? titled('Calibration of the published picks', p.calibration.map(r =>
+            row(`Picks rated ${r.bucket}`, `${r.n} games | stated ${p1(r.stated)} on average`, 'Won', p1(r.realized),
+                clear(r.realized_ci95, r.stated), `95% CI ${p1(r.realized_ci95[0])} to ${p1(r.realized_ci95[1])}`)).join(''),
+            'Coloured only where the interval excludes the stated probability.') : '')
+        + (v ? titled('Against the market', row('Log loss', `${v.n} priced games | model ${f(v.model_log_loss)}, market ${f(v.market_log_loss)}, `
+            + `coin flip ${f(v.coin_flip_log_loss)}`, 'Model minus market', `${v.diff >= 0 ? '+' : '\u2212'}${f(Math.abs(v.diff))}`,
+            clear(v.diff_ci95.map(x => -x).reverse(), 0), `95% CI ${f(v.diff_ci95[0])} to ${f(v.diff_ci95[1])}`), v.basis) : '')
+        + (b ? titled('Bets by cell', cells('Edge', b.by_edge) + cells('Side', b.by_side) + cells('Price', b.by_price), b.note) : '')
+        + (k ? titled('Bankroll', stake('Flat $100', k.flat_100) + stake('Quarter Kelly', k.quarter_kelly),
+            'The same settled bets staked two ways; drawdown is peak to trough.') : '');
+}
+
 function marketPanel(data) {
     const s = data.published_record || data.track_record || {}, m = s.market, c = s.clv;
     if (!m && !c) return '';
@@ -1522,17 +1557,25 @@ function contractsPanel(d) {
     const v = d.fit_validation, soon = d.closing_soon || [];
     const held = (d.open || []).filter(n => (n.incumbents || []).length);
     const where = n => [n.office, n.group, n.set_aside || n.access].join(' | ');
+    const fit = n => n.fit_reasons ? ` | fit ${n.fit}: ${n.fit_reasons.join(', ')}` : '';
+    const won = (d.lanes || []).filter(l => (l.office_awards || []).length);
     return (v ? `<h2 class="feed-sub">${v.z > 1.96 ? 'Fit score validation' : 'The fit score is not validated'}</h2>`
             + `<div class="prediction-slate">${esc(v.verdict)}</div>`
             + (v.k == null ? '' : `<div class="prediction-note">${esc(`Precision at ${v.k}: ${v.top_k_hits} of ${v.k} `
                 + `(${UI.FMT.rate(v.precision_at_k)}) | base rate ${v.base_hits} of ${v.n} (${UI.FMT.rate(v.base_rate)}) | z = ${v.z}`)}</div>`) : '')
         + (soon.length ? titled('Closing soonest', soon.map(n => row(n.title, where(n), 'Closes', n.deadline, '',
             `${n.days_left} days left`)).join('')) : '')
-        + (held.length || d.incumbents_note ? titled('Candidate incumbents', held.map(n => row(n.title, where(n),
+        + (held.length || d.incumbents_note ? titled('Candidate incumbents', held.map(n => row(n.title, where(n) + fit(n),
             'Most recent award ended', n.incumbents[0].end_date || 'not stated', '', n.incumbents.map(a => a.awardee
                 + (a.amount == null ? '' : ` ${P.fundDollars(a.amount)}`)).join('; '))).join(''),
             'The most recently ending USAspending contracts from the same sub-agency and product code: candidates, '
-            + `not a confirmed incumbent. Matched on ${held.length} of ${d.open.length} open notices.` + (d.incumbents_note ? ` ${d.incumbents_note}` : '')) : '');
+            + `not a confirmed incumbent. Matched on ${held.length} of ${d.open.length} open notices.` + (d.incumbents_note ? ` ${d.incumbents_note}` : '')) : '')
+        + (won.length ? titled('Who the lane offices already buy from', won.map(l => row(l.lane, `${l.office} | ${l.group}`,
+            'Awards recorded', String(l.office_awards.length), '', l.office_awards.map(a => `${a.awardee} `
+                + (a.amount == null ? '' : `${P.fundDollars(a.amount)} `) + `on ${a.date}`
+                + (a.lane_solicitation ? ' (this lane)' : '')).join('; '))).join(''),
+            `Award notices from the same office and product group, up to three a lane, on ${won.length} of ${d.lanes.length} lanes. `
+            + 'An award marked "this lane" answers one of the lane\u2019s own solicitations; the rest show who else sells the office this kind of thing.') : '');
 }
 
 function excessPanel(data) {
@@ -1578,7 +1621,6 @@ function marketTrends(data) {
 const OPEN_ROWS = 10;
 
 function sessionsPanel(key, data) {
-
     const build = SESSIONS[key];
     const h = build ? build(data) : null;
     if (!h || !h.rows.length) return '';
@@ -1926,7 +1968,7 @@ async function boot() {
         // AD Capital and contracts are sections of the opportunities board; the record and
         // the history each one charts are in its own feed.
         const own = OWN_FEED[key] ? await P.getJson(OWN_FEED[key]).catch(() => null) : data;
-        const sess = calibrationPanel(data) + marketPanel(data) + reliabilityPanel(data) + disagreementPanel(data)
+        const sess = calibrationPanel(data) + mlbRecordPanel(data) + marketPanel(data) + reliabilityPanel(data) + disagreementPanel(data)
             + whalesRecordPanel(data)
             + excessPanel(own || data) + (key === 'contracts' && own ? contractsPanel(own) + trendChart(key, own) : '')
             + sessionsPanel(key, data);
