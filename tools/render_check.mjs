@@ -152,7 +152,7 @@ for (const key of ['stock_levels', 'swing_book', 'mf_book', 'funding', 'nfl', 'n
     }
     if (key === 'news') {
         const h = text(els['feed-history'].innerHTML);
-        check(`feed ${key} event study`, /up on [\d.]+% of \d+ days.*Difference, above less below [+-][\d.]+% \(95% CI .*, \d+ days\) Verdict (The interval excludes zero|Not distinguishable from zero) on \d+ days/.test(h),
+        check(`feed ${key} event study`, /up on [\d.]+% of \d+ days.*Difference, above less below [+-][\d.]+% \(95% CI .*, \d+ days\)(, t = [-\d.]+, p = [\d.]+ alone, [\d.]+ after correcting for \d+ specifications)? Verdict (The interval excludes zero|Not distinguishable from zero) on \d+ days/.test(h),
               (h.match(/Difference, above.{0,70}/) || ['no event study'])[0]);
     }
     if (key === 'polymarket_whales') {
@@ -424,6 +424,11 @@ for (const [tripped, want] of [['2026-09-20 08:00', /now -41\.2% from the peak.*
     const h = text(els['feed-history'].innerHTML);
     check('feed news out of sample', /Out of sample, 1-day horizon slope [-−]0\.02% per sentiment decile, t = -0\.8 on 40 days: not significant after correction \(\|t\| must exceed 2\.39\) Abnormal return by decile, 1-day 1: \+0\.10% \(n=22\), 10: [-−]0\.10% \(n=18\) Out-of-sample verdict No edge.*Syndicated copies dropped 31\.4% of articles/.test(h),
           (h.match(/Out of sample.{0,90}/) || ['no out-of-sample rows'])[0]);
+    const e = JSON.parse(read('predictions/news.json')).event_study;
+    check('feed news corrected p', h.includes(`, t = ${e.t}, p = ${e.p_value} alone, ${e.p_bonferroni} after correcting for ${e.specifications} specifications Verdict `)
+          && (e.p_bonferroni < 0.05 || !e.significant || /excludes zero on \d+ days, but not after correcting for the other specifications tried: not a finding/.test(h))
+          && h.includes(`${e.retitled_copies} of them re-titled`),
+          (h.match(/Difference, above less below.{0,200}/) || ['no difference row'])[0]);
 }
 
 {

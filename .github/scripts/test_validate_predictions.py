@@ -1362,6 +1362,8 @@ class RentalUnderwriting(ContractBase):
         self.ok('real_estate', self.deal())
         self.ok('real_estate', payload(REAL_ESTATE))
         self.rejects('real_estate', self.deal(hoa_source='guess'), 'assumed or listing')
+        self.ok('real_estate', self.deal(tax_source='parcel'))
+        self.rejects('real_estate', self.deal(hoa_source='parcel'), 'assumed or listing')
         self.rejects('real_estate', self.deal(rent_comps=0), 'at least one comp')
         self.rejects('real_estate', self.deal(dscr=None), 'JSON number')
         self.rejects('real_estate', self.deal(rent_sensitivity=[{'rent_change': 0.1}]), 'JSON number')
@@ -1394,6 +1396,22 @@ class UnreadBlocks(ContractBase):
                           ({'all': {'n': 0, 'mean_return_pct': 0.1, 'up_pct': 50}}, 'sample size')):
             with self.assertRaises(Invalid) as cm:
                 check_event_study({**self.STUDY, **over})
+            self.assertIn(msg, str(cm.exception))
+
+    def test_event_study_corrected_p(self):
+        horizon = lambda **h: {'out_of_sample': {'bonferroni_t': 2.39, 'verdict': 'No edge', 'horizons': [{
+            'days': 1, 'n': 1, 'slope_pct_per_decile': -0.02, 't': -0.8, 'deciles': [{'decile': 1, 'n': 1, 'mean_abnormal_pct': 0.1}], **h}]}}
+        ok = {'t': -2.13, 'p_value': 0.0332, 'p_bonferroni': 0.3987, 'specifications': 12, 'retitled_copies': 427}
+        check_event_study({**self.STUDY, **ok, **horizon(p_value=0.42, p_bonferroni=1.0)})
+        for over, msg in (({'p_bonferroni': 0.01}, 'is below its p_value'),
+                          ({'p_value': None}, 'JSON number'),
+                          ({'p_value': 1.2, 'p_bonferroni': None}, 'probability'),
+                          ({'specifications': 0}, 'at least 1'),
+                          ({'t': '-2.13'}, 'JSON number'),
+                          ({'retitled_copies': -1}, 'cannot be negative'),
+                          (horizon(p_value=0.42, p_bonferroni=0.2), 'is below its p_value')):
+            with self.assertRaises(Invalid) as cm:
+                check_event_study({**self.STUDY, **ok, **over})
             self.assertIn(msg, str(cm.exception))
 
     def test_event_study_out_of_sample(self):

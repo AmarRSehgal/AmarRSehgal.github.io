@@ -430,8 +430,8 @@ def check_deal(where, d):
             require_number(w, k, rental.get(k))
         # The page prints the source beside each cost so an assumed figure is not read as the listing's.
         for k in ('tax_source', 'hoa_source'):
-            if rental.get(k, 'assumed') not in ('assumed', 'listing'):
-                raise Invalid(f'{w}.{k}={rental[k]!r} must be assumed or listing')
+            if rental.get(k, 'assumed') not in ('assumed', 'listing') + ('parcel',) * (k == 'tax_source'):
+                raise Invalid(f'{w}.{k}={rental[k]!r} must be assumed or listing' + ' or parcel' * (k == 'tax_source'))
         for i, s in enumerate(rental.get('rent_sensitivity') or []):
             for k in ('rent_change', 'cap_rate', 'cash_on_cash', 'dscr'):
                 require_number(f'{w}.rent_sensitivity[{i}]', k, s.get(k))
@@ -1427,6 +1427,15 @@ def check_attribution(a):
         require_number(f'attribution.contribution[{i}]', 'contribution_pct', c.get('contribution_pct'))
 
 
+def check_corrected_p(where, x):
+    """The page prints the corrected p beside the raw one; a correction cannot lower it."""
+    if x.get('p_bonferroni') is not None:
+        if require_probability(where, 'p_bonferroni', x['p_bonferroni']) < require_probability(where, 'p_value', x.get('p_value')):
+            raise Invalid(f'{where}.p_bonferroni={x["p_bonferroni"]} is below its p_value={x["p_value"]}')
+    elif x.get('p_value') is not None:
+        require_probability(where, 'p_value', x['p_value'])
+
+
 def check_event_study(e):
     require_str('event_study', 'ticker', e.get('ticker'))
     for leg in ('above', 'below', 'all'):
@@ -1441,6 +1450,13 @@ def check_event_study(e):
     if e.get('significant') is not (low > 0 or high < 0):
         raise Invalid(f'event_study.significant={e.get("significant")!r} disagrees with its interval {e["diff_ci95_pct"]}')
     require_str('event_study', 'method', e.get('method'))
+    check_corrected_p('event_study', e)
+    if e.get('t') is not None:
+        require_number('event_study', 't', e['t'])
+    if e.get('p_bonferroni') is not None and require_int('event_study', 'specifications', e.get('specifications')) < 1:
+        raise Invalid(f'event_study.specifications={e["specifications"]} must be at least 1')
+    if e.get('retitled_copies') is not None and require_int('event_study', 'retitled_copies', e['retitled_copies']) < 0:
+        raise Invalid(f'event_study.retitled_copies={e["retitled_copies"]} cannot be negative')
     if e.get('duplicate_rate_pct') is not None:
         require_probability('event_study', 'duplicate_rate_pct / 100',
                             require_number('event_study', 'duplicate_rate_pct', e['duplicate_rate_pct']) / 100)
@@ -1455,6 +1471,7 @@ def check_event_study(e):
             require_int(w, 'days', h.get('days'))
             require_number(w, 'slope_pct_per_decile', h.get('slope_pct_per_decile'))
             require_number(w, 't', h.get('t'))
+            check_corrected_p(w, h)
             for j, d in enumerate(h.get('deciles') or []):
                 require_int(f'{w}.deciles[{j}]', 'decile', d.get('decile'))
                 require_number(f'{w}.deciles[{j}]', 'mean_abnormal_pct', d.get('mean_abnormal_pct'))

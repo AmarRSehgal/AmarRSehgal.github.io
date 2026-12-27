@@ -925,11 +925,14 @@ const HISTORY = {
         const e = d.event_study;
         if (!e) return null;
         const leg = g => `${e.ticker} ${signedPct(g.mean_return_pct / 100)} next day, up on ${g.up_pct}% of ${g.n} days`;
+        // The raw p beside the one corrected for every specification tried on this data.
+        const ps = x => (x.p_bonferroni == null ? '' : `, p = ${x.p_value} alone, ${x.p_bonferroni} after correcting for ${e.specifications} specifications`);
+        const fails = e.p_bonferroni >= 0.05;
         // Each day ranked against earlier days only, at several horizons held to one corrected bar.
         const o = e.out_of_sample;
         const oos = o ? o.horizons.flatMap(h => [
             [`Out of sample, ${h.days}-day horizon`, `slope ${signedPct(h.slope_pct_per_decile / 100)} per sentiment decile, `
-                + `t = ${h.t} on ${h.n} days: ` + (Math.abs(h.t) > o.bonferroni_t ? 'passes' : 'not significant after correction')
+                + `t = ${h.t} on ${h.n} days${ps(h)}: ` + (Math.abs(h.t) > o.bonferroni_t ? 'passes' : 'not significant after correction')
                 + ` (|t| must exceed ${o.bonferroni_t})`],
             [`Abnormal return by decile, ${h.days}-day`, h.deciles.map(x =>
                 `${x.decile}: ${signedPct(x.mean_abnormal_pct / 100)} (n=${x.n})`).join(', ')],
@@ -940,11 +943,13 @@ const HISTORY = {
                 ['After below-median sentiment', leg(e.below)],
                 ['All days', leg(e.all)],
                 ['Difference, above less below', `${signedPct(e.diff_pct / 100)} (95% CI ${signedPct(e.diff_ci95_pct[0] / 100)} `
-                    + `to ${signedPct(e.diff_ci95_pct[1] / 100)}, ${e.all.n} days)`],
-                ['Verdict', e.significant ? `The interval excludes zero on ${e.all.n} days: one test, not a trading rule`
+                    + `to ${signedPct(e.diff_ci95_pct[1] / 100)}, ${e.all.n} days)` + (e.t == null ? '' : `, t = ${e.t}`) + ps(e)],
+                ['Verdict', e.significant ? `The interval excludes zero on ${e.all.n} days` + (fails
+                    ? ', but not after correcting for the other specifications tried: not a finding' : ': one test, not a trading rule')
                                           : `Not distinguishable from zero on ${e.all.n} days`],
                 ...oos,
-                ...(e.duplicate_rate_pct == null ? [] : [['Syndicated copies dropped', `${e.duplicate_rate_pct}% of articles`]]),
+                ...(e.duplicate_rate_pct == null ? [] : [['Syndicated copies dropped', `${e.duplicate_rate_pct}% of articles`
+                    + (e.retitled_copies == null ? '' : `, ${e.retitled_copies.toLocaleString('en-US')} of them re-titled`)]]),
             ],
             note: e.method,
         };
