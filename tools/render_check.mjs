@@ -168,6 +168,8 @@ for (const key of ['stock_levels', 'swing_book', 'mf_book', 'funding', 'nfl', 'n
     }
     if (key === 'polymarket_whales') {
         const f = text(els['feed-facts'].innerHTML);
+        const first = live.history.find(r => r.called_profitable_rate != null).date, hist = body.slice(body.indexOf('>History<'));
+        check(`feed ${key} history axis`, hist.includes(first) && !hist.includes(live.history[0].date), `starts ${first}`);
         check(`feed ${key} coverage`, /Markets priced \d+ of \d+ expected Days scored \d+/.test(f), (f.match(/Markets priced.{0,40}/) || ['no coverage'])[0]);
     }
     if (key === 'swing_book') {
@@ -184,7 +186,7 @@ for (const key of ['stock_levels', 'swing_book', 'mf_book', 'funding', 'nfl', 'n
     const sessHtml = els['feed-sessions'].innerHTML, sessText = text(sessHtml);
     // A market row is green or red only when its interval excludes zero.
     for (const r of [(live.published_record || live.track_record || {}).market].filter(Boolean).flatMap(m => [m, ...(m.by_close_age || []).filter(x => x.n)])) {
-        const want = r.ci_low > 0 || r.ci_high < 0;
+        const want = r.n >= 30 && (r.ci_low > 0 || r.ci_high < 0);
         const cls = (sessHtml.match(new RegExp(`Model minus market</div>\\s*<div class="nba-confidence ([a-z-]*)">[^<]*</div>\\s*<div class="nba-meta">95% CI ${r.ci_low.toFixed(4)} to`)) || [])[1];
         check(`feed ${key} market colour, n=${r.n}`, cls != null && (cls !== '') === want, `CI ${r.ci_low} to ${r.ci_high}, class "${cls}"`);
     }
@@ -200,6 +202,8 @@ for (const key of ['stock_levels', 'swing_book', 'mf_book', 'funding', 'nfl', 'n
         for (const c of rs.comparisons.filter(c => c.control === 'baseline' && c.p_value != null && !/_\d+ms$/.test(c.treatment))) {
             const pair = `${c.treatment} vs ${c.control}`, survives = mc.survive_bonferroni.includes(pair);
             const at = sessHtml.indexOf(`>${pair}<`), seg = sessHtml.slice(at, sessHtml.indexOf('95% CI', at));
+            const card = body.slice(body.indexOf(`>${c.treatment}<`)).split('nba-pick-label">')[1].split('<')[0];
+            check(`feed ${key} restated card ${pair}`, card === (survives ? `${c.verdict} than control` : 'Not significant after correction'), card);
             check(`feed ${key} restated power ${pair}`, at > 0 && seg.includes(usd(c.diff)) && /confidence-(high|low)/.test(seg) === survives
                   && text(seg).includes(survives ? '| survives correction |' : c.p_value < mc.alpha ? 'does not survive correction' : 'not distinguishable from zero'),
                   `p = ${c.p_value}, survives ${survives}`);
@@ -229,8 +233,13 @@ for (const key of ['stock_levels', 'swing_book', 'mf_book', 'funding', 'nfl', 'n
         const panel = body.slice(body.indexOf('What if'), body.indexOf('Open positions')), pt = text(panel);
         const at = [w.rows[0], ...w.rows.slice(1).filter(book), ...w.rows.slice(1).filter(r => !book(r))]
             .map(r => pt.indexOf(`${r.scenario} ${r.n} trades`));
-        check(`feed ${key} what if`, at.every((x, i) => x >= 0 && (i === 0 || x > at[i - 1])) && !/confidence-(high|low)/.test(panel),
+        check(`feed ${key} what if`, at.every((x, i) => x >= 0 && (i === 0 || x > at[i - 1])) && !/confidence-(high|low)/.test(panel)
+              && pt.includes('A drawdown beyond -100% means that scenario’s equity went below zero') === w.rows.some(r => r.max_drawdown_pct < -100),
               (pt.match(/What if.{0,120}/) || ['no what-if panel'])[0]);
+    }
+    // No statistic is coloured on fewer than 30 observations, on any page.
+    for (const m of (body + sessHtml).matchAll(/nba-meta">(\d+) (games|bets|follows|days|trades|fills|calls|picks)\b[^<]*<\/div>\s*<\/div>\s*<div class="nba-pick">\s*<div class="nba-pick-label">[^<]*<\/div>\s*<div class="nba-confidence confidence-(high|low)"/g)) {
+        check(`feed ${key} colour on n=${m[1]} ${m[2]}`, +m[1] >= 30);
     }
     if (key === 'mlb') {
         check(`feed ${key} published record`, /Calibration of the published picks Picks rated [\d.-]+ \d+ games .*Against the market Log loss \d+ priced games .*Model minus market .*Bets by cell Edge .*Side home .*Price .*Bankroll Flat \$100 \d+ bets from \$10,000 Final \$[\d,]+ max drawdown [\d.]+% Quarter Kelly/.test(sessText),

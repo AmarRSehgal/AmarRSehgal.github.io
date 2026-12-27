@@ -662,8 +662,7 @@ function recordCharts(rows, labelOf, baseline, baselineLabel) {
 // them, and how the markouts move as the tilt's sensitivity is turned up.
 function skewPanel(data) {
     const cents = v => (v == null ? 'no fills yet' : `${v >= 0 ? '+' : '−'}${Math.abs(v).toFixed(2)}c`);
-    const skewRow = (when, facts, label, v) => row(when, facts, label, cents(v),
-        v == null ? '' : v >= 0 ? 'confidence-high' : 'confidence-low');
+    const skewRow = (when, facts, label, v) => row(when, facts, label, cents(v), '');
     const BOOK = { pm: 'Polymarket book', spot: 'Binance book', book_imb3: 'Kalshi book', spot_imb20: 'Binance book' };
     const lean = (data.skew_markouts || []).map(r => {
         const h = r.horizon_s || r.with.horizon_s;
@@ -725,7 +724,7 @@ function powerPanel(data) {
                     ? 'below 0.05 alone, does not survive correction' : 'not distinguishable from zero')
                 + ` | could detect ${signedCents(c.mde).slice(1)} per ${data.unit}`
                 + (c.sessions_to_detect ? ` | ${c.sessions_to_detect.toLocaleString('en-US')} more sessions to confirm a difference this size` : ''),
-            `Difference per ${data.unit}`, signedCents(c.diff), survives ? tone(c.diff) : '',
+            `Difference per ${data.unit}`, signedCents(c.diff), survives && units[c.treatment] >= 30 ? tone(c.diff) : '',
             `95% CI ${signedCents(c.ci[0])} to ${signedCents(c.ci[1])}`
                 + (rep ? ` | reported ${signedCents(rep.diff)}, p = ${rep.p_value}` : ''));
     };
@@ -756,7 +755,8 @@ function decompositionPanel(data) {
             f ? `median fill after ${f.median_age_s}s resting` : '',
             v ? `mean inventory ${v.mean_abs} of ${v.limit}, at the limit ${(v.time_at_limit * 100).toFixed(1)}% of the time` : '',
             q[a.name] == null ? '' : `quoting ${(q[a.name] * 100).toFixed(0)}% of the time`,
-        ].filter(Boolean).join(' | '), a.restated ? 'Reported P&L' : 'Net P&L', signedCents(a.pnl), a.restated ? '' : tone(a.pnl),
+        ].filter(Boolean).join(' | '), a.restated ? 'Reported P&L' : 'Net P&L', signedCents(a.pnl),
+            !a.restated && P.backed(a.units, a.pnl_per_unit_ci) ? tone(a.pnl) : '',
             d.ledger_gap == null ? undefined
                 : `ledger gap ${signedCents(d.ledger_gap)}` + (a.restated ? ` | restated ${signedCents(a.restated.pnl)}` : ''));
     }).join('');
@@ -814,7 +814,10 @@ function renderFundFull(data) {
         .map(r => row(r.scenario, `${r.n} trades | ${c2(r.net_per_trade)} net per trade | `
             + (r.t == null ? 'too few trades for a t-stat' : `t = ${r.t}`) + ` | max drawdown ${r.max_drawdown_pct}%`,
             'Final equity', P.fundDollars(r.final_equity), '')).join(''),
-        w.note.replace('cooldown_split_sample', 'the split-sample line below') + (ss ? ' Split sample: '
+        w.note.replace('cooldown_split_sample', 'the split-sample line below')
+        + (w.rows.some(r => r.max_drawdown_pct < -100) ? ' A drawdown beyond -100% means that scenario\u2019s equity went '
+            + 'below zero: the re-sum keeps trading after the money is gone, which a real account could not.' : '')
+        + (ss ? ' Split sample: '
             + (ss.chosen_hours ? `a ${ss.chosen_hours}h cooldown` : 'no cooldown') + ` did best on the first ${ss.n_first} trades`
             + (ss.removed ? `; on the next ${ss.n_second} it removes ${ss.removed}, which made ${c2(ss.removed_net_per_trade)} each`
                 + (ss.removed_t == null ? '' : ` (t = ${ss.removed_t})`)
@@ -827,7 +830,7 @@ function renderFundFull(data) {
         const survives = b.survive_bonferroni.includes(`${r.by}=${r.bucket}`);
         return row(`${r.by} ${r.bucket}`, `${r.n} trades | ${c2(r.gross)} gross per trade | t = ${r.t} | `
             + (survives ? 'survives correction' : 'does not survive correction'),
-            'Net per trade', c2(r.net), survives ? tone(r.net) : '', `95% CI ${c2(r.ci95[0])} to ${c2(r.ci95[1])}`);
+            'Net per trade', c2(r.net), survives && r.n >= 30 ? tone(r.net) : '', `95% CI ${c2(r.ci95[0])} to ${c2(r.ci95[1])}`);
     }).join(''),
         `${b.trades} trades cut into ${b.cells} buckets. Across that many tests a bucket needs |t| of `
         + `${b.bonferroni_t} or more to count, and ${b.survive_bonferroni.length || 'none'} of them `
@@ -1268,7 +1271,7 @@ function paperDaily(data) {
             when: d.date, facts,
             label: best ? `${best} vs ${control}` : 'Day',
             value: diff == null ? '--' : signedCents(diff),
-            cls: diff == null ? '' : (diff >= 0 ? 'confidence-high' : 'confidence-low'),
+            cls: '',
             sub: `${d.units[control] || 0} ${data.unit}${d.units[control] === 1 ? '' : 's'}`,
         };
     });
@@ -1379,7 +1382,7 @@ function recordRow(r, when, priced, digits) {
         facts: facts.join(' | '),
         label: r.roi == null ? 'Accuracy' : 'Return',
         value: r.roi == null ? accuracy : `${r.roi >= 0 ? '+' : ''}${(r.roi * 100).toFixed(1)}%`,
-        cls: r.roi == null ? '' : (r.roi >= 0 ? 'confidence-high' : 'confidence-low'),
+        cls: '',
         sub: `${accuracy} straight up`,
     };
 }
@@ -1446,7 +1449,7 @@ function calibrationPanel(data) {
     const whole = x => `${(x * 100).toFixed(0)}%`;
     const line = (when, facts, r) => {
         const gap = (r.won - r.stated) * 100;
-        return row(when, facts, 'Won', whole(r.won), gap >= 0 ? 'confidence-high' : 'confidence-low',
+        return row(when, facts, 'Won', whole(r.won), '',
             `${gap >= 0 ? '+' : ''}${gap.toFixed(1)} pts vs stated`);
     };
     let rows = c.buckets.map(b => line(`Picks rated ${b.bucket}`,
@@ -1475,11 +1478,10 @@ function whalesRecordPanel(data) {
     const p1 = v => `${(v * 100).toFixed(1)}%`;
     const line = (name, n, unit, r) => row(name,
         `${n} ${unit} | ${p1(r.profitable_rate)} profitable (95% CI ${p1(r.ci95[0])} to ${p1(r.ci95[1])})`,
-        'ROI', UI.FMT.pct(r.roi), tone(r.roi));
+        'ROI', UI.FMT.pct(r.roi), '');
     const b = t.baseline, c = t.copy, w = t.by_wallet;
-    // A follow is coloured only when its interval excludes zero.
     const follow = (name, r) => r ? row(name, `${r.n} follows`, 'Return per dollar', UI.FMT.pct(r.mean_return),
-        r.ci95[0] > 0 || r.ci95[1] < 0 ? tone(r.mean_return) : '',
+        P.backed(r.n, r.ci95) ? tone(r.mean_return) : '',
         `95% CI ${UI.FMT.pct(r.ci95[0])} to ${UI.FMT.pct(r.ci95[1])}`) : '';
     const cut = (label, cells) => Object.entries(cells || {}).map(([k, r]) => follow(`${label} ${k}`, r)).join('');
     return (t.verdict ? `<h2 class="feed-sub">Verdict</h2><div class="prediction-slate">${esc(t.verdict)}</div>` : '')
@@ -1496,7 +1498,7 @@ function whalesRecordPanel(data) {
         + (w && w.best.length ? titled('Wallet by wallet', w.best.map(r => row(r.wallet,
             `${r.profitable} of ${r.days} days profitable | net ${P.fundMoney(r.net_pnl)}`
             + (r.roi == null ? '' : ` | ROI ${UI.FMT.pct(r.roi)}`) + ` | p = ${r.p_value} alone`,
-            'Corrected p', r.p_bonferroni, r.p_bonferroni < 0.05 ? tone(r.net_pnl) : '',
+            'Corrected p', r.p_bonferroni, r.p_bonferroni < 0.05 && r.days >= 30 ? tone(r.net_pnl) : '',
             r.p_bonferroni < 0.05 ? 'survives correction' : 'not significant after correction')).join(''),
             `${w.wallets_examined} wallets tested against the baseline rate (one-sided exact binomial, Bonferroni over all of them); `
             + `${w.survive_bonferroni} survive. The ${w.best.length} lowest p-values are shown.`) : '');
@@ -1507,18 +1509,18 @@ function whalesRecordPanel(data) {
 function mlbRecordPanel(data) {
     const p = data.published_record || {}, v = p.vs_market, b = p.bet_breakdown, k = p.bankroll;
     const p1 = x => `${(x * 100).toFixed(1)}%`, f = x => x.toFixed(4);
-    const clear = (ci, at) => ci[0] > at ? 'confidence-high' : ci[1] < at ? 'confidence-low' : '';
+    const clear = (n, ci, at) => !P.backed(n, ci, at) ? '' : ci[0] > at ? 'confidence-high' : 'confidence-low';
     const cells = (name, list) => (list || []).map(r => row(`${name} ${r.cell}`, `${r.n} bets | ${p1(r.hit_rate)} won`,
-        'ROI', UI.FMT.pct(r.roi), clear(r.roi_ci95, 0), `95% CI ${UI.FMT.pct(r.roi_ci95[0])} to ${UI.FMT.pct(r.roi_ci95[1])}`)).join('');
+        'ROI', UI.FMT.pct(r.roi), clear(r.n, r.roi_ci95, 0), `95% CI ${UI.FMT.pct(r.roi_ci95[0])} to ${UI.FMT.pct(r.roi_ci95[1])}`)).join('');
     const stake = (name, r) => row(name, `${k.n} bets from ${P.fundDollars(k.start)}`, 'Final', P.fundDollars(r.final), '',
         `max drawdown ${p1(r.max_drawdown)}`);
     return (Array.isArray(p.calibration) ? titled('Calibration of the published picks', p.calibration.map(r =>
             row(`Picks rated ${r.bucket}`, `${r.n} games | stated ${p1(r.stated)} on average`, 'Won', p1(r.realized),
-                clear(r.realized_ci95, r.stated), `95% CI ${p1(r.realized_ci95[0])} to ${p1(r.realized_ci95[1])}`)).join(''),
-            'Coloured only where the interval excludes the stated probability.') : '')
+                clear(r.n, r.realized_ci95, r.stated), `95% CI ${p1(r.realized_ci95[0])} to ${p1(r.realized_ci95[1])}`)).join(''),
+            'Coloured only on 30 or more games where the interval excludes the stated probability.') : '')
         + (v ? titled('Against the market', row('Log loss', `${v.n} priced games | model ${f(v.model_log_loss)}, market ${f(v.market_log_loss)}, `
             + `coin flip ${f(v.coin_flip_log_loss)}`, 'Model minus market', `${v.diff >= 0 ? '+' : '\u2212'}${f(Math.abs(v.diff))}`,
-            clear(v.diff_ci95.map(x => -x).reverse(), 0), `95% CI ${f(v.diff_ci95[0])} to ${f(v.diff_ci95[1])}`), v.basis) : '')
+            clear(v.n, v.diff_ci95.map(x => -x).reverse(), 0), `95% CI ${f(v.diff_ci95[0])} to ${f(v.diff_ci95[1])}`), v.basis) : '')
         + (b ? titled('Bets by cell', cells('Edge', b.by_edge) + cells('Side', b.by_side) + cells('Price', b.by_price), b.note) : '')
         + (k ? titled('Bankroll', stake('Flat $100', k.flat_100) + stake('Quarter Kelly', k.quarter_kelly),
             'The same settled bets staked two ways; drawdown is peak to trough.') : '');
@@ -1531,7 +1533,7 @@ function marketPanel(data) {
     const loss = (name, r) => row(name, `${r.n} priced games | model ${f(r.model_log_loss)}, market ${f(r.market_log_loss)}`
         + ` | Brier ${f(r.model_brier)} vs ${f(r.market_brier)}`,
         'Model minus market', `${r.log_loss_diff >= 0 ? '+' : '−'}${f(Math.abs(r.log_loss_diff))}`,
-        r.ci_low > 0 || r.ci_high < 0 ? tone(-r.log_loss_diff) : '', `95% CI ${f(r.ci_low)} to ${f(r.ci_high)}`);
+        P.backed(r.n, [r.ci_low, r.ci_high]) ? tone(-r.log_loss_diff) : '', `95% CI ${f(r.ci_low)} to ${f(r.ci_high)}`);
     const mins = v => v < 120 ? `${v} minutes` : `${+(v / 60).toFixed(1)} hours`;
     return titled('Against the market',
         (m ? loss('Log loss', m) : '')
@@ -1541,7 +1543,7 @@ function marketPanel(data) {
         + ((m && m.by_close_age) || []).filter(r => r.n).map(r =>
             loss(`Quote within ${mins(r.within_minutes)} of kickoff`, r)).join('')
         + (c ? row('Closing line value', `${c.n} bets | ${(c.beat_close * 100).toFixed(0)}% beat the close`,
-            'Mean CLV', UI.FMT.pct(c.mean), c.ci_low > 0 || c.ci_high < 0 ? tone(c.mean) : '',
+            'Mean CLV', UI.FMT.pct(c.mean), P.backed(c.n, [c.ci_low, c.ci_high]) ? tone(c.mean) : '',
             `95% CI ${UI.FMT.pct(c.ci_low)} to ${UI.FMT.pct(c.ci_high)}`) : ''),
         [m && m.basis, c && c.basis].filter(Boolean).join(' '));
 }
@@ -1577,7 +1579,7 @@ function disagreementPanel(data) {
     return titled('Where the model disagrees with the price', d.subsets.map(s => row(s.subset,
         `${s.n} bets | won ${(s.won * 100).toFixed(0)}% | CLV ${pc(s.clv)} (${pc(s.clv_ci[0])} to ${pc(s.clv_ci[1])}) | `
         + (s.survives ? 'survives correction' : 'not significant after correction'),
-        'ROI', pc(s.roi), s.survives ? tone(s.roi) : '', `${pc(s.roi_ci[0])} to ${pc(s.roi_ci[1])}`)).join(''),
+        'ROI', pc(s.roi), s.survives && s.n >= 30 ? tone(s.roi) : '', `${pc(s.roi_ci[0])} to ${pc(s.roi_ci[1])}`)).join(''),
         `${d.n} staked picks, ${d.subsets_tried} subsets tried. Intervals: ${d.interval}. Basis: ${d.basis}.`);
 }
 
@@ -1615,7 +1617,7 @@ function excessPanel(data) {
     const s = t.published_sample;
     if (t.published || t.replay || s) {
         const line = (name, r) => r ? row(name, `${r.picks} picks | ${r.n} dates`, 'Mean excess', pts(r.mean_pct),
-            r.ci95_pct[0] > 0 || r.ci95_pct[1] < 0 ? tone(r.mean_pct) : '', `95% CI ${pts(r.ci95_pct[0])} to ${pts(r.ci95_pct[1])}`) : '';
+            P.backed(r.n, r.ci95_pct) ? tone(r.mean_pct) : '', `95% CI ${pts(r.ci95_pct[0])} to ${pts(r.ci95_pct[1])}`) : '';
         return titled('Record against the benchmark', line('Published picks', t.published)
             + (s && !t.published ? row('Published picks', `${s.picks} picks | ${s.dates} dates`, 'Matured',
                 `${s.n} of ${s.min_n}`, '', 'no rate shown yet') : '')
@@ -1624,11 +1626,10 @@ function excessPanel(data) {
     if (!Array.isArray(t.cohorts) || !t.cohorts.length) return '';
     return titled('Weekly cohorts',
         t.cohorts.map(r => row(r.date, `${r.names} names | return ${UI.FMT.pct(r.return_pct)}, `
-            + `benchmark ${UI.FMT.pct(r.benchmark_return_pct)}`, 'Excess', UI.FMT.pct(r.excess_return_pct),
-            tone(r.excess_return_pct))).join('')
+            + `benchmark ${UI.FMT.pct(r.benchmark_return_pct)}`, 'Excess', UI.FMT.pct(r.excess_return_pct), '')).join('')
         + (t.mean_excess_return_pct == null ? '' : row('All cohorts', `${t.cohorts.length} cohorts`
             + (t.cohorts_ahead == null ? '' : `, ${t.cohorts_ahead} ahead of the benchmark`), 'Mean excess',
-            UI.FMT.pct(t.mean_excess_return_pct), tone(t.mean_excess_return_pct))), t.note);
+            UI.FMT.pct(t.mean_excess_return_pct), '')), t.note);
 }
 
 // One small chart per market on a shared y scale: five markets do not fit a four-colour
@@ -1949,7 +1950,9 @@ const TREND = {
 };
 
 function trendChart(key, data) {
-    const rows = (Array.isArray(data.history) ? data.history : []).filter(r => r && typeof r.date === 'string');
+    // Days before a series existed are dropped, so the axis starts where the data does.
+    const rows = (Array.isArray(data.history) ? data.history : [])
+        .filter(r => r && typeof r.date === 'string' && TREND[key].some(([f]) => Number.isFinite(r[f])));
     const series = TREND[key].filter(([f]) => rows.some(r => Number.isFinite(r[f])))
         .map(([f, name]) => ({ name, values: rows.map(r => r[f]) }));
     if (rows.length < 2 || !series.length) return '';

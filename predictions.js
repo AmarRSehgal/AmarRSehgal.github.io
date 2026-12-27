@@ -466,7 +466,7 @@ function renderPaperAB(data) {
                 </div>
                 <div class="nba-pick">
                     <div class="nba-pick-label">${esc(label)}</div>
-                    <div class="nba-confidence ${pnl >= 0 ? 'confidence-high' : 'confidence-low'}">${esc(signedCents(pnl))}</div>
+                    <div class="nba-confidence ${!backed(a.units, per.pnl_per_unit_ci) ? '' : pnl >= 0 ? 'confidence-high' : 'confidence-low'}">${esc(signedCents(pnl))}</div>
                     ${rs ? `<div class="nba-meta">${esc(`restated | reported ${signedCents(a.pnl)}`)}</div>` : ''}
                     <div class="nba-meta">${esc((uncorrected ? `p = ${v.p_value} alone, ${mc.tests} tests | ` : '') + `${a.units} ${data.unit}s`
                         + (last && last.pnl[a.name] != null ? ` | ${last.date}: ${signedCents(last.pnl[a.name])}` : ''))}</div>
@@ -500,8 +500,7 @@ function renderLatencyCurve(data) {
         const fast = r[0], slow = r[r.length - 1];
         const gain = fast.fills || slow.fills ? fast.pnl - slow.pnl : null;
         return row(`${c.strategy} by latency`, facts, `${fast.latency_ms}ms vs ${slow.latency_ms}ms`,
-            gain == null ? '--' : signedCents(gain),
-            gain == null ? '' : (gain >= 0 ? 'confidence-high' : 'confidence-low'),
+            gain == null ? '--' : signedCents(gain), '',
             fast.units != null ? `${fast.units} ${unit}s` : '');
     }).join('');
     return `<div class="prediction-note">Latency ladder: each strategy re-run at several paper order `
@@ -582,6 +581,10 @@ function extLink(url, text) {
 const pct = v => `${(Number(v) * 100).toFixed(1)}%`;
 const signedPct = v => (v >= 0 ? '+' : '') + (Number(v) * 100).toFixed(2) + '%';
 // Cents matter at paper size: whole-dollar rounding showed +$0.33 as +$0.
+// Colour is a claim. A statistic gets it only on 30 or more observations and an interval
+// that excludes the value it is compared with; a position's or a day's own P&L is a fact.
+const backed = (n, ci, at = 0) => n >= 30 && ci != null && (ci[0] > at || ci[1] < at);
+
 const signedCents = v => (Number(v) >= 0 ? '+' : '-') + '$' + Math.abs(Number(v) || 0).toFixed(2);
 
 function formatStamp(dateStr) {
@@ -1282,7 +1285,7 @@ window.Predictions = {
     FEEDS,
     LABEL: FEED_LABEL,
     load: loadFeed, getJson,
-    esc, note, row, pct, signedPct, signedCents, paperDays,
+    esc, note, row, pct, signedPct, signedCents, paperDays, backed,
     formatStamp, formatDay, formatMoney, formatSigned, formatKickoff, fundDollars, fundMoney,
     relativeAge, parseIsoDay,
 };
