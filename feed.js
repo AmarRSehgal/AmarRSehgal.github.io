@@ -1466,7 +1466,7 @@ function marketPanel(data) {
     const loss = (name, r) => row(name, `${r.n} priced games | model ${f(r.model_log_loss)}, market ${f(r.market_log_loss)}`
         + ` | Brier ${f(r.model_brier)} vs ${f(r.market_brier)}`,
         'Model minus market', `${r.log_loss_diff >= 0 ? '+' : '−'}${f(Math.abs(r.log_loss_diff))}`,
-        tone(-r.log_loss_diff), `95% CI ${f(r.ci_low)} to ${f(r.ci_high)}`);
+        r.ci_low > 0 || r.ci_high < 0 ? tone(-r.log_loss_diff) : '', `95% CI ${f(r.ci_low)} to ${f(r.ci_high)}`);
     const mins = v => v < 120 ? `${v} minutes` : `${+(v / 60).toFixed(1)} hours`;
     return titled('Against the market',
         (m ? loss('Log loss', m) : '')
@@ -1476,7 +1476,7 @@ function marketPanel(data) {
         + ((m && m.by_close_age) || []).filter(r => r.n).map(r =>
             loss(`Quote within ${mins(r.within_minutes)} of kickoff`, r)).join('')
         + (c ? row('Closing line value', `${c.n} bets | ${(c.beat_close * 100).toFixed(0)}% beat the close`,
-            'Mean CLV', UI.FMT.pct(c.mean), tone(c.mean),
+            'Mean CLV', UI.FMT.pct(c.mean), c.ci_low > 0 || c.ci_high < 0 ? tone(c.mean) : '',
             `95% CI ${UI.FMT.pct(c.ci_low)} to ${UI.FMT.pct(c.ci_high)}`) : ''),
         [m && m.basis, c && c.basis].filter(Boolean).join(' '));
 }
@@ -1542,7 +1542,7 @@ function excessPanel(data) {
     const s = t.published_sample;
     if (t.published || t.replay || s) {
         const line = (name, r) => r ? row(name, `${r.picks} picks | ${r.n} dates`, 'Mean excess', pts(r.mean_pct),
-            tone(r.mean_pct), `95% CI ${pts(r.ci95_pct[0])} to ${pts(r.ci95_pct[1])}`) : '';
+            r.ci95_pct[0] > 0 || r.ci95_pct[1] < 0 ? tone(r.mean_pct) : '', `95% CI ${pts(r.ci95_pct[0])} to ${pts(r.ci95_pct[1])}`) : '';
         return titled('Record against the benchmark', line('Published picks', t.published)
             + (s && !t.published ? row('Published picks', `${s.picks} picks | ${s.dates} dates`, 'Matured',
                 `${s.n} of ${s.min_n}`, '', 'no rate shown yet') : '')

@@ -170,8 +170,16 @@ for (const key of ['stock_levels', 'swing_book', 'mf_book', 'funding', 'nfl', 'n
               (f.match(/Sector mix.{0,60}/) || ['no sector mix'])[0]);
         check(`feed ${key} cohorts`, /Weekly cohorts.*All cohorts \d+ cohorts, \d+ ahead of the benchmark/.test(text(els['feed-sessions'].innerHTML)), 'cohorts');
     }
+    const live = JSON.parse(read(window.Predictions.FEEDS[key].file));
+    const sessHtml = els['feed-sessions'].innerHTML, sessText = text(sessHtml);
+    // A market row is green or red only when its interval excludes zero.
+    for (const r of [(live.published_record || live.track_record || {}).market].filter(Boolean).flatMap(m => [m, ...(m.by_close_age || []).filter(x => x.n)])) {
+        const want = r.ci_low > 0 || r.ci_high < 0;
+        const cls = (sessHtml.match(new RegExp(`Model minus market</div>\\s*<div class="nba-confidence ([a-z-]*)">[^<]*</div>\\s*<div class="nba-meta">95% CI ${r.ci_low.toFixed(4)} to`)) || [])[1];
+        check(`feed ${key} market colour, n=${r.n}`, cls != null && (cls !== '') === want, `CI ${r.ci_low} to ${r.ci_high}, class "${cls}"`);
+    }
     if (key === 'kalshi_mm_paper') {
-        check(`feed ${key} sessions folded`, /<summary>\d+ earlier rows<\/summary>/.test(els['feed-sessions'].innerHTML), 'day rows past the tenth fold');
+        check(`feed ${key} sessions folded`, /<summary>\d+ earlier rows<\/summary>/.test(sessHtml), 'day rows past the tenth fold');
     }
     if (['nba', 'mlb', 'nfl'].includes(key)) {
         const h = text(els['feed-history'].innerHTML);
