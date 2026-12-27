@@ -358,10 +358,11 @@ function fundFeed(file, slug, emptyLabel) {
     };
 }
 
-// Exact dollars: the shared formatMoney rounds to $K, which at fund size turned the
-// headline into "$7K from $7K" -- true and useless.
+// Exact dollars at any size: formatMoney rounds to $K from $10K up, which at fund size
+// turned the headline into "$13K from $13K".
 function fundDollars(v) {
-    return '$' + Math.round(Number(v) || 0).toLocaleString('en-US');
+    const n = Math.round(Number(v) || 0);
+    return (n < 0 ? '-' : '') + '$' + Math.abs(n).toLocaleString('en-US');
 }
 
 function fundMoney(v) {
@@ -753,9 +754,11 @@ function formatSigned(v) {
 function formatMoney(v) {
     const n = Number(v);
     if (!isFinite(n)) return '';
-    if (Math.abs(n) >= 1e6) return `$${(n / 1e6).toFixed(2)}M`;
-    if (Math.abs(n) >= 1e3) return `$${Math.round(n / 1e3)}K`;
-    return `$${Math.round(n)}`;
+    // Exact below $10K: "$1K" for a $1,294 book hides the result.
+    const a = Math.abs(n), s = n < 0 ? '-' : '';
+    if (a >= 1e6) return `${s}$${(a / 1e6).toFixed(2)}M`;
+    if (a >= 1e4) return `${s}$${Math.round(a / 1e3)}K`;
+    return fundDollars(n);
 }
 
 function renderBusinesses(data) {
@@ -842,10 +845,8 @@ function renderTrackRecord(tr) {
 // carries its source so an assumed tax or HOA figure is not read as the listing's.
 function rentalLine(r) {
     const p1 = v => `${(v * 100).toFixed(1)}%`;
-    // formatMoney rounds to the thousand, which is most of a monthly rent.
-    const usd = v => '$' + Math.round(v).toLocaleString('en-US');
-    const cost = (name, v, source) => `${name} ${usd(v)} a year` + (source ? ` (${source})` : '');
-    return [`Rent ${usd(r.monthly_rent)} a month from ${r.rent_comps} rental comps`,
+    const cost = (name, v, source) => `${name} ${fundDollars(v)} a year` + (source ? ` (${source})` : '');
+    return [`Rent ${fundDollars(r.monthly_rent)} a month from ${r.rent_comps} rental comps`,
         `cap rate ${p1(r.cap_rate)}`, `cash-on-cash ${p1(r.cash_on_cash)}`, `DSCR ${r.dscr}x`,
         cost('taxes', r.tax_annual, r.tax_source), cost('HOA', r.hoa_annual, r.hoa_source),
         ...(r.rent_sensitivity || []).map(s => `rent ${signedPct(s.rent_change)}: cash-on-cash ${p1(s.cash_on_cash)}, DSCR ${s.dscr}x`),

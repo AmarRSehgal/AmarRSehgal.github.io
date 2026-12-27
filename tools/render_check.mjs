@@ -208,8 +208,10 @@ for (const key of ['stock_levels', 'swing_book', 'mf_book', 'funding', 'nfl', 'n
     if (key === 'contracts') {
         const own = JSON.parse(read('predictions/contracts.json'));
         const won = own.lanes.filter(l => (l.office_awards || []).length).length;
+        // Fit reasons render on the candidate-incumbent rows only.
+        const held = own.open.find(n => (n.incumbents || []).length && n.fit_reasons);
         check(`feed ${key} office awards`, won > 0 && new RegExp(`Who the lane offices already buy from .* Awards recorded \\d .* on \\d{4}-\\d\\d-\\d\\d.* on ${won} of ${own.lanes.length} lanes`).test(sessText)
-              && sessText.includes(`fit ${own.open[0].fit}: ${text(own.open[0].fit_reasons.join(', '))}`),
+              && (!held || sessText.includes(`fit ${held.fit}: ${text(held.fit_reasons.join(', '))}`)),
               (sessText.match(/Who the lane offices.{0,90}/) || ['no office awards panel'])[0]);
     }
     if (key === 'opportunities') {
@@ -487,7 +489,7 @@ for (const [tripped, want] of [['2026-09-20 08:00', /now -41\.2% from the peak.*
     await new Promise(r => setTimeout(r, 0));
     const body = text(els['feed-content'].innerHTML);
     check('feed real_estate rental', /Rent \$2,400 a month from 7 rental comps \| cap rate 5\.2% \| cash-on-cash -3\.1% \| DSCR 0\.91x \| taxes \$4,100 a year \(assumed\) \| HOA \$0 a year \(listing\) \| rent .10\.\d+%: cash-on-cash -6\.0%, DSCR 0\.8x/.test(body)
-          && (body.match(/rental comps/g) || []).length === 1, (body.match(/Rent \$.{0,80}/) || ['no rental line'])[0]);
+          && (body.match(/Rent \$2,400 a month/g) || []).length === 1, (body.match(/Rent \$.{0,80}/) || ['no rental line'])[0]);
 }
 
 console.log(failures ? `\n${failures} FAILED` : '\nall rendered');

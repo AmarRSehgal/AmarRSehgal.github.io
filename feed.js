@@ -766,9 +766,8 @@ function decompositionPanel(data) {
 }
 
 function renderFundFull(data) {
-    const facts = [`${P.fundDollars(data.equity)} from ${P.fundDollars(data.starting_equity)} (${signedPct(data.return_pct)})`,
-                   `${P.fundMoney(data.realized_pnl)} realized`, `${P.fundMoney(data.unrealized_pnl)} open`,
-                   `${P.fundDollars(data.fees)} fees`];
+    // Equity, realized and open already lead the page in the slate; this line adds the split.
+    const facts = [`${P.fundDollars(data.fees)} fees`];
     ['funding', 'price', 'basis'].forEach(k => {
         if (data[k + '_pnl'] != null) facts.push(`${P.fundMoney(data[k + '_pnl'])} ${k}`);
     });
@@ -1862,15 +1861,15 @@ const FACTS = {
                          ['Next snapshot due', d.next_snapshot_due],
                          ['Universe size', d.universe_size],
                          ['Passed the screen', d.screened],
-                         ['Published', len(d.ideas)],
+                         ['Names shown', len(d.ideas)],
                          ['Sector mix', d.sectors && Object.entries(d.sectors).map(([s, n]) => `${s} ${n}`).join(', ')],
                          ['List changes', d.changes && `since ${d.changes.since}: in ${d.changes.entered.join(', ') || 'none'}; `
                              + `out ${d.changes.left.join(', ') || 'none'}`]],
     business_hunter: d => [['Screened', d.screened], ['Scored', d.scored],
                            ['Refused', d.refused], ['Below band', d.flagged],
-                           ['Published', len(d.businesses)]],
+                           ['Listings shown', len(d.businesses)]],
     real_estate: d => [['Markets', (d.markets || []).join(', ')],
-                       ['Published', len(d.deals)],
+                       ['Listings shown', len(d.deals)],
                        ['Outcomes resolved', d.track_record ? d.track_record.resolved : null]],
     funding: d => [['Status', d.status], ['Scans held', d.scans_seen],
                    ['Minimum hits to publish', d.min_hits],
