@@ -924,11 +924,35 @@ Each item: what / why / how / done when. The 2026-12-25 audit compared every key
 - **Parcel tax source has no wording.** The validator accepts `rental.tax_source` =
   `"parcel"` and `rentalLine` prints it as "(parcel)". How: once real_estate publishes it,
   print "(county parcel record)" or the producer's own label. Done when a live deal shows it.
-- **Phone page heights were not measured.** Positions and closes fold past ten rows
-  (`foldRows` in `feed.js`) and the phase rule is printed once, but the 2026-12-26 capture
-  uses a fixed-height frame, so the under-6,000px / under-8,000px targets were judged by
-  eye. How: have the capture wrapper print the frame document's `scrollHeight`. Done when
-  each feed's height at 390px is recorded and none exceeds 8,000px.
+- **Phone pages are too long.** Measured at 390px on 2026-12-27 (content height in px):
+  home and pm_btc_paper over 13,890 (the capture frame cuts them), kalshi_mm_paper 13,085,
+  nfl 11,938, nba 11,734, polymarket_whales 11,606, crypto_fund_drift 11,020, opportunities
+  10,435, real_estate 9,432, crypto_fund_carry 9,367, mlb 8,866, magic_formula 8,652; the
+  other nine are under 8,000. How: fold the paper arm cards past the control and tested arms,
+  the whales wallet list and the game list past ten rows with `foldRows` in `feed.js`, and
+  raise the capture frame above 13,900px so home and pm_btc are read to the end. Done when
+  no feed exceeds 8,000px.
+- **Whales verdict sits under twenty wallet rows.** "No edge found" is the page's result and
+  `whalesRecordPanel` prints it in the sessions block, after the wallet list and History.
+  How: render `track_record.verdict` at the top of `FULL.polymarket_whales`. Done when it is
+  the first thing on the page at both widths.
+- **Chips are toned by text, not by a test.** `chipify` in `ui.js` tones a chip by the sign
+  of its first number and now skips per-trade means, anything quoting t or a CI, and
+  sentences; it cannot see n, so the carry fund's Sharpe (CI excludes zero on 34 days) is
+  untoned too. How: build chips from `{text, tone}` pairs in `feed.js` and tone with
+  `Predictions.backed`. Done when `STAT` is gone from `ui.js`.
+- **Whales copy cuts are coloured on uncorrected intervals.** `copy.by_price` and
+  `copy.by_secs` are nine cuts, each toned when its own 95% CI excludes zero on 30+ follows
+  (live: "Time left 61-150s" -21.6%). How: the producer publishes a corrected interval or a
+  `survives` flag per cut, as nba `disagreement` does. Done when a cut is toned only on it.
+- **Owner decision: colour on single facts.** Since 2026-12-27 statistics are toned only on
+  n >= 30 with a supporting interval (`Predictions.backed`); a position's, closed trade's or
+  day's own P&L, a graded pick and the confidence tiers keep their colour as facts. Decide
+  whether those go neutral too.
+- **Contracts note prints a raw exception.** `incumbents_note` carried "USAspending lookup
+  failed: <urlopen error [Errno 60] Operation timed out>" on 2026-12-27. How: sam-contracts
+  publishes a plain reason ("USAspending timed out") and the validator refuses "<urlopen".
+  Done when no page prints an exception repr.
 - **Phone chart ticks sit inside the plot.** Below 560px `style.css` raises `.ich-tick` to
   28 viewBox units (about 10px on screen) and moves the y labels inside the plot above
   their grid lines, where a line can cross them. How: pass a narrower `size` to `UI.chart`

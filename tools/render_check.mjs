@@ -173,6 +173,8 @@ for (const key of ['stock_levels', 'swing_book', 'mf_book', 'funding', 'nfl', 'n
         check(`feed ${key} coverage`, /Markets priced \d+ of \d+ expected Days scored \d+/.test(f), (f.match(/Markets priced.{0,40}/) || ['no coverage'])[0]);
     }
     if (key === 'swing_book') {
+        // A long label beside a long value wrapped one character a line on a phone.
+        check(`feed ${key} long fact`, els['feed-history'].innerHTML.includes('feed-fact-long"><dt>Walk-forward windows ahead of the benchmark'), 'value under its label');
         const h = text(els['feed-history'].innerHTML);
         check(`feed ${key} walk-forward`, /Backtest Sharpe [\d.-]+ against [\d.-]+ for the benchmark Walk-forward windows ahead of the benchmark \d+ of \d+ \(mean edge [+-][\d.]+% per window\)/.test(h),
               (h.match(/Walk-forward.{0,70}/) || ['no walk-forward row'])[0]);

@@ -183,13 +183,16 @@
 
     // ---- slate chips: "a | b | c" fact lines become scannable chips ----
     const SIGNED = /(^|[\s(])([+−-])\$?\d/;
+    // A per-trade mean or anything quoting a t-stat or interval is a statistic, and a sentence
+    // holds several numbers: neither is toned by the sign of the first one.
+    const STAT = /per trade|t = |95% CI|.{60}/;
     function chipify(root) {
         root.querySelectorAll('.prediction-slate:not(.chips)').forEach(el => {
             if (el.children.length) return;
             const parts = el.textContent.split(' | ').map(s => s.trim()).filter(Boolean);
             el.classList.add('chips');
             el.replaceChildren(...parts.map(t => {
-                const s = document.createElement('span'), m = t.match(SIGNED);
+                const s = document.createElement('span'), m = !STAT.test(t) && t.match(SIGNED);
                 s.className = 'chip' + (m ? (m[2] === '+' ? ' pos' : ' neg') : '');
                 s.textContent = t;
                 return s;

@@ -1484,7 +1484,7 @@ function whalesRecordPanel(data) {
         P.backed(r.n, r.ci95) ? tone(r.mean_return) : '',
         `95% CI ${UI.FMT.pct(r.ci95[0])} to ${UI.FMT.pct(r.ci95[1])}`) : '';
     const cut = (label, cells) => Object.entries(cells || {}).map(([k, r]) => follow(`${label} ${k}`, r)).join('');
-    return (t.verdict ? `<h2 class="feed-sub">Verdict</h2><div class="prediction-slate">${esc(t.verdict)}</div>` : '')
+    return (t.verdict ? `<h2 class="feed-sub">Verdict</h2><div class="prediction-note">${esc(t.verdict)}</div>` : '')
         + titled('Next-day record',
             t.by_edge.map(r => line(r.edge, r.calls, 'calls', r)).join('')
             + (b ? line('Baseline: every active wallet', b.wallet_days, 'wallet-days', b) : ''), t.basis)
@@ -1592,7 +1592,7 @@ function contractsPanel(d) {
     const fit = n => n.fit_reasons ? ` | fit ${n.fit}: ${n.fit_reasons.join(', ')}` : '';
     const won = (d.lanes || []).filter(l => (l.office_awards || []).length);
     return (v ? `<h2 class="feed-sub">${v.z > 1.96 ? 'Fit score validation' : 'The fit score is not validated'}</h2>`
-            + `<div class="prediction-slate">${esc(v.verdict)}</div>`
+            + `<div class="prediction-note">${esc(v.verdict)}</div>`
             + (v.k == null ? '' : `<div class="prediction-note">${esc(`Precision at ${v.k}: ${v.top_k_hits} of ${v.k} `
                 + `(${UI.FMT.rate(v.precision_at_k)}) | base rate ${v.base_hits} of ${v.n} (${UI.FMT.rate(v.base_rate)}) | z = ${v.z}`)}</div>`) : '')
         + (soon.length ? titled('Closing soonest', soon.map(n => row(n.title, where(n), 'Closes', n.deadline, '',
@@ -1682,7 +1682,7 @@ function historyPanel(key, data) {
         return `<h3>Measured history</h3><p class="feed-norecord">${esc(why)}</p>`;
     }
     const body = h.rows.map(([k, v]) =>
-        `<div class="feed-fact${String(v).length > 40 ? ' feed-fact-long' : ''}"><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('');
+        `<div class="feed-fact${String(v).length > 40 || (k + v).length > 60 ? ' feed-fact-long' : ''}"><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('');
     return `<h3>Measured history</h3>`
         + (body ? `<dl class="feed-facts">${body}</dl>` : '')
         + `<p class="feed-norecord">${esc(h.note)}</p>`;
@@ -1693,6 +1693,8 @@ function historyPanel(key, data) {
 // already checks it against the score, and two places deciding it is two places to
 // disagree.
 function renderGamesWithResults(data) {
+    // Before the books post prices every game is unpriced: said once, not on each row.
+    const unpriced = data.games.length > 0 && data.games.every(g => g.bet && g.bet.status === 'unpriced');
     const rows = data.games.map(g => {
         const r = g.result;
         const conf = Number(g.confidence);
@@ -1708,7 +1710,7 @@ function renderGamesWithResults(data) {
         } else if (g.kickoff) {
             meta.push(P.formatKickoff(g.kickoff));
         }
-        const bet = betLine(g);
+        const bet = unpriced ? null : betLine(g);
         const mark = r
             ? `<span class="game-mark ${r.correct ? 'game-hit' : 'game-miss'}">`
               + `${r.correct ? 'correct' : 'wrong'}</span>`
@@ -1739,7 +1741,8 @@ function renderGamesWithResults(data) {
         ? `<div class="prediction-slate">${hits} of ${played.length} played so far this `
           + `slate</div>`
         : '';
-    return head + betSummary(data.games) + rows;
+    return head + (unpriced ? '<div class="prediction-note">No bets yet: no preferred-book price on any game of this slate.</div>'
+        : betSummary(data.games)) + rows;
 }
 
 // The bet the value rule takes on a game -- the same rule the track record settles by,
