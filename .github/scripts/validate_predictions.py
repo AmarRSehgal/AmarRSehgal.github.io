@@ -1204,6 +1204,34 @@ def check_fund_extras(data):
             if abs(t_of.get(name, 0.0)) < bar:
                 raise Invalid(f'edge_by_bucket: {name!r} is listed as surviving Bonferroni '
                               f'but its |t| is below {bar}')
+    cf = data.get('counterfactuals')
+    if cf is not None:
+        require_str('counterfactuals', 'note', cf.get('note'))
+        if not isinstance(cf.get('rows'), list) or not cf['rows']:
+            raise Invalid('counterfactuals.rows must be a non-empty list')
+        for i, r in enumerate(cf['rows']):
+            where = f'counterfactuals.rows[{i}]'
+            require_str(where, 'scenario', r.get('scenario'))
+            if require_int(where, 'n', r.get('n')) < 1:
+                raise Invalid(f'{where}.n={r["n"]} has no trades')
+            for k in ('final_equity', 'net_per_trade'):
+                require_number(where, k, r.get(k))
+            if r.get('t') is not None:
+                require_number(where, 't', r['t'])
+            if require_number(where, 'max_drawdown_pct', r.get('max_drawdown_pct')) > 0:
+                raise Invalid(f'{where}.max_drawdown_pct={r["max_drawdown_pct"]} cannot be positive')
+        ss = cf.get('cooldown_split_sample')
+        if not isinstance(ss, dict):
+            raise Invalid('counterfactuals.cooldown_split_sample must be an object')
+        for k in ('n_first', 'n_second', 'removed'):
+            require_int('counterfactuals.cooldown_split_sample', k, ss.get(k))
+        for k in ('chosen_hours', 'second_net', 'second_net_with_rule'):
+            require_number('counterfactuals.cooldown_split_sample', k, ss.get(k))
+        for k in ('removed_net_per_trade', 'removed_t'):
+            if ss.get(k) is not None:
+                require_number('counterfactuals.cooldown_split_sample', k, ss[k])
+        if ss['removed'] and ss.get('removed_net_per_trade') is None:
+            raise Invalid('counterfactuals.cooldown_split_sample removes trades but gives no net per trade')
     risk = data.get('risk') or {}
     if risk.get('drawdown_pct') is not None and require_number('risk', 'drawdown_pct', risk['drawdown_pct']) > 0:
         raise Invalid(f'risk.drawdown_pct={risk["drawdown_pct"]} is above zero: equity cannot sit above its own peak')

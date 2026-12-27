@@ -278,6 +278,25 @@ for (const [survive, want] of [[[], /Not significant after correction [+-]\$[\d.
           (t.match(want) || ['wrong label'])[0]);
 }
 
+// The what-if table, on a payload shaped like counterfactual.py's: not in the live file yet.
+{
+    const r = (scenario, final_equity, t) => ({ scenario, n: 400, final_equity, net_per_trade: -1.25, t, max_drawdown_pct: -12.5 });
+    const els = freshDom('?feed=crypto_fund_drift', { counterfactuals: {
+        note: 'Closed trades re-summed under rules the fund does not run; cooldown_split_sample is the out-of-sample check.',
+        rows: [r('actual', 6500, -1.9), r('cooldown 1h after a stop', 6600, -1.7), r('book cost 26.6 bps round trip', 5100, null)],
+        cooldown_split_sample: { chosen_hours: 4, n_first: 200, n_second: 200, second_net: -250.5, second_net_with_rule: -200.25,
+                                 removed: 12, removed_net_per_trade: -4.19, removed_t: -1.3 } } });
+    (0, eval)(predictionsSrc);
+    (0, eval)(uiSrc);
+    (0, eval)(feedSrc);
+    await new Promise(r => setTimeout(r, 0));
+    const html = els['feed-content'].innerHTML, t = text(html), panel = html.slice(html.indexOf('What if'), html.indexOf('Open positions'));
+    check('feed crypto_fund_drift what if',
+          /Risk .* What if actual 400 trades \| -\$1\.25 net per trade \| t = -1\.9 \| max drawdown -12\.5% Final equity \$6,500 book cost 26\.6 bps round trip 400 trades \| -\$1\.25 net per trade \| too few trades for a t-stat .* cooldown 1h after a stop .*Closed trades re-summed under rules the fund does not run; the split-sample line below is the out-of-sample check\. Split sample: a 4h cooldown did best on the first 200 trades; on the next 200 it removes 12, which made -\$4\.19 each \(t = -1\.3\), moving that half from -\$251 to -\$200\./.test(t)
+          && !/confidence-(high|low)/.test(panel),
+          (t.match(/What if.{0,120}/) || ['no what-if panel'])[0]);
+}
+
 // The restatement, on a payload shaped like ab_report.py's: the live file does not carry it yet.
 {
     const live = JSON.parse(read('predictions/kalshi_mm_paper.json'));

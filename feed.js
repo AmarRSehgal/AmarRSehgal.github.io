@@ -803,6 +803,20 @@ function renderFundFull(data) {
         `max drawdown ${k.max_drawdown_pct}%`, k.drawdown_pct == null ? '' : `now ${k.drawdown_pct}% from the peak`,
         `worst day ${k.worst_day_pct}%`].filter(Boolean).join(' | '))}</div>`
         + (stop ? `<div class="prediction-note">${esc(stop)}</div>` : '') : '';
+    // Closed trades re-summed under other rules. Nothing is toned: a re-sum is not a result.
+    // The book-cost rows lead after the actual one because they decide whether any edge survives.
+    const w = data.counterfactuals, ss = w && w.cooldown_split_sample;
+    const book = r => /^book cost/.test(r.scenario);
+    const whatIf = w ? titled('What if', [w.rows[0]].concat(w.rows.slice(1).filter(book), w.rows.slice(1).filter(r => !book(r)))
+        .map(r => row(r.scenario, `${r.n} trades | ${c2(r.net_per_trade)} net per trade | `
+            + (r.t == null ? 'too few trades for a t-stat' : `t = ${r.t}`) + ` | max drawdown ${r.max_drawdown_pct}%`,
+            'Final equity', P.fundDollars(r.final_equity), '')).join(''),
+        w.note.replace('cooldown_split_sample', 'the split-sample line below') + (ss ? ' Split sample: '
+            + (ss.chosen_hours ? `a ${ss.chosen_hours}h cooldown` : 'no cooldown') + ` did best on the first ${ss.n_first} trades`
+            + (ss.removed ? `; on the next ${ss.n_second} it removes ${ss.removed}, which made ${c2(ss.removed_net_per_trade)} each`
+                + (ss.removed_t == null ? '' : ` (t = ${ss.removed_t})`)
+                + `, moving that half from ${P.fundMoney(ss.second_net)} to ${P.fundMoney(ss.second_net_with_rule)}.`
+                : `; on the next ${ss.n_second} it removes none.`) : '')) : '';
     // The same per-trade test cut by symbol, side and hour. Cutting a null result into
     // enough buckets always turns up a few |t| > 2, so each is held to the Bonferroni bar.
     const b = data.edge_by_bucket;
@@ -825,7 +839,7 @@ function renderFundFull(data) {
             + `${P.fundDollars(f.forecast)} forecast (${(f.capture * 100).toFixed(1)}% captured)` : '',
     ].filter(Boolean).join(' | '))}</div>` : '';
     return equityChart(data)
-        + `<div class="prediction-slate">${esc(facts.join(' | '))}</div>` + edge + buckets + risk + exposure
+        + `<div class="prediction-slate">${esc(facts.join(' | '))}</div>` + edge + buckets + risk + whatIf + exposure
         + `<h2 class="feed-sub">Open positions</h2>`
         + (data.positions.length ? P.FEEDS['crypto_fund_' + data.fund].render(data)
                                  : `<p class="prediction-none">${esc(P.FEEDS['crypto_fund_' + data.fund].emptyLabel)}</p>`)

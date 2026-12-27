@@ -1641,6 +1641,11 @@ class CryptoFundTest(unittest.TestCase):
                                     {"by": "side", "bucket": "short", "n": 40, "gross": 1.0, "net": 0.1, "t": 0.2, "ci95": [-2.0, 2.2]}]},
         "exposure": {"gross_notional": 2000.0, "largest_position_pct": 14.1, "venue_limit": 1000.0},
         "funding_forecast": {"since": "2026-09-08", "forecast": 10.0, "settled": 2.0, "capture": 0.2},
+        "counterfactuals": {"note": "Closed trades re-summed.", "rows": [
+            {"scenario": "actual", "n": 90, "final_equity": 6800.0, "net_per_trade": -2.2, "t": -1.1, "max_drawdown_pct": -9.5},
+            {"scenario": "kill switch at 20% drawdown, no re-arm", "n": 1, "final_equity": 6990.0, "net_per_trade": -10.0, "t": None, "max_drawdown_pct": -0.14}],
+            "cooldown_split_sample": {"chosen_hours": 4, "n_first": 45, "n_second": 45, "second_net": -80.0,
+                                      "second_net_with_rule": -60.0, "removed": 5, "removed_net_per_trade": -4.0, "removed_t": -0.9}},
     }
 
     def _extras(self, block, **over):
@@ -1650,7 +1655,7 @@ class CryptoFundTest(unittest.TestCase):
 
     def test_extra_blocks_pass_and_null_ones_are_absent(self):
         validate("crypto_fund_drift", self._payload(**self.EXTRAS), now=NOW)
-        validate("crypto_fund_drift", self._payload(funding_forecast=None, benchmark=None), now=NOW)
+        validate("crypto_fund_drift", self._payload(funding_forecast=None, benchmark=None, counterfactuals=None), now=NOW)
 
     def test_malformed_extra_blocks_are_refused(self):
         row = dict(self.EXTRAS["edge_by_bucket"]["rows"][0])
@@ -1661,6 +1666,13 @@ class CryptoFundTest(unittest.TestCase):
                     self._extras("edge_by_bucket", rows=[{**row, "n": 1}]),
                     self._extras("edge_by_bucket", rows=[{**row, "ci95": [5.0, 1.0]}]),
                     self._extras("exposure", gross_notional=None),
+                    self._extras("counterfactuals", note=None),
+                    self._extras("counterfactuals", rows=[]),
+                    self._extras("counterfactuals", rows=[{**self.EXTRAS["counterfactuals"]["rows"][0], "max_drawdown_pct": 9.5}]),
+                    self._extras("counterfactuals", rows=[{**self.EXTRAS["counterfactuals"]["rows"][0], "n": 0}]),
+                    self._extras("counterfactuals", cooldown_split_sample=None),
+                    self._extras("counterfactuals", cooldown_split_sample={
+                        **self.EXTRAS["counterfactuals"]["cooldown_split_sample"], "removed_net_per_trade": None}),
                     self._extras("funding_forecast", settled="2")):
             with self.assertRaises(Invalid):
                 validate("crypto_fund_drift", bad, now=NOW)
