@@ -943,8 +943,9 @@ Each item: what / why / how / done when. The 2026-12-25 audit compared every key
   `reliability` / `disagreement`, whales `verdict` / `copy` / `by_wallet`, fund
   `risk.kill_switch`, contracts `closing_soon` / `fit_validation` / `incumbents`, news
   `out_of_sample`, swing `attribution`, ad_capital `published_sample`, businesses
-  `dscr_by_rate`, real_estate `rental`, stock_levels `tca.by_size` and drift
-  `counterfactuals` (live since 2026-12-27, read at both widths) are still there. How:
+  `dscr_by_rate`, real_estate `rental` and stock_levels `tca.by_size` are still there
+  (drift `counterfactuals` is asserted live since 2026-12-27; its patch stays for the null-t
+  row the live file lacks). How:
   for each, assert on the live file the way the 2026-12-26 blocks do (`live` in the detail
   loop) and delete the patch unless it exercises a branch the live file cannot (the
   not-tripped stop, a failed incumbents lookup). Done when no patched block duplicates a

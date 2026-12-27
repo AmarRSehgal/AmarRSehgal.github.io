@@ -201,6 +201,15 @@ for (const key of ['stock_levels', 'swing_book', 'mf_book', 'funding', 'nfl', 'n
         const [lo, hi] = live.risk.sharpe_ci95, m = text(body).match(/Sharpe -?[\d.]+ annualised \(95% CI (-?[\d.]+) to (-?[\d.]+) on \d+ days(, not distinguishable from zero)?\)/);
         check(`feed ${key} Sharpe interval`, m && +m[1] === lo && +m[2] === hi && !!m[3] === (lo <= 0 && hi >= 0), m ? m[0] : 'no interval');
     }
+    if (key === 'crypto_fund_drift') {
+        // Rows in order: actual, then the book-cost rows, then the rest; a re-sum is never toned.
+        const w = live.counterfactuals, book = r => /^book cost/.test(r.scenario);
+        const panel = body.slice(body.indexOf('What if'), body.indexOf('Open positions')), pt = text(panel);
+        const at = [w.rows[0], ...w.rows.slice(1).filter(book), ...w.rows.slice(1).filter(r => !book(r))]
+            .map(r => pt.indexOf(`${r.scenario} ${r.n} trades`));
+        check(`feed ${key} what if`, at.every((x, i) => x >= 0 && (i === 0 || x > at[i - 1])) && !/confidence-(high|low)/.test(panel),
+              (pt.match(/What if.{0,120}/) || ['no what-if panel'])[0]);
+    }
     if (key === 'mlb') {
         check(`feed ${key} published record`, /Calibration of the published picks Picks rated [\d.-]+ \d+ games .*Against the market Log loss \d+ priced games .*Model minus market .*Bets by cell Edge .*Side home .*Price .*Bankroll Flat \$100 \d+ bets from \$10,000 Final \$[\d,]+ max drawdown [\d.]+% Quarter Kelly/.test(sessText),
               (sessText.match(/Bankroll.{0,80}/) || ['no bankroll panel'])[0]);
@@ -290,7 +299,7 @@ for (const [survive, want] of [[[], /Not significant after correction [+-]\$[\d.
           (t.match(want) || ['wrong label'])[0]);
 }
 
-// The what-if table, on a payload shaped like counterfactual.py's: not in the live file yet.
+// The what-if table's null-t row and a split sample that removes trades: branches the live file lacks.
 {
     const r = (scenario, final_equity, t) => ({ scenario, n: 400, final_equity, net_per_trade: -1.25, t, max_drawdown_pct: -12.5 });
     const els = freshDom('?feed=crypto_fund_drift', { counterfactuals: {
