@@ -952,6 +952,12 @@ Each item: what / why / how / done when. The 2026-12-25 audit compared every key
   recent close (carry: 14 and 24 rows); only the day rows fold (`OPEN_ROWS` in
   `sessionsPanel`). How: the same `<details>` after ten rows in `renderFundFull` and in the
   fund renderers in `predictions.js`. Done when the carry page is under 6,000px at 390px.
+- **Paper A/B and book pages are walls on a phone.** Seen at 390px on 2026-12-26:
+  `pm_btc_paper` prints 13 arm cards that each repeat the same phase-3 sentence
+  (`renderPaperAB`), and `stock_levels` lists all 81 open positions. How: print the shared
+  phase sentence once above the cards and strip it from each arm's description; fold
+  positions past ten in the book renderer in `predictions.js`. Done when both pages are
+  under 8,000px at 390px.
 - **Kalshi ledger gap line is temporary.** `decompositionPanel` prints
   `decomposition.ledger_gap` and a note calling it a known accounting bug under review.
   How: when prediction-mm fixes the ledger, the producer drops the field and the line and
