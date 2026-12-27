@@ -170,6 +170,9 @@ for (const key of ['stock_levels', 'swing_book', 'mf_book', 'funding', 'nfl', 'n
               (f.match(/Sector mix.{0,60}/) || ['no sector mix'])[0]);
         check(`feed ${key} cohorts`, /Weekly cohorts.*All cohorts \d+ cohorts, \d+ ahead of the benchmark/.test(text(els['feed-sessions'].innerHTML)), 'cohorts');
     }
+    if (key === 'kalshi_mm_paper') {
+        check(`feed ${key} sessions folded`, /<summary>\d+ earlier rows<\/summary>/.test(els['feed-sessions'].innerHTML), 'day rows past the tenth fold');
+    }
     if (['nba', 'mlb', 'nfl'].includes(key)) {
         const h = text(els['feed-history'].innerHTML);
         check(`feed ${key} ROI interval`, /% ROI, 95% CI -?[\d.]+% to -?[\d.]+% on \d+ bets/.test(h),

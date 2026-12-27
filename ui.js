@@ -53,7 +53,9 @@
         lo -= pad; hi += pad;
         const x = i => L + i * (W - L - R) / (n - 1);
         const y = v => T + (hi - v) * (H - T - B) / (hi - lo);
-        const ticks = [hi - pad, (hi + lo) / 2, lo + pad].concat(lo < 0 && hi > 0 ? [0] : []);
+        // A tick that would print on top of the zero line's label gives way to it.
+        const zero = lo < 0 && hi > 0;
+        const ticks = [hi - pad, (hi + lo) / 2, lo + pad].filter(v => !zero || Math.abs(y(v) - y(0)) >= 18).concat(zero ? [0] : []);
         const grid = ticks.map(v => `<line class="ich-grid${v === 0 ? ' zero' : ''}" x1="${L}" x2="${W - R}" `
             + `y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}"/><text class="ich-tick" x="${L - 8}" `
             + `y="${(y(v) + 3.5).toFixed(1)}" text-anchor="end">${esc(fmt(v))}</text>`).join('');

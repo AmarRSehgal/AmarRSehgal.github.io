@@ -1229,7 +1229,7 @@ function paperDaily(data) {
             label: best ? `${best} vs ${control}` : 'Day',
             value: diff == null ? '--' : signedCents(diff),
             cls: diff == null ? '' : (diff >= 0 ? 'confidence-high' : 'confidence-low'),
-            sub: `${d.units[control] || 0} ${data.unit}s`,
+            sub: `${d.units[control] || 0} ${data.unit}${d.units[control] === 1 ? '' : 's'}`,
         };
     });
     return { title: 'Daily PnL', rows, note: 'Paper PnL per session day, net of fees. A day is a '
@@ -1574,11 +1574,17 @@ function marketTrends(data) {
         + 'price; every chart shares one vertical scale. The latest month is partial.</div>';
 }
 
+// Rows of a session list left open; the rest fold behind a <details>.
+const OPEN_ROWS = 10;
+
 function sessionsPanel(key, data) {
+
     const build = SESSIONS[key];
     const h = build ? build(data) : null;
     if (!h || !h.rows.length) return '';
-    const rows = h.rows.map(r => row(r.when, r.facts, r.label, r.value, r.cls, r.sub)).join('');
+    const html = h.rows.map(r => row(r.when, r.facts, r.label, r.value, r.cls, r.sub));
+    const rows = html.slice(0, OPEN_ROWS).join('') + (html.length > OPEN_ROWS
+        ? `<details class="chart-table"><summary>${html.length - OPEN_ROWS} earlier rows</summary>${html.slice(OPEN_ROWS).join('')}</details>` : '');
     const pr = data.published_record, tr = data.track_record;
     const charts = { mlb: 1, nba: 1 }[key] && pr
         ? recordCharts(pr.by_day || [], r => r.date, pr.baseline_accuracy, pr.baseline_label)
