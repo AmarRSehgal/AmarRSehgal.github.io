@@ -909,21 +909,18 @@ times a session and its ledger had reached 50 MB.
 Each item: what / why / how / done when. The 2026-12-25 audit compared every key in
 `predictions/*.json` with what `predictions.js` and `feed.js` read.
 
-- **Kalshi restatement is untested on live data.** `renderPaperAB` and `powerPanel` read
-  `arms[].restated` = `{pnl, ledger_gap, cumulative, pnl_per_unit, pnl_per_unit_ci}` and
-  top-level `restated` = `{comparisons, multiple_comparisons}` (prediction-mm
-  `scripts/ab_report.py`); built on 2026-12-26 against a patched payload because the live
-  file did not carry them. How: once it does, assert on `live` in the detail loop of
-  `tools/render_check.mjs`, delete the patched block, and open the page at 1280px and 390px.
-  Done when the patched block is gone and both screenshots were read.
-- **Kalshi chart, day rows and decomposition are still the ledger's.** With `restated`
-  present the cards and power panel are restated, but `paperChart` and `paperDaily` draw
-  `daily[].pnl` and `decompositionPanel` sums to the reported `pnl` (each says so in its
-  note). How: draw `arms[].restated.cumulative` in `paperChart`, difference it for the day
-  rows, and have `check_paper_power` require the newest cumulative value to equal
-  `restated.pnl`. Done when no figure on the page is the ledger's except where labelled
-  reported. When prediction-mm fixes the ledger and drops `ledger_gap` and `restated`, the
-  validator should require `fees + unsplit` to equal `unattributed`.
+- **Kalshi decomposition and latency ladder are still the ledger's.** Since 2026-12-27 the
+  cards, verdicts, power panel, chart and day rows read `restated` (asserted on the live file
+  in `tools/render_check.mjs`), but `decomposition` sums to the reported `pnl` and
+  `latency_curve[].rungs[].pnl` / `breakeven_rebate_bps` are the ledger's; both panels say so.
+  How: prediction-mm `scripts/ab_report.py` publishes the split and the rungs on the fills'
+  cash flows (or fixes the ledger and drops `ledger_gap` and `restated`, after which the
+  validator should require `fees + unsplit` to equal `unattributed`). Done when no figure on
+  the page is the ledger's except where labelled reported.
+- **Kalshi headline is the ledger's.** `headline` still states the reported verdicts
+  ("v2_niche indistinguishable"), which the restated comparisons contradict, so
+  `renderPaperAB` drops it while `restated` is present. How: `ab_report.py` writes the
+  headline from the restated comparisons. Done when the page prints it again.
 - **Parcel tax source has no wording.** The validator accepts `rental.tax_source` =
   `"parcel"` and `rentalLine` prints it as "(parcel)". How: once real_estate publishes it,
   print "(county parcel record)" or the producer's own label. Done when a live deal shows it.

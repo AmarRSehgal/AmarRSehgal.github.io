@@ -189,12 +189,34 @@ for (const key of ['stock_levels', 'swing_book', 'mf_book', 'funding', 'nfl', 'n
         check(`feed ${key} market colour, n=${r.n}`, cls != null && (cls !== '') === want, `CI ${r.ci_low} to ${r.ci_high}, class "${cls}"`);
     }
     if (key === 'kalshi_mm_paper') {
-        // Latency rungs carry a decomposition and are not drawn, so the first arm's figure is what is checked.
-        const gap = live.arms.find(a => a.decomposition && a.decomposition.ledger_gap != null).decomposition.ledger_gap;
-        const shown = sessText.match(/Net P&amp;L \S+ ledger gap [+−-]\$([\d.]+) /);
-        check(`feed ${key} ledger gap`, shown && +shown[1] === Math.abs(gap)
-              && /Ledger gap: the reported P&amp;L in this panel differs from the fills’ cash flows by this amount, because the ledger reset the cost basis on a partial close\./.test(sessText),
-              shown ? shown[0] : 'no ledger gap line');
+        const usd = window.Predictions.signedCents, rs = live.restated, mc = rs.multiple_comparisons;
+        const arm = n => live.arms.find(a => a.name === n);
+        check(`feed ${key} restated cards`, text(body).startsWith('P&amp;L and verdicts on this page are restated from the fills’ cash flows')
+              && !body.includes(live.headline.slice(0, 40))
+              && text(body).includes('These rungs are the ledger’s reported figures, not restated.')
+              && ['v2_niche', 'v2_crypto'].every(n => text(body).includes(`${usd(arm(n).restated.pnl)} restated | reported ${usd(arm(n).pnl)}`)),
+              text(body).slice(0, 60));
+        // Colour and wording follow the restated correction, pair by pair.
+        for (const c of rs.comparisons.filter(c => c.control === 'baseline' && c.p_value != null && !/_\d+ms$/.test(c.treatment))) {
+            const pair = `${c.treatment} vs ${c.control}`, survives = mc.survive_bonferroni.includes(pair);
+            const at = sessHtml.indexOf(`>${pair}<`), seg = sessHtml.slice(at, sessHtml.indexOf('95% CI', at));
+            check(`feed ${key} restated power ${pair}`, at > 0 && seg.includes(usd(c.diff)) && /confidence-(high|low)/.test(seg) === survives
+                  && text(seg).includes(survives ? '| survives correction |' : c.p_value < mc.alpha ? 'does not survive correction' : 'not distinguishable from zero'),
+                  `p = ${c.p_value}, survives ${survives}`);
+        }
+        // Chart and day rows are the restated cumulative series, not the ledger's daily.
+        const cum = n => Object.values(arm(n).restated.cumulative), day = n => usd(cum(n).at(-1) - cum(n).at(-2));
+        const newest = live.daily.at(-1);
+        check(`feed ${key} restated days`, sessText.includes(`${newest.date} baseline ${day('baseline')} | v2_niche ${day('v2_niche')} | v2_crypto ${day('v2_crypto')} |`)
+              && sessHtml.includes('Cumulative paper P&amp;L, net of fees, restated from the fills’ cash flows')
+              && sessHtml.includes(cum('v2_crypto').at(-1).toFixed(2)),
+              (sessText.match(new RegExp(`${newest.date} baseline.{0,60}`)) || ['no day row'])[0]);
+        // The decomposition still sums to the ledger's figure, and says so.
+        const a = live.arms.find(a => a.decomposition && a.decomposition.ledger_gap != null);
+        check(`feed ${key} decomposition basis`, sessText.includes(`Reported P&amp;L ${usd(a.pnl)} ledger gap ${usd(a.decomposition.ledger_gap)} | restated ${usd(a.restated.pnl)} `)
+              && sessText.includes('the four parts sum to the P&amp;L the ledger reported, not the restated figure used elsewhere on this page.')
+              && !/Where the P&amp;L came from[\s\S]*?confidence-(high|low)[\s\S]*?Book skew/.test(sessHtml),
+              (sessText.match(/Reported P&amp;L.{0,70}/) || ['no reported line'])[0]);
         check(`feed ${key} sessions folded`, /<summary>\d+ earlier rows<\/summary>/.test(sessHtml), 'day rows past the tenth fold');
     }
     if (key === 'crypto_fund_carry' || key === 'crypto_fund_drift') {
@@ -288,10 +310,10 @@ for (const key of ['stock_levels', 'swing_book', 'mf_book', 'funding', 'nfl', 'n
 }
 
 // An arm card may claim a difference only when it survives the published correction.
-for (const [survive, want] of [[[], /Not significant after correction [+-]\$[\d.]+ p = 0\.033 alone, 2 tests \| \d+ days/], [['v2_crypto vs baseline'], /worse than control/]]) {
-    const els = freshDom('', {
+for (const [survive, want] of [[[], /Not significant after correction [+-]\$[\d.]+ restated \| reported [+-]\$[\d.]+ p = 0\.033 alone, 2 tests \| \d+ days/], [['v2_crypto vs baseline'], /worse than control/]]) {
+    const els = freshDom('', { restated: {
         comparisons: [{ treatment: 'v2_crypto', control: 'baseline', verdict: 'worse', p_value: 0.033 }],
-        multiple_comparisons: { tests: 2, survive_bonferroni: survive } });
+        multiple_comparisons: { tests: 2, survive_bonferroni: survive } } });
     (0, eval)(predictionsSrc);
     await window.Predictions.load('kalshi_mm_paper', {});
     const t = text(els[window.Predictions.FEEDS.kalshi_mm_paper.container].innerHTML);
@@ -316,31 +338,6 @@ for (const [survive, want] of [[[], /Not significant after correction [+-]\$[\d.
           /Risk .* What if actual 400 trades \| -\$1\.25 net per trade \| t = -1\.9 \| max drawdown -12\.5% Final equity \$6,500 book cost 26\.6 bps round trip 400 trades \| -\$1\.25 net per trade \| too few trades for a t-stat .* cooldown 1h after a stop .*Closed trades re-summed under rules the fund does not run; the split-sample line below is the out-of-sample check\. Split sample: a 4h cooldown did best on the first 200 trades; on the next 200 it removes 12, which made -\$4\.19 each \(t = -1\.3\), moving that half from -\$251 to -\$200\./.test(t)
           && !/confidence-(high|low)/.test(panel),
           (t.match(/What if.{0,120}/) || ['no what-if panel'])[0]);
-}
-
-// The restatement, on a payload shaped like ab_report.py's: the live file does not carry it yet.
-{
-    const live = JSON.parse(read('predictions/kalshi_mm_paper.json'));
-    const c = live.comparisons.find(x => x.p_value != null), pair = `${c.treatment} vs ${c.control}`;
-    const reported = live.arms.find(a => a.name === c.treatment).pnl;
-    const els = freshDom('?feed=kalshi_mm_paper', {
-        arms: live.arms.map(a => a.name === c.treatment
-            ? { ...a, restated: { pnl: 12.34, ledger_gap: a.pnl - 12.34, cumulative: {}, pnl_per_unit: 0.56, pnl_per_unit_ci: [-0.1, 1.2] } } : a),
-        restated: { comparisons: [{ ...c, diff: 7.77, p_value: 0.0001, verdict: 'better' }],
-                    multiple_comparisons: { ...live.multiple_comparisons, survive_bonferroni: [pair] } } });
-    (0, eval)(predictionsSrc);
-    (0, eval)(uiSrc);
-    (0, eval)(feedSrc);
-    await new Promise(r => setTimeout(r, 0));
-    const body = text(els['feed-content'].innerHTML), sess = text(els['feed-sessions'].innerHTML);
-    check('feed kalshi_mm_paper restated cards', body.startsWith('P&amp;L and verdicts on this page are restated from the fills’ cash flows')
-          && body.includes(`+$0.56/day (95% CI -$0.10 to +$1.20) better than control +$12.34 restated | reported ${reported < 0 ? '-' : '+'}$${Math.abs(reported).toFixed(2)}`),
-          (body.match(/.{60}restated \| reported.{0,20}/) || [body.slice(0, 80)])[0]);
-    const power = sess.slice(sess.indexOf('Statistical power'));
-    check('feed kalshi_mm_paper restated power', power.includes(`Statistical power ${pair} `) && /survives correction/.test(power)
-          && power.includes(`+$7.77 95% CI`) && power.includes(`| reported ${c.diff < 0 ? '-' : '+'}$${Math.abs(c.diff).toFixed(2)}, p = ${c.p_value} `)
-          && power.includes('Restated from the fills’ cash flows') && power.includes('the restated figures remove it.'),
-          power.slice(0, 260));
 }
 
 // The market panel, on a payload shaped like the scorer's: the live file may not carry it yet.

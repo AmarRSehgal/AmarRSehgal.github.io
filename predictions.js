@@ -410,6 +410,16 @@ function paperFeed(file, slug) {
     };
 }
 
+// Per-day P&L by arm. With a restatement the days are the restated cumulative series
+// differenced, so the chart, the day rows and the cards all sit on one basis.
+function paperDays(data) {
+    const days = data.daily || [];
+    if (!data.restated) return days;
+    const cum = Object.fromEntries(data.arms.map(a => [a.name, a.restated.cumulative]));
+    return days.map((d, i) => ({ ...d, pnl: Object.fromEntries(Object.keys(d.pnl).filter(n => cum[n] && d.date in cum[n])
+        .map(n => [n, cum[n][d.date] - (i ? cum[n][days[i - 1].date] || 0 : 0)])) }));
+}
+
 function renderPaperAB(data) {
     // The ledger misstates P&L after a partial close; when the producer restates it from
     // the fills' cash flows, the verdicts and per-unit figures are the restated ones.
@@ -417,7 +427,7 @@ function renderPaperAB(data) {
     const verdicts = {};
     (src.comparisons || []).forEach(c => { verdicts[c.treatment] = c; });
     const mc = src.multiple_comparisons;
-    const last = (data.daily || []).slice(-1)[0];
+    const last = paperDays(data).slice(-1)[0];
     // Arm descriptions end with the phase rule; when every arm carries the same one it is
     // said once above the cards instead of on each.
     const marker = ` Phase ${data.phase}: `;
@@ -471,7 +481,7 @@ function renderPaperAB(data) {
     const restated = data.restated ? '<div class="prediction-note">P&amp;L and verdicts on this page are restated from the '
         + 'fills\u2019 cash flows, because the ledger reset a position\u2019s cost basis on a partial close and misstated '
         + 'the reported figure. The reported number stays beside each restated one.</div>' : '';
-    return restated + phase + `<div class="prediction-note">${esc(data.headline)}</div>` + rows + renderLatencyCurve(data)
+    return restated + phase + (data.restated ? '' : `<div class="prediction-note">${esc(data.headline)}</div>`) + rows + renderLatencyCurve(data)
         + `<div class="prediction-note">${esc((data.caveats || []).join(' '))}</div>`;
 }
 
@@ -496,7 +506,8 @@ function renderLatencyCurve(data) {
     }).join('');
     return `<div class="prediction-note">Latency ladder: each strategy re-run at several paper order `
         + `latencies on the same feed; markout in brackets at ${esc(curves[0].markout_horizon_s)}s; `
-        + `"needs" is the maker rebate that would break a losing rung even.</div>` + rows;
+        + `"needs" is the maker rebate that would break a losing rung even.`
+        + (data.restated ? ' These rungs are the ledger\u2019s reported figures, not restated.' : '') + '</div>' + rows;
 }
 
 // One section of the cross-source board, rendered as its own panel. `staleAfter` is
@@ -1271,7 +1282,7 @@ window.Predictions = {
     FEEDS,
     LABEL: FEED_LABEL,
     load: loadFeed, getJson,
-    esc, note, row, pct, signedPct, signedCents,
+    esc, note, row, pct, signedPct, signedCents, paperDays,
     formatStamp, formatDay, formatMoney, formatSigned, formatKickoff, fundDollars, fundMoney,
     relativeAge, parseIsoDay,
 };

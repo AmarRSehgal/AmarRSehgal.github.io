@@ -685,21 +685,23 @@ function skewPanel(data) {
         + 'dial is measured. Positive markout is good for the maker. Arms added 2026-12-24.</div></div>';
 }
 
-// The A/B as curves: the control and the three best treatments by total, cumulative.
+// The A/B as curves: the control and three treatments, cumulative.
 const LATENCY_RUNG = /_\d+ms$/;
 
 function paperChart(data) {
-    const days = data.daily;
-    if (!Array.isArray(days) || days.length < 3) return '';
+    const days = P.paperDays(data);
+    if (days.length < 3) return '';
     const control = (data.arms.find(a => a.role === 'control') || {}).name;
     const total = n => days.reduce((t, d) => t + (Number(d.pnl[n]) || 0), 0);
+    // Longest-running arms first: a curve that is flat until last week says nothing about the A/B.
+    const units = Object.fromEntries(data.arms.map(a => [a.name, a.units]));
     const names = Object.keys(days[days.length - 1].pnl).filter(n => !LATENCY_RUNG.test(n) && n !== control)
-        .sort((a, b) => total(b) - total(a)).slice(0, 3);
+        .sort((a, b) => units[b] - units[a] || total(b) - total(a)).slice(0, 3);
     const run = n => { let t = 0; return days.map(d => (t += Number(d.pnl[n]) || 0)); };
     return UI.chart({ labels: days.map(d => d.date), fmt: 'usd',
         series: [control].concat(names).filter(Boolean).map(n => ({ name: n === control ? `${n} (control)` : n, values: run(n) })),
         title: 'Cumulative paper profit and loss by arm',
-        note: 'Cumulative paper P&L, net of fees' + (data.restated ? ', as reported by the ledger before the restatement' : '')
+        note: 'Cumulative paper P&L, net of fees' + (data.restated ? ', restated from the fills\u2019 cash flows' : '')
             + '. The control is the comparison every other arm is scored against.' });
 }
 
@@ -754,15 +756,17 @@ function decompositionPanel(data) {
             f ? `median fill after ${f.median_age_s}s resting` : '',
             v ? `mean inventory ${v.mean_abs} of ${v.limit}, at the limit ${(v.time_at_limit * 100).toFixed(1)}% of the time` : '',
             q[a.name] == null ? '' : `quoting ${(q[a.name] * 100).toFixed(0)}% of the time`,
-        ].filter(Boolean).join(' | '), 'Net P&L', signedCents(a.pnl), tone(a.pnl),
-            d.ledger_gap == null ? undefined : `ledger gap ${signedCents(d.ledger_gap)}`);
+        ].filter(Boolean).join(' | '), a.restated ? 'Reported P&L' : 'Net P&L', signedCents(a.pnl), a.restated ? '' : tone(a.pnl),
+            d.ledger_gap == null ? undefined
+                : `ledger gap ${signedCents(d.ledger_gap)}` + (a.restated ? ` | restated ${signedCents(a.restated.pnl)}` : ''));
     }).join('');
     return rows ? titled('Where the P&amp;L came from', rows,
         `Adverse selection is measured ${data.arms.find(a => a.decomposition).decomposition.horizon_s} seconds after each fill; `
-        + 'the four parts sum to the net. Quoting time covers the last runner process only.'
+        + `the four parts sum to the ${data.restated ? 'P&L the ledger reported, not the restated figure used elsewhere on this page' : 'net'}. `
+        + 'Quoting time covers the last runner process only.'
         + (data.arms.some(a => a.decomposition && a.decomposition.ledger_gap != null)
-            ? ' Ledger gap: the reported P&L in this panel differs from the fills\u2019 cash flows by this amount, because '
-              + 'the ledger reset the cost basis on a partial close' + (data.restated ? '; the restated figures remove it.' : '.') : '')) : '';
+            ? ' Ledger gap: the reported P&L differs from the fills\u2019 cash flows by this amount, because '
+              + 'the ledger reset the cost basis on a partial close' + (data.restated ? '; reported minus the gap is the restated figure.' : '.') : '')) : '';
 }
 
 function renderFundFull(data) {
@@ -1251,8 +1255,8 @@ const SESSION_NOTE = 'Every row was published on the day it happened and is kept
 // One row per session day, newest first: each arm's PnL that day, and how the best
 // treatment did against the control over the same windows/day.
 function paperDaily(data) {
-    const days = data.daily;
-    if (!Array.isArray(days) || !days.length) return null;
+    const days = P.paperDays(data);
+    if (!days.length) return null;
     const control = (data.arms.find(a => a.role === 'control') || {}).name;
     const rows = days.slice().reverse().map(d => {
         const names = Object.keys(d.pnl).filter(n => !LATENCY_RUNG.test(n));
@@ -1268,7 +1272,8 @@ function paperDaily(data) {
             sub: `${d.units[control] || 0} ${data.unit}${d.units[control] === 1 ? '' : 's'}`,
         };
     });
-    return { title: 'Daily PnL', rows, note: 'Paper PnL per session day, net of fees. A day is a '
+    return { title: 'Daily PnL', rows, note: 'Paper PnL per session day, net of fees'
+        + (data.restated ? ', restated from the fills\u2019 cash flows' : '') + '. A day is a '
         + 'running session, not a result; verdicts need the full pre-registered sample.' };
 }
 // The day change is a difference between consecutive published points, so it spans

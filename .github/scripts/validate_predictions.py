@@ -1302,10 +1302,12 @@ def check_paper_power(data):
             gap = require_number(name, 'restated.ledger_gap', rs.get('ledger_gap'))
             if abs(require_number(name, 'restated.pnl', rs.get('pnl')) + gap - a['pnl']) > 0.02:
                 raise Invalid(f'{name}: restated.pnl {rs["pnl"]} plus ledger_gap {gap} is not its reported pnl {a["pnl"]}')
-            if not isinstance(rs.get('cumulative'), dict):
+            if not isinstance(rs.get('cumulative'), dict) or not rs['cumulative']:
                 raise Invalid(f'{name}: restated.cumulative must map dates to dollars')
             for day, v in rs['cumulative'].items():
                 require_number(name, f'restated.cumulative[{day}]', v)
+            if abs(list(rs['cumulative'].values())[-1] - rs['pnl']) > 0.02:
+                raise Invalid(f'{name}: restated.cumulative does not end at restated.pnl {rs["pnl"]}')
             if rs.get('pnl_per_unit') is not None:
                 require_number(name, 'restated.pnl_per_unit', rs['pnl_per_unit'])
             if rs.get('pnl_per_unit_ci') is not None:
