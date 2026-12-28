@@ -675,9 +675,9 @@ function skewPanel(data) {
         `${r.fills} fills over ${r.units} windows`
             + (r.pnl_per_unit == null ? '' : ` | ${r.pnl_per_unit >= 0 ? '+' : '−'}$${Math.abs(r.pnl_per_unit).toFixed(3)} per window`)
             + (r.markouts_c ? ' | markouts ' + Object.entries(r.markouts_c).map(([k, v]) => `${k}s ${cents(v)}`).join(', ') : ''),
-        `${h}s markout`, (r.markouts_c || {})[h])).join('');
-    if (!lean && !rungs) return '';
-    return '<h2 class="feed-sub">Book skew</h2><div class="prediction-content">' + lean + rungs
+        `${h}s markout`, (r.markouts_c || {})[h]));
+    if (!lean && !rungs.length) return '';
+    return '<h2 class="feed-sub">Book skew</h2><div class="prediction-content">' + lean + foldRows(rungs, 'tilt sensitivity rungs', 0)
         + '<div class="prediction-note">Skew is how lopsided the resting orders are. A fill made against the '
         + 'lean is the one most likely to be run over, so the first two pairs show whether skew predicts that. '
         + 'The tilt arms move fair value with the lean; each runs at several sensitivities so the effect of the '
@@ -747,7 +747,10 @@ function powerPanel(data) {
 // to the position (adverse selection), and the drift from there to settlement.
 function decompositionPanel(data) {
     const q = (data.quote_uptime || {}).quoting || {};
-    const rows = data.arms.filter(a => a.decomposition && !LATENCY_RUNG.test(a.name)).map(a => {
+    const decided = a => a.role === 'control'
+        || ((data.restated || data).comparisons || []).some(c => c.treatment === a.name && c.verdict !== 'collecting');
+    const arms = data.arms.filter(a => a.decomposition && !LATENCY_RUNG.test(a.name));
+    const rows = arms.filter(decided).concat(arms.filter(a => !decided(a))).map(a => {
         const d = a.decomposition, v = a.inventory, f = a.fill_stats;
         return row(a.name, [`${a.fills} fills over ${a.units} ${data.unit}s`,
             `spread ${signedCents(d.spread)}`, `adverse selection ${signedCents(d.adverse)}`,
@@ -759,8 +762,8 @@ function decompositionPanel(data) {
             !a.restated && P.backed(a.units, a.pnl_per_unit_ci) ? tone(a.pnl) : '',
             d.ledger_gap == null ? undefined
                 : `ledger gap ${signedCents(d.ledger_gap)}` + (a.restated ? ` | restated ${signedCents(a.restated.pnl)}` : ''));
-    }).join('');
-    return rows ? titled('Where the P&amp;L came from', rows,
+    });
+    return rows.length ? titled('Where the P&amp;L came from', foldRows(rows, 'arms still collecting', arms.filter(decided).length),
         `Adverse selection is measured ${data.arms.find(a => a.decomposition).decomposition.horizon_s} seconds after each fill; `
         + `the four parts sum to the ${data.restated ? 'P&L the ledger reported, not the restated figure used elsewhere on this page' : 'net'}. `
         + 'Quoting time covers the last runner process only.'
@@ -813,7 +816,7 @@ function renderFundFull(data) {
     const whatIf = w ? titled('What if', foldRows([w.rows[0]].concat(w.rows.slice(1).filter(book), w.rows.slice(1).filter(r => !book(r)))
         .map(r => row(r.scenario, `${r.n} trades | ${c2(r.net_per_trade)} net per trade | `
             + (r.t == null ? 'too few trades for a t-stat' : `t = ${r.t}`) + ` | max drawdown ${r.max_drawdown_pct}%`,
-            'Final equity', P.fundDollars(r.final_equity), '')), 'more scenarios'),
+            'Final equity', P.fundDollars(r.final_equity), '')), 'other scenarios', 1 + w.rows.slice(1).filter(book).length),
         w.note.replace('cooldown_split_sample', 'the split-sample line below')
         + (w.rows.some(r => r.max_drawdown_pct < -100) ? ' A drawdown beyond -100% means that scenario\u2019s equity went '
             + 'below zero: the re-sum keeps trading after the money is gone, which a real account could not.' : '')
@@ -826,12 +829,12 @@ function renderFundFull(data) {
     // The same per-trade test cut by symbol, side and hour. Cutting a null result into
     // enough buckets always turns up a few |t| > 2, so each is held to the Bonferroni bar.
     const b = data.edge_by_bucket;
-    const buckets = b ? titled('Edge by bucket', foldRows(b.rows.filter(r => Math.abs(r.t) >= 2).map(r => {
-        const survives = b.survive_bonferroni.includes(`${r.by}=${r.bucket}`);
+    const survives = r => b.survive_bonferroni.includes(`${r.by}=${r.bucket}`);
+    const buckets = b ? titled('Edge by bucket', foldRows(b.rows.filter(r => Math.abs(r.t) >= 2).sort((x, y) => survives(y) - survives(x)).map(r => {
         return row(`${r.by} ${r.bucket}`, `${r.n} trades | ${c2(r.gross)} gross per trade | t = ${r.t} | `
-            + (survives ? 'survives correction' : 'does not survive correction'),
-            'Net per trade', c2(r.net), survives && r.n >= 30 ? tone(r.net) : '', `95% CI ${c2(r.ci95[0])} to ${c2(r.ci95[1])}`);
-    }), 'more buckets'),
+            + (survives(r) ? 'survives correction' : 'does not survive correction'),
+            'Net per trade', c2(r.net), survives(r) && r.n >= 30 ? tone(r.net) : '', `95% CI ${c2(r.ci95[0])} to ${c2(r.ci95[1])}`);
+    }), 'buckets that do not survive correction', b.survive_bonferroni.length),
         `${b.trades} trades cut into ${b.cells} buckets. Across that many tests a bucket needs |t| of `
         + `${b.bonferroni_t} or more to count, and ${b.survive_bonferroni.length || 'none'} of them `
         + `reach${b.survive_bonferroni.length === 1 ? 'es' : ''} it. The rows shown pass |t| of 2 alone, which `
@@ -1452,8 +1455,8 @@ function calibrationPanel(data) {
         return row(when, facts, 'Won', whole(r.won), '',
             `${gap >= 0 ? '+' : ''}${gap.toFixed(1)} pts vs stated`);
     };
-    let rows = c.buckets.map(b => line(`Picks rated ${b.bucket}`,
-        `${b.n} games | stated ${whole(b.stated)} on average`, b)).join('');
+    let rows = foldRows(c.buckets.map(b => line(`Picks rated ${b.bucket}`,
+        `${b.n} games | stated ${whole(b.stated)} on average`, b)), 'calibration buckets', 0);
     if (c.since) rows += line(`Since calibration (${c.calibrated_from})`,
         `${c.since.n} games | stated ${whole(c.since.stated)} on average`, c.since);
     const m = c.vs_market;
@@ -1522,17 +1525,17 @@ function mlbRecordPanel(data) {
     const p1 = x => `${(x * 100).toFixed(1)}%`, f = x => x.toFixed(4);
     const clear = (n, ci, at) => !P.backed(n, ci, at) ? '' : ci[0] > at ? 'confidence-high' : 'confidence-low';
     const cells = (name, list) => (list || []).map(r => row(`${name} ${r.cell}`, `${r.n} bets | ${p1(r.hit_rate)} won`,
-        'ROI', UI.FMT.pct(r.roi), clear(r.n, r.roi_ci95, 0), `95% CI ${UI.FMT.pct(r.roi_ci95[0])} to ${UI.FMT.pct(r.roi_ci95[1])}`)).join('');
+        'ROI', UI.FMT.pct(r.roi), clear(r.n, r.roi_ci95, 0), `95% CI ${UI.FMT.pct(r.roi_ci95[0])} to ${UI.FMT.pct(r.roi_ci95[1])}`));
     const stake = (name, r) => row(name, `${k.n} bets from ${P.fundDollars(k.start)}`, 'Final', P.fundDollars(r.final), '',
         `max drawdown ${p1(r.max_drawdown)}`);
-    return (Array.isArray(p.calibration) ? titled('Calibration of the published picks', p.calibration.map(r =>
+    return (Array.isArray(p.calibration) ? titled('Calibration of the published picks', foldRows(p.calibration.map(r =>
             row(`Picks rated ${r.bucket}`, `${r.n} games | stated ${p1(r.stated)} on average`, 'Won', p1(r.realized),
-                clear(r.n, r.realized_ci95, r.stated), `95% CI ${p1(r.realized_ci95[0])} to ${p1(r.realized_ci95[1])}`)).join(''),
+                clear(r.n, r.realized_ci95, r.stated), `95% CI ${p1(r.realized_ci95[0])} to ${p1(r.realized_ci95[1])}`)), 'calibration buckets', 0),
             'Coloured only on 30 or more games where the interval excludes the stated probability.') : '')
         + (v ? titled('Against the market', row('Log loss', `${v.n} priced games | model ${f(v.model_log_loss)}, market ${f(v.market_log_loss)}, `
             + `coin flip ${f(v.coin_flip_log_loss)}`, 'Model minus market', `${v.diff >= 0 ? '+' : '\u2212'}${f(Math.abs(v.diff))}`,
             clear(v.n, v.diff_ci95.map(x => -x).reverse(), 0), `95% CI ${f(v.diff_ci95[0])} to ${f(v.diff_ci95[1])}`), v.basis) : '')
-        + (b ? titled('Bets by cell', cells('Edge', b.by_edge) + cells('Side', b.by_side) + cells('Price', b.by_price), b.note) : '')
+        + (b ? titled('Bets by cell', foldRows([...cells('Edge', b.by_edge), ...cells('Side', b.by_side), ...cells('Price', b.by_price)], 'cells by edge, side and price', 0), b.note) : '')
         + (k ? titled('Bankroll', stake('Flat $100', k.flat_100) + stake('Quarter Kelly', k.quarter_kelly),
             'The same settled bets staked two ways; drawdown is peak to trough.') : '');
 }
@@ -1551,8 +1554,8 @@ function marketPanel(data) {
         + (m && m.median_close_age_minutes != null ? row('Age of the "closing" quote',
             `${m.n} priced games | last quote collected before kickoff, not the true close`,
             'Median before kickoff', mins(m.median_close_age_minutes), '') : '')
-        + ((m && m.by_close_age) || []).filter(r => r.n).map(r =>
-            loss(`Quote within ${mins(r.within_minutes)} of kickoff`, r)).join('')
+        + foldRows(((m && m.by_close_age) || []).filter(r => r.n).map(r =>
+            loss(`Quote within ${mins(r.within_minutes)} of kickoff`, r)), 'cuts by age of the closing quote', 0)
         + (c ? row('Closing line value', `${c.n} bets | ${(c.beat_close * 100).toFixed(0)}% beat the close`,
             'Mean CLV', UI.FMT.pct(c.mean), P.backed(c.n, [c.ci_low, c.ci_high]) ? tone(c.mean) : '',
             `95% CI ${UI.FMT.pct(c.ci_low)} to ${UI.FMT.pct(c.ci_high)}`) : ''),
@@ -1570,11 +1573,11 @@ function reliabilityPanel(data) {
     const ece = (name, s) => `${name} ${p1(s.ece)} against a noise floor of ${p1(s.ece_if_calibrated)}`;
     const games = s => s.buckets.reduce((t, b) => t + b.n, 0);
     return titled('Reliability against the close',
-        [...new Set([...r.model.buckets, ...r.market.buckets].map(b => b.bucket))].sort().map(label => {
+        foldRows([...new Set([...r.model.buckets, ...r.market.buckets].map(b => b.bucket))].sort().map(label => {
             const m = of(r.model, label);
             return row(`Home win rated ${label}`, `${side('model', m)} | ${side('close', of(r.market, label))}`,
                 'Model won less stated', m ? UI.FMT.pct(m.won - m.stated) : '', '');
-        }).join('')
+        }), 'reliability buckets', 0)
         + row('Expected calibration error', `${games(r.model)} games | ${ece('model', r.model)} | ${ece('close', r.market)}`,
             'Model ECE', p1(r.model.ece), '', `noise floor ${p1(r.model.ece_if_calibrated)}`),
         'Each side is bucketed on its own stated home-win probability. The noise floor is the error a forecaster '
@@ -1667,12 +1670,13 @@ function foldRows(html, noun, open = OPEN_ROWS) {
         ? `<details class="chart-table"><summary>${html.length - open} ${noun}</summary>${html.slice(open).join('')}</details>` : '');
 }
 const foldPositions = rows => foldRows(rows, 'more positions');
+const foldNote = (summary, html) => html && `<details class="chart-table"><summary>${summary}</summary>${html}</details>`;
 
 function sessionsPanel(key, data) {
     const build = SESSIONS[key];
     const h = build ? build(data) : null;
     if (!h || !h.rows.length) return '';
-    const rows = foldRows(h.rows.map(r => row(r.when, r.facts, r.label, r.value, r.cls, r.sub)), 'earlier rows');
+    const rows = foldRows(h.rows.map(r => row(r.when, r.facts, r.label, r.value, r.cls, r.sub)), 'earlier rows', 5);
     const pr = data.published_record, tr = data.track_record;
     const charts = { mlb: 1, nba: 1 }[key] && pr
         ? recordCharts(pr.by_day || [], r => r.date, pr.baseline_accuracy, pr.baseline_label)
@@ -1842,14 +1846,13 @@ function renderPortfolio(port) {
 
 function projectPanel(proj) {
     const tags = proj.stack.map(t => `<span>${esc(t)}</span>`).join('');
-    const para = (heading, body) => body ? `<h4>${esc(heading)}</h4><p>${esc(body)}</p>` : '';
+    const para = ([heading, body]) => `<h4>${heading}</h4><p>${esc(body)}</p>`;
+    const method = [['How it works', proj.how], ['Data', proj.data], ['Where it falls down', proj.limits]].filter(p => p[1]);
     return `
         <h3>About this model</h3>
         <div class="project-tags">${tags}</div>
-        ${para('What it predicts', proj.what)}
-        ${para('How it works', proj.how)}
-        ${para('Data', proj.data)}
-        ${para('Where it falls down', proj.limits)}
+        ${para(['What it predicts', proj.what])}
+        ${foldNote(method.map(p => p[0]).join(' | '), method.map(para).join(''))}
         <p class="feed-repo">Repo: <code>${esc(proj.repo)}</code> (private)</p>
     `;
 }
@@ -1977,7 +1980,9 @@ function trendChart(key, data) {
 const OWN_FEED = { ad_capital: 'predictions/ad_capital.json', contracts: 'predictions/contracts.json' };
 Object.keys(TREND).filter(key => !OWN_FEED[key])
     .forEach(key => { FULL[key] = d => P.FEEDS[key].render(d) + trendChart(key, d); });
-FULL.kalshi_mm_paper = d => P.FEEDS.kalshi_mm_paper.render(d, (rows, open) => foldRows(rows, 'arms still collecting', open));
+['kalshi_mm_paper', 'pm_btc_paper'].forEach(key => {
+    FULL[key] = d => P.FEEDS[key].render(d, (rows, open) => foldRows(rows, 'arms still collecting', open), foldNote);
+});
 FULL.polymarket_whales = d => whalesVerdict(d)
     + P.FEEDS.polymarket_whales.render(d, rows => foldRows(rows, 'more wallets', 5)) + trendChart('polymarket_whales', d);
 Object.keys(FULL).forEach(key => { P.FEEDS[key].renderFull = FULL[key]; });

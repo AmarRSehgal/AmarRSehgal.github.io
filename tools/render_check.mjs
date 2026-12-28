@@ -55,6 +55,15 @@ const SUPPRESSED = /is not reporting|has gone quiet|could not be read|has not ru
 
 const text = h => h.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
 
+// A fold: the <details> whose summary matches, the rows inside it and the HTML before it.
+function fold(html, summary) {
+    const m = (html || '').match(new RegExp(`([\\s\\S]*?)<details class="chart-table"><summary>(${summary})</summary>([\\s\\S]*?)</details>`));
+    return m ? { before: m[1], summary: m[2], n: parseInt(m[2], 10), rows: (m[3].match(/class="nba-game"/g) || []).length, inside: text(m[3]) }
+             : { before: '', inside: '' };
+}
+const cards = h => (h.match(/class="nba-game"/g) || []).length;
+const unfolded = h => text(h.replace(/<details[\s\S]*?<\/details>/g, ''));
+
 let failures = 0;
 function check(name, ok, detail) {
     console.log(`${ok ? 'ok  ' : 'FAIL'}  ${name}${detail ? '  -- ' + detail : ''}`);
@@ -96,6 +105,65 @@ for (const key of ['stock_levels', 'swing_book', 'mf_book', 'funding', 'nfl', 'n
     check(`feed ${key}`, !SUPPRESSED.test(body), text(body).slice(0, 70));
 
     const live = JSON.parse(read(window.Predictions.FEEDS[key].file));
+    // Reference detail folds behind a <details>; the result stays open and the folded rows stay in the DOM.
+    const sessions = els['feed-sessions'].innerHTML;
+    const about = fold(els['feed-project'].innerHTML, '[^<]+');
+    check(`feed ${key} method folded`, /What it predicts/.test(about.before) && about.summary
+          && about.summary.split(' | ').every(h => about.inside.includes(h)), about.summary);
+    if (key === 'nba' || key === 'nfl') {
+        const games = fold(body, '\\d+ more games');
+        check(`feed ${key} games folded`, cards(games.before) === 10 && games.rows === games.n, `10 open, ${games.rows} folded`);
+        const cal = fold(sessions, '\\d+ calibration buckets');
+        check(`feed ${key} calibration folded`, cal.rows === cal.n && /Picks rated/.test(cal.inside)
+              && /class="ichart/.test(cal.before) && (key === 'nfl' || /Against the bookmaker \d+ priced picks/.test(unfolded(sessions))), `${cal.rows} buckets folded`);
+    }
+    if (key === 'mlb') {
+        const cal = fold(sessions, '\\d+ calibration buckets'), cells = fold(sessions, '\\d+ cells by edge, side and price');
+        check(`feed ${key} record folded`, cal.rows === live.published_record.calibration.length && /Picks rated/.test(cal.inside)
+              && cells.rows === cells.n && /Edge .*Side .*Price /.test(cells.inside)
+              && /Log loss \d+ priced games .*not corrected for multiple comparisons/.test(unfolded(sessions)), `${cal.rows} buckets and ${cells.rows} cells folded`);
+    }
+    if (key === 'nba') {
+        const rel = fold(sessions, '\\d+ reliability buckets');
+        check(`feed ${key} reliability folded`, rel.rows === rel.n && /Home win rated/.test(rel.inside)
+              && /Expected calibration error \d+ games \| model [\d.]+% against a noise floor/.test(unfolded(sessions))
+              && /not significant after correction/.test(unfolded(sessions)), `${rel.rows} buckets folded`);
+    }
+    if (key === 'nfl') {
+        const age = fold(sessions, '\\d+ cuts by age of the closing quote');
+        check(`feed ${key} close age folded`, age.rows === age.n && /Quote within/.test(age.inside)
+              && /Log loss \d+ priced games .*Age of the &quot;closing&quot; quote/.test(unfolded(sessions)), `${age.rows} cuts folded`);
+    }
+    if (key === 'polymarket_whales') {
+        const cuts = fold(sessions.split('Copying the calls')[1], '\\d+ more cuts');
+        check(`feed ${key} copy cuts folded`, cards(cuts.before) === 10 && cuts.rows === cuts.n && /Every follow .*Baseline/.test(text(cuts.before)),
+              `10 open, ${cuts.rows} folded`);
+    }
+    if (key === 'pm_btc_paper' || key === 'kalshi_mm_paper') {
+        const phase = fold(body, `Phase ${live.phase} rule and ${live.previous_phases.length} earlier phases`);
+        const caveats = fold(body, `${live.caveats.length} caveats on how the paper fills are scored`);
+        check(`feed ${key} notes folded`, phase.inside.includes(`Phase ${live.phase} since `) && caveats.inside.includes('Paper fills.')
+              && (live.restated ? /restated from the fills/.test(unfolded(body)) : unfolded(body).includes(text(live.headline).slice(0, 40))),
+              'phase notes and caveats folded, headline or restatement open');
+        const collecting = (live.restated || live).comparisons.some(c => c.verdict === 'collecting');
+        const arms = fold(body, '\\d+ arms still collecting'), parts = fold(sessions.split('Where the P&amp;L came from')[1], '\\d+ arms still collecting');
+        check(`feed ${key} collecting arms folded`, collecting
+              ? arms.rows === arms.n && (arms.inside.match(/ Collecting /g) || []).length === arms.n
+                && / Control /.test(text(arms.before)) && !/ Collecting /.test(text(arms.before))
+                && parts.rows === parts.n && cards(parts.before) > 0
+              : !arms.n && !parts.n && !/ Collecting /.test(text(body)), `${arms.rows || 0} cards and ${parts.rows || 0} decomposition rows folded`);
+        const rungs = fold(sessions, '\\d+ tilt sensitivity rungs');
+        check(`feed ${key} tilt rungs folded`, !(live.skew_sensitivity || []).length
+              || (rungs.rows === live.skew_sensitivity.length && /lean against the fill/.test(text(rungs.before))), `${rungs.rows || 0} rungs folded`);
+    }
+    if (key === 'crypto_fund_drift') {
+        const whatIf = fold(body, '\\d+ other scenarios'), buckets = fold(body, '\\d+ buckets that do not survive correction');
+        const open = cards(whatIf.before.split('What if')[1] || '');
+        check(`feed ${key} what-if folded`, whatIf.rows === whatIf.n && open === 1 + live.counterfactuals.rows.filter(r => /^book cost/.test(r.scenario)).length
+              && !/book cost/.test(whatIf.inside), `${open} open, ${whatIf.rows} folded`);
+        check(`feed ${key} buckets folded`, buckets.rows === buckets.n && !/\| survives correction/.test(buckets.inside)
+              && /none of them reach it|\d+ of them reach/.test(unfolded(body)), `${buckets.rows} folded`);
+    }
     // Long position and close lists fold past the tenth row, and the phase rule is said once.
     if (key === 'stock_levels' || key === 'crypto_fund_drift') {
         const noun = key === 'stock_levels' ? 'more positions' : 'earlier closes';
@@ -223,7 +291,7 @@ for (const key of ['stock_levels', 'swing_book', 'mf_book', 'funding', 'nfl', 'n
               && sessText.includes('the four parts sum to the P&amp;L the ledger reported, not the restated figure used elsewhere on this page.')
               && !/Where the P&amp;L came from[\s\S]*?confidence-(high|low)[\s\S]*?Book skew/.test(sessHtml),
               (sessText.match(/Reported P&amp;L.{0,70}/) || ['no reported line'])[0]);
-        check(`feed ${key} sessions folded`, /<summary>\d+ earlier rows<\/summary>/.test(sessHtml), 'day rows past the tenth fold');
+        check(`feed ${key} sessions folded`, /<summary>\d+ earlier rows<\/summary>/.test(sessHtml), 'day rows past the fifth fold');
     }
     if (key === 'crypto_fund_carry' || key === 'crypto_fund_drift') {
         const [lo, hi] = live.risk.sharpe_ci95, m = text(body).match(/Sharpe -?[\d.]+ annualised \(95% CI (-?[\d.]+) to (-?[\d.]+) on \d+ days(, not distinguishable from zero)?\)/);
@@ -244,7 +312,7 @@ for (const key of ['stock_levels', 'swing_book', 'mf_book', 'funding', 'nfl', 'n
         check(`feed ${key} colour on n=${m[1]} ${m[2]}`, +m[1] >= 30);
     }
     if (key === 'mlb') {
-        check(`feed ${key} published record`, /Calibration of the published picks Picks rated [\d.-]+ \d+ games .*Against the market Log loss \d+ priced games .*Model minus market .*Bets by cell Edge .*Side home .*Price .*Bankroll Flat \$100 \d+ bets from \$10,000 Final \$[\d,]+ max drawdown [\d.]+% Quarter Kelly/.test(sessText),
+        check(`feed ${key} published record`, /Calibration of the published picks \d+ calibration buckets Picks rated [\d.-]+ \d+ games .*Against the market Log loss \d+ priced games .*Model minus market .*Bets by cell \d+ cells by edge, side and price Edge .*Side home .*Price .*Bankroll Flat \$100 \d+ bets from \$10,000 Final \$[\d,]+ max drawdown [\d.]+% Quarter Kelly/.test(sessText),
               (sessText.match(/Bankroll.{0,80}/) || ['no bankroll panel'])[0]);
     }
     if (key === 'contracts') {
@@ -388,7 +456,7 @@ for (const [survive, want] of [[[], /Not significant after correction [+-]\$[\d.
     (0, eval)(feedSrc);
     await new Promise(r => setTimeout(r, 0));
     const sess = text(els['feed-sessions'].innerHTML);
-    check('feed nfl close age', /Age of the &quot;closing&quot; quote 40 priced games .* Median before kickoff 3\.2 hours Quote within 60 minutes of kickoff 12 priced games/.test(sess)
+    check('feed nfl close age', /Age of the &quot;closing&quot; quote 40 priced games .* Median before kickoff 3\.2 hours 1 cuts by age of the closing quote Quote within 60 minutes of kickoff 12 priced games/.test(sess)
           && !/within 15 minutes/.test(sess), (sess.match(/Age of the.{0,80}/) || ['no close-age line'])[0]);
 }
 

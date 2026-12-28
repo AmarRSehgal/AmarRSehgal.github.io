@@ -420,7 +420,7 @@ function paperDays(data) {
         .map(n => [n, cum[n][d.date] - (i ? cum[n][days[i - 1].date] || 0 : 0)])) }));
 }
 
-function renderPaperAB(data, fold = rows => rows.join('')) {
+function renderPaperAB(data, fold = rows => rows.join(''), tuck = (summary, html) => html) {
     // The ledger misstates P&L after a partial close; when the producer restates it from
     // the fills' cash flows, the verdicts and per-unit figures are the restated ones.
     const src = data.restated || data;
@@ -477,15 +477,16 @@ function renderPaperAB(data, fold = rows => rows.join('')) {
     });
     const prev = (data.previous_phases || []).map(p => `Phase ${p.phase} (${p.started} to ${p.ended}; ${p.change}) `
         + `is archived in ${p.archive}.` + (p.result ? ` ${p.result}` : ''));
-    const phase = data.phase ? `<div class="prediction-note">${esc(`Phase ${data.phase} since ${data.started}: `
-        + `${data.phase_rule || ''}.`)}</div>`
-        + prev.map(t => `<div class="prediction-note">${esc(t)}</div>`).join('') : '';
+    const phase = data.phase ? tuck(`Phase ${data.phase} rule` + (prev.length ? ` and ${prev.length} earlier phases` : ''),
+        `<div class="prediction-note">${esc(`Phase ${data.phase} since ${data.started}: ${data.phase_rule || ''}.`)}</div>`
+        + prev.map(t => `<div class="prediction-note">${esc(t)}</div>`).join('')) : '';
     const restated = data.restated ? '<div class="prediction-note">P&amp;L and verdicts on this page are restated from the '
         + 'fills\u2019 cash flows, because the ledger reset a position\u2019s cost basis on a partial close and misstated '
         + 'the reported figure. The reported number stays beside each restated one.</div>' : '';
     return restated + phase + (data.restated ? '' : `<div class="prediction-note">${esc(data.headline)}</div>`)
         + fold(rows, arms.findLastIndex(decided) + 1) + renderLatencyCurve(data)
-        + `<div class="prediction-note">${esc((data.caveats || []).join(' '))}</div>`;
+        + tuck(`${(data.caveats || []).length} caveats on how the paper fills are scored`,
+            `<div class="prediction-note">${esc((data.caveats || []).join(' '))}</div>`);
 }
 
 // One row per strategy: the same strategy at each paper order latency, so how much
