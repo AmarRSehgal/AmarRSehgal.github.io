@@ -1667,8 +1667,9 @@ function marketTrends(data) {
 const OPEN_ROWS = 10;
 
 function foldRows(html, noun, open = OPEN_ROWS) {
-    return html.slice(0, open).join('') + (html.length > open
-        ? `<details class="chart-table"><summary>${html.length - open} ${noun}</summary>${html.slice(open).join('')}</details>` : '');
+    const n = html.length - open;
+    return html.slice(0, open).join('') + (n > 0
+        ? `<details class="chart-table"><summary>${n} ${n === 1 ? noun.replace(/s$/, '') : noun}</summary>${html.slice(open).join('')}</details>` : '');
 }
 const foldPositions = rows => foldRows(rows, 'more positions');
 const foldNote = (summary, html) => html && `<details class="chart-table"><summary>${summary}</summary>${html}</details>`;
