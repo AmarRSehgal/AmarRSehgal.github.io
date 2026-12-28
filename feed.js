@@ -1472,23 +1472,34 @@ const tone = v => v >= 0 ? 'confidence-high' : 'confidence-low';
 const titled = (title, rows, note) => `<h2 class="feed-sub">${title}</h2><div class="prediction-content">${rows}`
     + (note ? `<div class="prediction-note">${esc(note)}</div>` : '') + '</div>';
 
-function whalesRecordPanel(data) {
-    const t = data.track_record;
-    if (!t || !Array.isArray(t.by_edge) || !t.by_edge.length) return '';
+const whalesRecord = data => data.track_record && Array.isArray(data.track_record.by_edge)
+    && data.track_record.by_edge.length ? data.track_record : null;
+
+// The page's result, so it leads the page: the verdict, then the record it rests on.
+function whalesVerdict(data) {
+    const t = whalesRecord(data);
+    if (!t) return '';
     const p1 = v => `${(v * 100).toFixed(1)}%`;
     const line = (name, n, unit, r) => row(name,
         `${n} ${unit} | ${p1(r.profitable_rate)} profitable (95% CI ${p1(r.ci95[0])} to ${p1(r.ci95[1])})`,
         'ROI', UI.FMT.pct(r.roi), '');
-    const b = t.baseline, c = t.copy, w = t.by_wallet;
-    const follow = (name, r) => r ? row(name, `${r.n} follows`, 'Return per dollar', UI.FMT.pct(r.mean_return),
-        P.backed(r.n, r.ci95) ? tone(r.mean_return) : '',
-        `95% CI ${UI.FMT.pct(r.ci95[0])} to ${UI.FMT.pct(r.ci95[1])}`) : '';
-    const cut = (label, cells) => Object.entries(cells || {}).map(([k, r]) => follow(`${label} ${k}`, r)).join('');
+    const b = t.baseline;
     return (t.verdict ? `<h2 class="feed-sub">Verdict</h2><div class="prediction-note">${esc(t.verdict)}</div>` : '')
         + titled('Next-day record',
             t.by_edge.map(r => line(r.edge, r.calls, 'calls', r)).join('')
             + (b ? line('Baseline: every active wallet', b.wallet_days, 'wallet-days', b) : ''), t.basis)
-        + (c ? titled(`Copying the calls ${c.delay_secs} seconds late`,
+        + '<h2 class="feed-sub">Wallets by window profit</h2>';
+}
+
+function whalesRecordPanel(data) {
+    const t = whalesRecord(data);
+    if (!t) return '';
+    const c = t.copy, w = t.by_wallet;
+    const follow = (name, r) => r ? row(name, `${r.n} follows`, 'Return per dollar', UI.FMT.pct(r.mean_return),
+        P.backed(r.n, r.ci95) ? tone(r.mean_return) : '',
+        `95% CI ${UI.FMT.pct(r.ci95[0])} to ${UI.FMT.pct(r.ci95[1])}`) : '';
+    const cut = (label, cells) => Object.entries(cells || {}).map(([k, r]) => follow(`${label} ${k}`, r)).join('');
+    return (c ? titled(`Copying the calls ${c.delay_secs} seconds late`,
             follow('Every follow', c.all) + follow('Baseline: every buy in the window', c.baseline)
             + cut('Price paid', c.by_price) + cut('Time left', c.by_secs),
             `${c.days} days, ${c.missed} follows missed. $1 on the first print at least ${c.delay_secs} seconds after the `
@@ -1651,9 +1662,9 @@ function marketTrends(data) {
 // Rows of a list left open; the rest fold behind a <details>.
 const OPEN_ROWS = 10;
 
-function foldRows(html, noun) {
-    return html.slice(0, OPEN_ROWS).join('') + (html.length > OPEN_ROWS
-        ? `<details class="chart-table"><summary>${html.length - OPEN_ROWS} ${noun}</summary>${html.slice(OPEN_ROWS).join('')}</details>` : '');
+function foldRows(html, noun, open = OPEN_ROWS) {
+    return html.slice(0, open).join('') + (html.length > open
+        ? `<details class="chart-table"><summary>${html.length - open} ${noun}</summary>${html.slice(open).join('')}</details>` : '');
 }
 const foldPositions = rows => foldRows(rows, 'more positions');
 
@@ -1966,6 +1977,8 @@ function trendChart(key, data) {
 const OWN_FEED = { ad_capital: 'predictions/ad_capital.json', contracts: 'predictions/contracts.json' };
 Object.keys(TREND).filter(key => !OWN_FEED[key])
     .forEach(key => { FULL[key] = d => P.FEEDS[key].render(d) + trendChart(key, d); });
+FULL.polymarket_whales = d => whalesVerdict(d)
+    + P.FEEDS.polymarket_whales.render(d, rows => foldRows(rows, 'more wallets', 5)) + trendChart('polymarket_whales', d);
 Object.keys(FULL).forEach(key => { P.FEEDS[key].renderFull = FULL[key]; });
 
 async function boot() {

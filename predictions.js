@@ -1046,7 +1046,7 @@ const WHALE_EDGE_LABEL = {
 // Wallets ranked by what they made in the window. `edge` is the audit verdict on the
 // wallet's OWN full order flow, and "insufficient-history" is the common and honest
 // answer -- a wallet seen for a day cannot be graded, and saying so beats a number.
-function renderWhales(data) {
+function renderWhales(data, fold = rows => rows.join('')) {
     const rows = data.traders.map(t => {
         const roi = Number(t.net_roi);
         const facts = [`${Number(t.trades).toLocaleString()} trades`];
@@ -1065,10 +1065,10 @@ function renderWhales(data) {
             t.window_pnl >= 0 ? 'confidence-high' : 'confidence-low',
             `${(Number(t.win_rate) * 100).toFixed(1)}% wins, `
                 + `${roi >= 0 ? '+' : ''}${(roi * 100).toFixed(1)}% ROI`);
-    }).join('');
+    });
     // The disclaimer is rendered from the payload, not written here, so the page cannot
     // drift from the finding it is reporting.
-    return rows + `<div class="prediction-note">${esc(data.disclaimer || '')}</div>`;
+    return fold(rows) + `<div class="prediction-note">${esc(data.disclaimer || '')}</div>`;
 }
 // Every book renders identically -- they differ in strategy, not in shape.
 function renderBook(data, fold = rows => rows.join('')) {

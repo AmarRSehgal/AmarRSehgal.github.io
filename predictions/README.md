@@ -928,14 +928,11 @@ Each item: what / why / how / done when. The 2026-12-25 audit compared every key
   home and pm_btc_paper over 13,890 (the capture frame cuts them), kalshi_mm_paper 13,085,
   nfl 11,938, nba 11,734, polymarket_whales 11,606, crypto_fund_drift 11,020, opportunities
   10,435, real_estate 9,432, crypto_fund_carry 9,367, mlb 8,866, magic_formula 8,652; the
-  other nine are under 8,000. How: fold the paper arm cards past the control and tested arms,
-  the whales wallet list and the game list past ten rows with `foldRows` in `feed.js`, and
+  other nine are under 8,000. How: fold the paper arm cards past the control and tested arms
+  and the game list past ten rows with `foldRows` in `feed.js` (the whales wallet list folds
+  past five since 2026-12-27: 11,606 to 8,810), and
   raise the capture frame above 13,900px so home and pm_btc are read to the end. Done when
   no feed exceeds 8,000px.
-- **Whales verdict sits under twenty wallet rows.** "No edge found" is the page's result and
-  `whalesRecordPanel` prints it in the sessions block, after the wallet list and History.
-  How: render `track_record.verdict` at the top of `FULL.polymarket_whales`. Done when it is
-  the first thing on the page at both widths.
 - **Chips are toned by text, not by a test.** `chipify` in `ui.js` tones a chip by the sign
   of its first number and now skips per-trade means, anything quoting t or a CI, and
   sentences; it cannot see n, so the carry fund's Sharpe (CI excludes zero on 34 days) is

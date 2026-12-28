@@ -315,7 +315,7 @@ for (const key of ['stock_levels', 'swing_book', 'mf_book', 'funding', 'nfl', 'n
     (0, eval)(uiSrc);
     (0, eval)(feedSrc);
     await new Promise(r => setTimeout(r, 0));
-    const sess = text(els['feed-sessions'].innerHTML);
+    const sess = text(els['feed-content'].innerHTML);
     check('feed polymarket_whales record', /Next-day record.*calls \| .*profitable \(95% CI.*Baseline.*wallet-days/.test(sess),
           (sess.match(/Next-day record.{0,60}/) || ['no record panel'])[0]);
 }
@@ -404,8 +404,10 @@ for (const [survive, want] of [[[], /Not significant after correction [+-]\$[\d.
     (0, eval)(uiSrc);
     (0, eval)(feedSrc);
     await new Promise(r => setTimeout(r, 0));
-    const html = els['feed-sessions'].innerHTML, sess = text(html);
-    check('feed polymarket_whales verdict', /^Verdict No edge found\. 0 of 30 wallets\. Next-day record/.test(sess), sess.slice(0, 50));
+    const html = els['feed-sessions'].innerHTML, sess = text(html), top = els['feed-content'].innerHTML;
+    check('feed polymarket_whales verdict', /Verdict No edge found\. 0 of 30 wallets\. Next-day record/.test(text(top))
+          && top.split('Wallets by window profit')[1].split('<details')[0].split('class="nba-game"').length === 6,
+          (text(top).match(/Verdict.{0,50}/) || ['no verdict'])[0]);
     check('feed polymarket_whales copy', /Copying the calls 5 seconds late Every follow 400 follows Return per dollar −2\.1% 95% CI −6\.0% to \+1\.8% .*9000 follows.*Price paid under 30c 50 follows.*t = -0\.8 on 9 days/.test(sess)
           && (html.split('Copying the calls')[1].split('<h2')[0].match(/nba-confidence confidence-/g) || []).length === 1,
           (sess.match(/Copying the calls.{0,70}/) || ['no copy panel'])[0]);
