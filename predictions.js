@@ -420,7 +420,7 @@ function paperDays(data) {
         .map(n => [n, cum[n][d.date] - (i ? cum[n][days[i - 1].date] || 0 : 0)])) }));
 }
 
-function renderPaperAB(data) {
+function renderPaperAB(data, fold = rows => rows.join('')) {
     // The ledger misstates P&L after a partial close; when the producer restates it from
     // the fills' cash flows, the verdicts and per-unit figures are the restated ones.
     const src = data.restated || data;
@@ -432,7 +432,9 @@ function renderPaperAB(data) {
     // said once above the cards instead of on each.
     const marker = ` Phase ${data.phase}: `;
     const shared = new Set(data.arms.map(a => a.description.split(marker)[1]).filter(Boolean)).size === 1;
-    const rows = data.arms.filter(a => !a.ladder).map(a => {
+    const arms = data.arms.filter(a => !a.ladder);
+    const decided = a => a.role === 'control' || (verdicts[a.name] && verdicts[a.name].verdict !== 'collecting');
+    const rows = arms.map(a => {
         const facts = [`${a.fills} fills`, `${a.size} ${data.unit === 'window' ? 'shares' : 'contracts'}`];
         if (a.pnl_per_size_c != null) facts.push(`${Number(a.pnl_per_size_c).toFixed(2)}c per unit traded`);
         if (a.breakeven_rebate_bps != null && a.breakeven_rebate_bps > 0) {
@@ -472,7 +474,7 @@ function renderPaperAB(data) {
                         + (last && last.pnl[a.name] != null ? ` | ${last.date}: ${signedCents(last.pnl[a.name])}` : ''))}</div>
                 </div>
             </div>`;
-    }).join('');
+    });
     const prev = (data.previous_phases || []).map(p => `Phase ${p.phase} (${p.started} to ${p.ended}; ${p.change}) `
         + `is archived in ${p.archive}.` + (p.result ? ` ${p.result}` : ''));
     const phase = data.phase ? `<div class="prediction-note">${esc(`Phase ${data.phase} since ${data.started}: `
@@ -481,7 +483,8 @@ function renderPaperAB(data) {
     const restated = data.restated ? '<div class="prediction-note">P&amp;L and verdicts on this page are restated from the '
         + 'fills\u2019 cash flows, because the ledger reset a position\u2019s cost basis on a partial close and misstated '
         + 'the reported figure. The reported number stays beside each restated one.</div>' : '';
-    return restated + phase + (data.restated ? '' : `<div class="prediction-note">${esc(data.headline)}</div>`) + rows + renderLatencyCurve(data)
+    return restated + phase + (data.restated ? '' : `<div class="prediction-note">${esc(data.headline)}</div>`)
+        + fold(rows, arms.findLastIndex(decided) + 1) + renderLatencyCurve(data)
         + `<div class="prediction-note">${esc((data.caveats || []).join(' '))}</div>`;
 }
 

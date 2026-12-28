@@ -924,15 +924,18 @@ Each item: what / why / how / done when. The 2026-12-25 audit compared every key
 - **Parcel tax source has no wording.** The validator accepts `rental.tax_source` =
   `"parcel"` and `rentalLine` prints it as "(parcel)". How: once real_estate publishes it,
   print "(county parcel record)" or the producer's own label. Done when a live deal shows it.
-- **Phone pages are too long.** Measured at 390px on 2026-12-27 (content height in px):
-  home and pm_btc_paper over 13,890 (the capture frame cuts them), kalshi_mm_paper 13,085,
-  nfl 11,938, nba 11,734, polymarket_whales 11,606, crypto_fund_drift 11,020, opportunities
-  10,435, real_estate 9,432, crypto_fund_carry 9,367, mlb 8,866, magic_formula 8,652; the
-  other nine are under 8,000. How: fold the paper arm cards past the control and tested arms
-  and the game list past ten rows with `foldRows` in `feed.js` (the whales wallet list folds
-  past five since 2026-12-27: 11,606 to 8,810), and
-  raise the capture frame above 13,900px so home and pm_btc are read to the end. Done when
-  no feed exceeds 8,000px.
+- **Phone pages are too long.** Measured at 390px on 2026-12-27 after folding (content
+  height in px, before to after): kalshi_mm_paper 13,085 to 11,862 (five collecting arm cards),
+  nba 12,336 to 12,039 and nfl 11,938 to 10,859 (games past ten), polymarket_whales 11,606 to
+  8,567 (wallets past five, copy cuts past ten); crypto_fund_drift stays 11,042 because no
+  list on it shows more than ten rows. Home and pm_btc_paper are over 13,890 (the capture
+  frame cuts them), opportunities 10,435, real_estate 9,432, crypto_fund_carry 9,367, mlb
+  8,866, magic_formula 8,652. What is left is prose notes, charts and panels of ten rows or
+  fewer, which `foldRows` does not reach. How (owner decision: which of these may hide on a
+  phone): fold the phase and caveat notes on the paper pages and the calibration bucket rows
+  on nba/nfl behind `<details>`, give `pm_btc_paper` the arm fold (`FULL.kalshi_mm_paper` in
+  `feed.js`), fold the collecting arms in `decompositionPanel`, and raise the capture frame
+  above 13,900px so home and pm_btc are read to the end. Done when no feed exceeds 8,000px.
 - **Chips are toned by text, not by a test.** `chipify` in `ui.js` tones a chip by the sign
   of its first number and now skips per-trade means, anything quoting t or a CI, and
   sentences; it cannot see n, so the carry fund's Sharpe (CI excludes zero on 34 days) is

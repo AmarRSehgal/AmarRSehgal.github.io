@@ -810,10 +810,10 @@ function renderFundFull(data) {
     // The book-cost rows lead after the actual one because they decide whether any edge survives.
     const w = data.counterfactuals, ss = w && w.cooldown_split_sample;
     const book = r => /^book cost/.test(r.scenario);
-    const whatIf = w ? titled('What if', [w.rows[0]].concat(w.rows.slice(1).filter(book), w.rows.slice(1).filter(r => !book(r)))
+    const whatIf = w ? titled('What if', foldRows([w.rows[0]].concat(w.rows.slice(1).filter(book), w.rows.slice(1).filter(r => !book(r)))
         .map(r => row(r.scenario, `${r.n} trades | ${c2(r.net_per_trade)} net per trade | `
             + (r.t == null ? 'too few trades for a t-stat' : `t = ${r.t}`) + ` | max drawdown ${r.max_drawdown_pct}%`,
-            'Final equity', P.fundDollars(r.final_equity), '')).join(''),
+            'Final equity', P.fundDollars(r.final_equity), '')), 'more scenarios'),
         w.note.replace('cooldown_split_sample', 'the split-sample line below')
         + (w.rows.some(r => r.max_drawdown_pct < -100) ? ' A drawdown beyond -100% means that scenario\u2019s equity went '
             + 'below zero: the re-sum keeps trading after the money is gone, which a real account could not.' : '')
@@ -826,12 +826,12 @@ function renderFundFull(data) {
     // The same per-trade test cut by symbol, side and hour. Cutting a null result into
     // enough buckets always turns up a few |t| > 2, so each is held to the Bonferroni bar.
     const b = data.edge_by_bucket;
-    const buckets = b ? titled('Edge by bucket', b.rows.filter(r => Math.abs(r.t) >= 2).map(r => {
+    const buckets = b ? titled('Edge by bucket', foldRows(b.rows.filter(r => Math.abs(r.t) >= 2).map(r => {
         const survives = b.survive_bonferroni.includes(`${r.by}=${r.bucket}`);
         return row(`${r.by} ${r.bucket}`, `${r.n} trades | ${c2(r.gross)} gross per trade | t = ${r.t} | `
             + (survives ? 'survives correction' : 'does not survive correction'),
             'Net per trade', c2(r.net), survives && r.n >= 30 ? tone(r.net) : '', `95% CI ${c2(r.ci95[0])} to ${c2(r.ci95[1])}`);
-    }).join(''),
+    }), 'more buckets'),
         `${b.trades} trades cut into ${b.cells} buckets. Across that many tests a bucket needs |t| of `
         + `${b.bonferroni_t} or more to count, and ${b.survive_bonferroni.length || 'none'} of them `
         + `reach${b.survive_bonferroni.length === 1 ? 'es' : ''} it. The rows shown pass |t| of 2 alone, which `
@@ -1498,10 +1498,10 @@ function whalesRecordPanel(data) {
     const follow = (name, r) => r ? row(name, `${r.n} follows`, 'Return per dollar', UI.FMT.pct(r.mean_return),
         P.backed(r.n, r.ci95) ? tone(r.mean_return) : '',
         `95% CI ${UI.FMT.pct(r.ci95[0])} to ${UI.FMT.pct(r.ci95[1])}`) : '';
-    const cut = (label, cells) => Object.entries(cells || {}).map(([k, r]) => follow(`${label} ${k}`, r)).join('');
+    const cut = (label, cells) => Object.entries(cells || {}).map(([k, r]) => follow(`${label} ${k}`, r));
     return (c ? titled(`Copying the calls ${c.delay_secs} seconds late`,
-            follow('Every follow', c.all) + follow('Baseline: every buy in the window', c.baseline)
-            + cut('Price paid', c.by_price) + cut('Time left', c.by_secs),
+            foldRows([follow('Every follow', c.all), follow('Baseline: every buy in the window', c.baseline),
+                ...cut('Price paid', c.by_price), ...cut('Time left', c.by_secs)].filter(Boolean), 'more cuts'),
             `${c.days} days, ${c.missed} follows missed. $1 on the first print at least ${c.delay_secs} seconds after the `
             + 'wallet\u2019s first buy, held to resolution, net of the taker fee. Follows inside one day share a BTC path, so the test is on '
             + (c.excess_daily_t == null ? 'daily means; too few days for a t-stat yet.'
@@ -1745,7 +1745,7 @@ function renderGamesWithResults(data) {
                 </div>
             </div>
         `;
-    }).join('');
+    });
     const played = data.games.filter(g => g.result);
     const hits = played.filter(g => g.result.correct).length;
     const head = played.length
@@ -1753,7 +1753,7 @@ function renderGamesWithResults(data) {
           + `slate</div>`
         : '';
     return head + (unpriced ? '<div class="prediction-note">No bets yet: no preferred-book price on any game of this slate.</div>'
-        : betSummary(data.games)) + rows;
+        : betSummary(data.games)) + foldRows(rows, 'more games');
 }
 
 // The bet the value rule takes on a game -- the same rule the track record settles by,
@@ -1977,6 +1977,7 @@ function trendChart(key, data) {
 const OWN_FEED = { ad_capital: 'predictions/ad_capital.json', contracts: 'predictions/contracts.json' };
 Object.keys(TREND).filter(key => !OWN_FEED[key])
     .forEach(key => { FULL[key] = d => P.FEEDS[key].render(d) + trendChart(key, d); });
+FULL.kalshi_mm_paper = d => P.FEEDS.kalshi_mm_paper.render(d, (rows, open) => foldRows(rows, 'arms still collecting', open));
 FULL.polymarket_whales = d => whalesVerdict(d)
     + P.FEEDS.polymarket_whales.render(d, rows => foldRows(rows, 'more wallets', 5)) + trendChart('polymarket_whales', d);
 Object.keys(FULL).forEach(key => { P.FEEDS[key].renderFull = FULL[key]; });
