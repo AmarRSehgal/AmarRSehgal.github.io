@@ -924,18 +924,24 @@ Each item: what / why / how / done when. The 2026-12-25 audit compared every key
 - **Parcel tax source has no wording.** The validator accepts `rental.tax_source` =
   `"parcel"` and `rentalLine` prints it as "(parcel)". How: once real_estate publishes it,
   print "(county parcel record)" or the producer's own label. Done when a live deal shows it.
-- **Phone pages are too long.** Measured at 390px on 2026-12-27 after folding (content
-  height in px, before to after): kalshi_mm_paper 13,085 to 11,862 (five collecting arm cards),
-  nba 12,336 to 12,039 and nfl 11,938 to 10,859 (games past ten), polymarket_whales 11,606 to
-  8,567 (wallets past five, copy cuts past ten); crypto_fund_drift stays 11,042 because no
-  list on it shows more than ten rows. Home and pm_btc_paper are over 13,890 (the capture
-  frame cuts them), opportunities 10,435, real_estate 9,432, crypto_fund_carry 9,367, mlb
-  8,866, magic_formula 8,652. What is left is prose notes, charts and panels of ten rows or
-  fewer, which `foldRows` does not reach. How (owner decision: which of these may hide on a
-  phone): fold the phase and caveat notes on the paper pages and the calibration bucket rows
-  on nba/nfl behind `<details>`, give `pm_btc_paper` the arm fold (`FULL.kalshi_mm_paper` in
-  `feed.js`), fold the collecting arms in `decompositionPanel`, and raise the capture frame
-  above 13,900px so home and pm_btc are read to the end. Done when no feed exceeds 8,000px.
+- **Phone pages are still over 8,000px.** Measured at 390px on 2026-12-27 after folding notes,
+  bucket tables and session rows past five (content height in px, before to after):
+  pm_btc_paper 17,680 to 14,183, opportunities 10,634 to 10,132, nba 12,039 to 9,649, nfl
+  10,859 to 8,545, polymarket_whales 8,567 to 8,467, crypto_fund_drift 11,042 to 8,336,
+  kalshi_mm_paper 11,862 to 8,198, real_estate 9,432 to 8,180, magic_formula 8,652 to 8,106;
+  home is over 29,890 (the 30,000px capture frame still cuts it). Everything left open is a
+  result, a verdict, a caveat on a headline or one of the first ten picks, so the rest needs
+  an owner decision: on pm_btc all 12 arms carry a verdict, so the eight skew arms added
+  2026-12-24 could fold as a group (`decided` in `renderPaperAB`, `decompositionPanel`, the
+  vs-control rows of `powerPanel`); opportunities is three rows and a caveat per source
+  (`renderOpportunities`); nba keeps six "not significant" disagreement subsets open; the
+  whales copy cuts could open two rows instead of ten; "This run" and "Other feeds" cost
+  about 1,500px on every page (`factsPanel`, `siblingNav`). Home needs its own pass: it
+  renders every feed's card in full. Done when no page exceeds 8,000px.
+- **Fold summaries do not pluralise.** `foldRows` in `feed.js` prints "1 more positions"
+  (live on crypto_fund_carry) and would print "1 cuts by age of the closing quote". How:
+  pass singular and plural nouns, or reword the summaries to forms that read with any count
+  ("more: 1"). Done when `render_check` renders a one-row fold and the summary reads right.
 - **Chips are toned by text, not by a test.** `chipify` in `ui.js` tones a chip by the sign
   of its first number and now skips per-trade means, anything quoting t or a CI, and
   sentences; it cannot see n, so the carry fund's Sharpe (CI excludes zero on 34 days) is

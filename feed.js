@@ -1653,12 +1653,13 @@ function marketTrends(data) {
     if (!markets.length) return '';
     const all = markets.flatMap(m => m.months.map(x => x.sale_to_list - 1));
     const range = [Math.min(...all), Math.max(...all)];
-    return '<h2 class="feed-sub">Sale price against list price, by market</h2><div class="ich-multiples">'
-        + markets.map(m => UI.chart({ labels: m.months.map(x => x.month), fmt: 'pct', size: [360, 190], range,
+    const charts = markets.map(m => UI.chart({ labels: m.months.map(x => x.month), fmt: 'pct', size: [360, 190], range,
             series: [{ name: `${m.market}, ${m.months.reduce((t, x) => t + x.sales, 0).toLocaleString('en-US')} sales`,
                        values: m.months.map(x => x.sale_to_list - 1) }],
-            title: `${m.market}: monthly sale-to-list ratio` })).join('')
-        + '</div><div class="prediction-note">Monthly sale-to-list ratio less one, so zero is a sale at the asking '
+            title: `${m.market}: monthly sale-to-list ratio` }));
+    return `<h2 class="feed-sub">Sale price against list price, by market</h2><div class="ich-multiples">${charts[0]}</div>`
+        + foldNote(`${charts.length - 1} more markets`, charts.length > 1 && `<div class="ich-multiples">${charts.slice(1).join('')}</div>`)
+        + '<div class="prediction-note">Monthly sale-to-list ratio less one, so zero is a sale at the asking '
         + 'price; every chart shares one vertical scale. The latest month is partial.</div>';
 }
 
