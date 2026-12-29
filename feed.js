@@ -1230,17 +1230,29 @@ function bookHistory(d) {
     }
     const a = d.attribution;
     if (a) {
-        const v = a.vs_spy || {};
-        rows.push(['Against SPY, daily returns', v.alpha_t == null
-            ? `${a.n_days} of the ${a.min_days} days needed; no alpha shown yet`
+        const against = (label, v) => rows.push([`Against ${label}, daily returns`, v.alpha_t == null
+            ? `${v.n_days} of the ${a.min_days} days needed; no alpha shown yet`
             : `${v.n_days} days | beta ${v.beta} | alpha ${signedPct(v.alpha_annual)} a year, t = ${v.alpha_t}: `
               + (Math.abs(v.alpha_t) > 1.96 ? 'distinguishable from zero' : 'not significant')
               + ` | tracking error ${(v.tracking_error_annual * 100).toFixed(1)}% a year | information ratio ${v.information_ratio}`]);
+        against('SPY', { n_days: a.n_days, ...a.vs_spy });
+        const universe = a.vs_equal_weight || a.vs_universe;
+        if (universe) against('its universe held equal-weight', universe);
         if (a.max_drawdown_pct != null) rows.push(['Max drawdown', `${signedPct(a.max_drawdown_pct)} over ${a.n_days} days`]);
-        if (a.turnover != null) rows.push(['Turnover', `${a.turnover}x mean equity, one way, over ${a.turnover_trade_days} trading days`]);
+        if (a.turnover != null) rows.push(['Turnover', `${a.turnover}x mean equity, one way`
+            + (a.turnover_trade_days == null ? '' : `, over ${a.turnover_trade_days} trading days`)]);
         if ((a.contribution || []).length) rows.push(['Contribution to return, share of starting equity',
             a.contribution.map(c => `${c.ticker} ${signedPct(c.contribution_pct)}`).join(', ')
-            + (a.realized_contribution_pct == null ? '' : `; closed positions ${signedPct(a.realized_contribution_pct)}`)]);
+            + (a.realized_contribution_pct == null ? '' : `; closed positions ${signedPct(a.realized_contribution_pct)}`)
+            + (a.unattributed_pct == null ? '' : `; unattributed ${signedPct(a.unattributed_pct)}`)]);
+        // The two books publish a sector as one figure on its open positions, or split open and closed.
+        if ((a.by_sector || []).length) rows.push([`Contribution by sector, ${a.by_sector.length} sectors`,
+            a.by_sector.map(s => `${s.sector} ` + (s.contribution_pct == null
+                ? `${signedPct(s.open_contribution_pct)} open and ${signedPct(s.realized_contribution_pct)} closed`
+                : `${signedPct(s.contribution_pct)} on ${s.positions} open`))]);
+        if ((a.closed || []).length) rows.push([`Closed positions, ${a.closed.length} tickers in the `
+            + `${a.fills_recorded} fills recorded since ${a.fills_from}`,
+            a.closed.map(c => `${c.ticker} ${signedPct(c.contribution_pct)} (${c.exits} ${c.exits === 1 ? 'exit' : 'exits'})`)]);
     }
     if (d.days_live != null && d.days_live < 30) {
         note += ' At ' + d.days_live + ' days this is far too short to read as anything; '
@@ -1699,8 +1711,11 @@ function historyPanel(key, data) {
         if (!why) return '';
         return `<h3>Measured history</h3><p class="feed-norecord">${esc(why)}</p>`;
     }
+    // A list value prints its first five entries and folds the rest.
+    const cell = v => !Array.isArray(v) ? esc(v) : esc(v.slice(0, 5).join(', '))
+        + (v.length > 5 ? foldNote(`${v.length - 5} more`, esc(v.slice(5).join(', '))) : '');
     const body = h.rows.map(([k, v]) =>
-        `<div class="feed-fact${String(v).length > 40 || (k + v).length > 60 ? ' feed-fact-long' : ''}"><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('');
+        `<div class="feed-fact${String(v).length > 40 || (k + v).length > 60 ? ' feed-fact-long' : ''}"><dt>${esc(k)}</dt><dd>${cell(v)}</dd></div>`).join('');
     return `<h3>Measured history</h3>`
         + (body ? `<dl class="feed-facts">${body}</dl>` : '')
         + `<p class="feed-norecord">${esc(h.note)}</p>`;

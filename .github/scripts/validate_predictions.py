@@ -1406,21 +1406,40 @@ def check_published_sample(tr):
 
 
 def check_attribution(a):
-    """The swing book against SPY. Below min_days the block carries day counts only."""
+    """A book against SPY and its own universe. Below min_days a comparison carries day counts only."""
     require_int('attribution', 'n_days', a.get('n_days'))
     require_int('attribution', 'min_days', a.get('min_days'))
-    for k in ('max_drawdown_pct', 'turnover', 'realized_contribution_pct'):
+    for k in ('max_drawdown_pct', 'turnover', 'realized_contribution_pct', 'unattributed_pct'):
         if a.get(k) is not None:
             require_number('attribution', k, a[k])
-    vs = a.get('vs_spy')
-    if vs is not None:
-        require_int('attribution.vs_spy', 'n_days', vs.get('n_days'))
+    for key in ('vs_spy', 'vs_equal_weight', 'vs_universe'):
+        vs, where = a.get(key), f'attribution.{key}'
+        if vs is None:
+            continue
+        require_int(where, 'n_days', vs.get('n_days'))
         if 'alpha_t' in vs:
             for k in ('return_pct', 'baseline_return_pct', 'excess_return_pct', 'beta', 'alpha_annual', 'alpha_t',
                       'tracking_error_annual', 'information_ratio'):
-                require_number('attribution.vs_spy', k, vs.get(k))
+                require_number(where, k, vs.get(k))
             if abs(vs['return_pct'] - vs['baseline_return_pct'] - vs['excess_return_pct']) > 1e-3:
-                raise Invalid('attribution.vs_spy.excess_return_pct is not return_pct less baseline_return_pct')
+                raise Invalid(f'{where}.excess_return_pct is not return_pct less baseline_return_pct')
+    for i, s in enumerate(a.get('by_sector') or []):
+        where = f'attribution.by_sector[{i}]'
+        require_str(where, 'sector', s.get('sector'))
+        if 'contribution_pct' in s:
+            require_number(where, 'contribution_pct', s['contribution_pct'])
+            require_int(where, 'positions', s.get('positions'))
+        else:
+            for k in ('open_contribution_pct', 'realized_contribution_pct'):
+                require_number(where, k, s.get(k))
+    for i, c in enumerate(a.get('closed') or []):
+        where = f'attribution.closed[{i}]'
+        require_str(where, 'ticker', c.get('ticker'))
+        require_int(where, 'exits', c.get('exits'))
+        require_number(where, 'contribution_pct', c.get('contribution_pct'))
+    if a.get('closed'):
+        require_int('attribution', 'fills_recorded', a.get('fills_recorded'))
+        require_str('attribution', 'fills_from', a.get('fills_from'))
     for i, c in enumerate(a.get('contribution') or []):
         require_str(f'attribution.contribution[{i}]', 'ticker', c.get('ticker'))
         require_number(f'attribution.contribution[{i}]', 'contribution_pct', c.get('contribution_pct'))

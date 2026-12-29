@@ -141,6 +141,18 @@ for (const key of ['stock_levels', 'swing_book', 'mf_book', 'funding', 'nfl', 'n
         check(`feed ${key} copy cuts folded`, cards(cuts.before) === 10 && cuts.rows === cuts.n && /Every follow .*Baseline/.test(text(cuts.before)),
               `10 open, ${cuts.rows} folded`);
     }
+    if (key === 'swing_book' || key === 'mf_book') {
+        const a = live.attribution, h = els['feed-history'].innerHTML, t = text(h);
+        const sectors = fold(h, `${a.by_sector.length - 5} more`);
+        check(`feed ${key} sector attribution`, t.includes(`Contribution by sector, ${a.by_sector.length} sectors ${a.by_sector[0].sector} `)
+              && a.by_sector.every(s => t.includes(`${s.sector} `)) && sectors.inside.includes(a.by_sector[5].sector)
+              && /Against its universe held equal-weight, daily returns \d+ (days \| beta|of the \d+ days needed)/.test(t) && !/undefined|NaN/.test(t),
+              (t.match(/Contribution by sector.{0,80}|undefined.{0,40}/) || ['no sector row'])[0]);
+        if (a.closed) {
+            check(`feed ${key} closed positions`, t.includes(`Closed positions, ${a.closed.length} tickers in the ${a.fills_recorded} fills recorded since ${a.fills_from} ${a.closed[0].ticker} `)
+                  && a.closed.every(c => t.includes(`${c.ticker} `)), (t.match(/Closed positions.{0,80}/) || ['no closed row'])[0]);
+        }
+    }
     if (key === 'pm_btc_paper' || key === 'kalshi_mm_paper') {
         const phase = fold(body, `Phase ${live.phase} rule and ${live.previous_phases.length} earlier phases`);
         const caveats = fold(body, `${live.caveats.length} caveats on how the paper fills are scored`);

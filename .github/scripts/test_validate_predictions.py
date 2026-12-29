@@ -1452,11 +1452,21 @@ class UnreadBlocks(ContractBase):
         full = {'n_days': 60, 'min_days': 20, 'max_drawdown_pct': -0.04, 'turnover': 3.1, 'turnover_trade_days': 14,
                 'realized_contribution_pct': 0.012, 'vs_spy': vs, 'contribution': [{'ticker': 'AAPL', 'contribution_pct': -0.004}]}
         check_attribution(full)
+        sector = {'sector': 'Energy', 'open_contribution_pct': 0.0, 'realized_contribution_pct': 0.0007}
+        closed = {'closed': [{'ticker': 'XOM', 'exits': 1, 'realized_pnl': 74.7, 'contribution_pct': 0.0007}],
+                  'fills_recorded': 40, 'fills_from': '2026-12-11'}
+        check_attribution({**full, **closed, 'vs_equal_weight': vs, 'vs_universe': {'n_days': 0}, 'unattributed_pct': 0.0002,
+                           'by_sector': [sector, {'sector': 'Healthcare', 'positions': 3, 'contribution_pct': 0.006}]})
         check_attribution({'n_days': 3, 'min_days': 20, 'vs_spy': {'n_days': 3}, 'contribution': []})
         self.ok('swing_book', payload(SWING_BOOK, attribution=full))
         for bad, msg in (({**full, 'vs_spy': {**vs, 'excess_return_pct': 0.021}}, 'less baseline'),
                          ({**full, 'vs_spy': {**vs, 'beta': None}}, 'JSON number'),
                          ({**full, 'min_days': None}, 'JSON integer'),
+                         ({**full, 'vs_equal_weight': {**vs, 'beta': None}}, 'JSON number'),
+                         ({**full, 'by_sector': [{**sector, 'realized_contribution_pct': None}]}, 'JSON number'),
+                         ({**full, 'by_sector': [{'sector': 'Healthcare', 'contribution_pct': 0.006}]}, 'JSON integer'),
+                         ({**full, **closed, 'closed': [{'ticker': 'XOM', 'contribution_pct': 0.0007}]}, 'JSON integer'),
+                         ({**full, **closed, 'fills_from': None}, 'fills_from'),
                          ({**full, 'contribution': [{'ticker': 'AAPL'}]}, 'JSON number')):
             with self.assertRaises(Invalid) as cm:
                 check_attribution(bad)
