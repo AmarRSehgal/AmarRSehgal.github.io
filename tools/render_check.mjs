@@ -111,8 +111,10 @@ for (const key of ['stock_levels', 'swing_book', 'mf_book', 'funding', 'nfl', 'n
     check(`feed ${key} method folded`, /What it predicts/.test(about.before) && about.summary
           && about.summary.split(' | ').every(h => about.inside.includes(h)), about.summary);
     if (key === 'nba' || key === 'nfl') {
-        const games = fold(body, '\\d+ more games');
-        check(`feed ${key} games folded`, cards(games.before) === 10 && games.rows === games.n, `10 open, ${games.rows} folded`);
+        // A slate of ten or fewer has nothing to fold.
+        const games = fold(body, '\\d+ more games'), n = live.games.length;
+        check(`feed ${key} games folded`, n <= 10 ? cards(body) >= n && !games.n : cards(games.before) === 10 && games.rows === games.n,
+              `${n} games, ${games.rows} folded`);
         const cal = fold(sessions, '\\d+ calibration buckets');
         check(`feed ${key} calibration folded`, cal.rows === cal.n && /Picks rated/.test(cal.inside)
               && /class="ichart/.test(cal.before) && (key === 'nfl' || /Against the bookmaker \d+ priced picks/.test(unfolded(sessions))), `${cal.rows} buckets folded`);
@@ -395,10 +397,14 @@ for (const [survive, want] of [[[], /Not significant after correction [+-]\$[\d.
         comparisons: [{ treatment: 'v2_crypto', control: 'baseline', verdict: 'worse', p_value: 0.033 }],
         multiple_comparisons: { tests: 2, survive_bonferroni: survive } } });
     (0, eval)(predictionsSrc);
-    await window.Predictions.load('kalshi_mm_paper', {});
-    const t = text(els[window.Predictions.FEEDS.kalshi_mm_paper.container].innerHTML);
-    check(`home kalshi_mm_paper verdict, ${survive.length} surviving`, want.test(t) && (survive.length > 0 || !/(worse|better) than control/.test(t)),
+    await window.Predictions.load('kalshi_mm_paper', { full: true });
+    const box = els[window.Predictions.FEEDS.kalshi_mm_paper.container];
+    const t = text(box.innerHTML);
+    check(`kalshi_mm_paper arm verdict, ${survive.length} surviving`, want.test(t) && (survive.length > 0 || !/(worse|better) than control/.test(t)),
           (t.match(want) || ['wrong label'])[0]);
+    await window.Predictions.load('kalshi_mm_paper', {});
+    const home = text(box.innerHTML), tally = survive.length ? /days: 1 worse, / : /days: 1 not significant after correction, /;
+    check(`home kalshi_mm_paper tally, ${survive.length} surviving`, tally.test(home) && !/fills \|/.test(home), home.slice(0, 120));
 }
 
 // The what-if table's null-t row and a split sample that removes trades: branches the live file lacks.

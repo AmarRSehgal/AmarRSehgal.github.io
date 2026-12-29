@@ -1,4 +1,4 @@
-// Feed registry, renderers and loader, shared by the home page (every feed, compact) and
+// Feed registry, renderers and loader, shared by the home page (every feed, summarised) and
 // feed.html (one feed, in full) so the two views cannot disagree about a payload.
 // Exposes window.Predictions.
 //
@@ -12,7 +12,6 @@
 
 const MS_HOUR = 3600 * 1000;
 const MS_DAY = 24 * MS_HOUR;
-const PREVIEW_ROWS = 3;
 
 // The HEALTH vocabulary for a payload's top-level `status`, and the whole of it. Mirrors
 // SOURCE_STATUS in .github/scripts/validate_predictions.py minus the two healthy values;
@@ -37,6 +36,7 @@ const FEEDS = {
         season: { startMonth: 10, startDay: 20, endMonth: 6, endDay: 30, startPhrase: 'late October' },
         emptyLabel: 'No games on the schedule today.',
         slate: daySlate,
+        verdict: recordVerdict,
         render: renderTeamGames,
     },
     // MLB carries no pred_spread (win probability only) and its slate is published
@@ -53,6 +53,7 @@ const FEEDS = {
         season: { startMonth: 3, startDay: 20, endMonth: 11, endDay: 5, startPhrase: 'late March' },
         emptyLabel: 'No games on the schedule today.',
         slate: daySlate,
+        verdict: recordVerdict,
         render: renderMlbGames,
     },
     nfl: {
@@ -73,6 +74,7 @@ const FEEDS = {
             const label = phase[d.season_type] || 'Week';
             return `${label} ${d.week}${d.season ? ` -- ${d.season} season` : ''}`;
         },
+        verdict: recordVerdict,
         render: renderTeamGames,
     },
     f1: {
@@ -330,6 +332,34 @@ const FEEDS = {
         'The fund is flat -- no market currently shows a drift past the entry threshold.'),
 };
 
+// A home card's one-line verdict under its headline numbers: the measured result with its
+// sample, or '' while the payload has none. Feeds without one show their top row instead.
+function recordVerdict(d) {
+    const r = d.published_record || d.track_record;
+    return r && r.n_games ? `${pct(r.accuracy)} right on ${r.n_games} published picks; `
+        + `${r.baseline_label} ${pct(r.baseline_accuracy)}` : '';
+}
+
+function bookVerdict(d) {
+    const a = (d.attribution || {}).vs_spy, r = (d.risk || {}).realised;
+    if (a && a.alpha_t != null) {
+        return `Alpha against SPY ${signedPct(a.alpha_annual)} a year, t = ${a.alpha_t} on ${a.n_days} days`
+            + (Math.abs(a.alpha_t) < 2 ? ': not distinguishable from zero' : '');
+    }
+    return r && r.sharpe_ci95
+        ? `Realised Sharpe ${r.sharpe} (95% CI ${r.sharpe_ci95[0]} to ${r.sharpe_ci95[1]}) on ${r.days} days` : '';
+}
+
+function fundVerdict(d) {
+    const e = d.edge_test;
+    return e ? `${signedCents(e.net_per_trade)} a trade after fees on ${e.trades} trades: ${e.verdict}` : '';
+}
+
+function paperVerdict(d) {
+    const arms = d.arms.filter(a => a.role !== 'control');
+    return `${arms.length} arms scored over ${(d.daily || []).length} days: ${paperTally(d, arms)}`;
+}
+
 function daySlate(d) {
     const day = parseIsoDay(d.date);
     return isNaN(day) ? '' : `${day.toLocaleDateString('en-US',
@@ -344,6 +374,7 @@ function bookFeed(file, slug, emptyLabel) {
         cadence: 'daily', noun: 'positions', listKey: 'positions',
         staleAfter: 4 * MS_DAY, emptyLabel,
         slate: bookSlate,
+        verdict: bookVerdict,
         render: renderBook,
     };
 }
@@ -354,6 +385,7 @@ function fundFeed(file, slug, emptyLabel) {
         cadence: 'every 6 hours', noun: 'positions', listKey: 'positions',
         staleAfter: 2 * MS_DAY, emptyLabel,
         slate: fundSlate,
+        verdict: fundVerdict,
         render: renderFund,
     };
 }
@@ -406,6 +438,7 @@ function paperFeed(file, slug) {
         cadence: 'daily', noun: 'arms', listKey: 'arms',
         staleAfter: 3 * MS_DAY,
         emptyLabel: 'No arm has reported yet.',
+        verdict: paperVerdict,
         render: renderPaperAB,
     };
 }
@@ -418,6 +451,26 @@ function paperDays(data) {
     const cum = Object.fromEntries(data.arms.map(a => [a.name, a.restated.cumulative]));
     return days.map((d, i) => ({ ...d, pnl: Object.fromEntries(Object.keys(d.pnl).filter(n => cum[n] && d.date in cum[n])
         .map(n => [n, cum[n][d.date] - (i ? cum[n][days[i - 1].date] || 0 : 0)])) }));
+}
+
+// An arm's standing in its comparison. A better or worse that fails the correction for
+// every comparison run at once is not a finding.
+function armVerdict(data, a) {
+    if (a.role === 'control') return 'control';
+    const src = data.restated || data, mc = src.multiple_comparisons;
+    const v = (src.comparisons || []).findLast(c => c.treatment === a.name);
+    if (!v || v.verdict === 'collecting') return 'collecting';
+    return mc && ['better', 'worse'].includes(v.verdict)
+        && !mc.survive_bonferroni.includes(`${v.treatment} vs ${v.control}`) ? 'uncorrected' : v.verdict;
+}
+
+const TALLY = { better: 'better', worse: 'worse', indistinguishable: 'indistinguishable',
+                uncorrected: 'not significant after correction', collecting: 'collecting' };
+
+function paperTally(data, arms) {
+    const n = {};
+    arms.forEach(a => { const v = armVerdict(data, a); n[v] = (n[v] || 0) + 1; });
+    return Object.keys(TALLY).filter(v => n[v]).map(v => `${n[v]} ${TALLY[v]}`).join(', ');
 }
 
 function renderPaperAB(data, fold = rows => rows.join(''), tuck = (summary, html) => html) {
@@ -433,7 +486,7 @@ function renderPaperAB(data, fold = rows => rows.join(''), tuck = (summary, html
     const marker = ` Phase ${data.phase}: `;
     const shared = new Set(data.arms.map(a => a.description.split(marker)[1]).filter(Boolean)).size === 1;
     const arms = data.arms.filter(a => !a.ladder);
-    const decided = a => a.role === 'control' || (verdicts[a.name] && verdicts[a.name].verdict !== 'collecting');
+    const decided = a => armVerdict(data, a) !== 'collecting';
     const rows = arms.map(a => {
         const facts = [`${a.fills} fills`, `${a.size} ${data.unit === 'window' ? 'shares' : 'contracts'}`];
         if (a.pnl_per_size_c != null) facts.push(`${Number(a.pnl_per_size_c).toFixed(2)}c per unit traded`);
@@ -450,15 +503,9 @@ function renderPaperAB(data, fold = rows => rows.join(''), tuck = (summary, html
             facts.push(`${signedCents(per.pnl_per_unit)}/${data.unit}`
                 + (ci ? ` (95% CI ${signedCents(ci[0])} to ${signedCents(ci[1])})` : ''));
         }
-        const v = verdicts[a.name];
-        // A verdict that fails the correction for every comparison run at once is not a finding.
-        const uncorrected = v && mc && ['better', 'worse'].includes(v.verdict)
-            && !mc.survive_bonferroni.includes(`${v.treatment} vs ${v.control}`);
-        const label = a.role === 'control' ? 'Control'
-            : !v || v.verdict === 'collecting' ? 'Collecting'
-            : v.verdict === 'indistinguishable' ? 'Indistinguishable from control'
-            : uncorrected ? 'Not significant after correction'
-            : `${v.verdict} than control`;
+        const v = verdicts[a.name], state = armVerdict(data, a), uncorrected = state === 'uncorrected';
+        const label = { control: 'Control', collecting: 'Collecting', indistinguishable: 'Indistinguishable from control',
+                        uncorrected: 'Not significant after correction' }[state] || `${state} than control`;
         return `
             <div class="nba-game">
                 <div class="nba-matchup">
@@ -1271,17 +1318,20 @@ async function loadFeed(key, opts = {}) {
 
     const slate = cfg.slate ? cfg.slate(data) : '';
     const render = (opts.full && cfg.renderFull) ? cfg.renderFull : cfg.render;
-    // The home page is an index: a preview of the top rows, the rest on the feed's page.
-    // The slate is computed from the full list, so its counts stay true.
-    const hidden = opts.full ? 0 : items.length - PREVIEW_ROWS;
-    const shown = hidden > 0 ? { ...data, [cfg.listKey]: items.slice(0, PREVIEW_ROWS) } : data;
-    container.innerHTML = banner
-        + (slate ? `<div class="prediction-slate">${esc(slate)}</div>` : '')
-        + (!opts.full && window.UI && Array.isArray(data.equity_curve)
-            ? window.UI.spark(data.equity_curve.map(p => p.equity), 400, 44) : '')
-        + render(shown)
-        + (hidden > 0 ? `<a class="prediction-more" href="feed.html?feed=${esc(key)}">`
-            + `+${hidden} more -- full output &rarr;</a>` : '');
+    const head = banner + (slate ? `<div class="prediction-slate">${esc(slate)}</div>` : '');
+    if (opts.full) {
+        container.innerHTML = head + render(data);
+        return data;
+    }
+    // The home page is a summary: headline numbers, the verdict (or the top row where a
+    // feed has none) and a link; every list, table and chart is on the feed's own page.
+    const verdict = cfg.verdict && cfg.verdict(data);
+    container.innerHTML = head
+        + (window.UI && Array.isArray(data.equity_curve) ? window.UI.spark(data.equity_curve.map(p => p.equity), 400, 44) : '')
+        + (verdict ? `<div class="prediction-verdict">${esc(verdict)}</div>`
+            : cfg.verdict ? '' : render({ ...data, [cfg.listKey]: items.slice(0, 1) }))
+        + `<a class="prediction-more" href="feed.html?feed=${esc(key)}">`
+        + `${items.length} ${items.length === 1 ? cfg.noun.replace(/s$/, '') : cfg.noun} -- full output &rarr;</a>`;
     return data;
 }
 
