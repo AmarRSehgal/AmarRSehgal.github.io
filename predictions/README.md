@@ -924,22 +924,54 @@ Each item: what / why / how / done when. The 2026-12-25 audit compared every key
 - **Parcel tax source has no wording.** The validator accepts `rental.tax_source` =
   `"parcel"` and `rentalLine` prints it as "(parcel)". How: once real_estate publishes it,
   print "(county parcel record)" or the producer's own label. Done when a live deal shows it.
-- **Phone pages are still over 8,000px.** Measured at 390px on 2026-12-27 after folding notes,
-  bucket tables and session rows past five (content height in px, before to after):
-  pm_btc_paper 17,680 to 14,183, opportunities 10,634 to 10,132, nba 12,039 to 9,649, nfl
-  10,859 to 8,545, polymarket_whales 8,567 to 8,467, crypto_fund_drift 11,042 to 8,336,
-  kalshi_mm_paper 11,862 to 8,198, real_estate 9,432 to 8,180, magic_formula 8,652 to 8,106;
-  home is over 29,890 (the 30,000px capture frame still cuts it). Everything left open is a
-  result, a verdict, a caveat on a headline or one of the first ten picks, so the rest needs
-  an owner decision: on pm_btc all 12 arms carry a verdict, so the eight skew arms added
-  2026-12-24 could fold as a group (`decided` in `renderPaperAB`, `decompositionPanel`, the
-  vs-control rows of `powerPanel`); opportunities is three rows and a caveat per source
-  (`renderOpportunities`); nba keeps six "not significant" disagreement subsets open; the
-  whales copy cuts could open two rows instead of ten; "This run" and "Other feeds" cost
-  about 1,500px on every page (`factsPanel`, `siblingNav`). Home needs its own pass: it
-  renders every feed's card in full. Done when no page exceeds 8,000px.
+- **Phone pages are still over 8,000px.** Measured at 390px (`scrollHeight`) on 2026-12-28,
+  before to after that day's folds: home 30,383 to 22,359, pm_btc_paper 14,187 to 9,185,
+  kalshi_mm_paper 8,284 to 8,452 (its four variant arms now fold under their own summary
+  beside the one-arm collecting fold); unchanged: opportunities 9,771, nfl 8,652,
+  polymarket_whales 8,533, nba 8,466, crypto_fund_drift 8,461, stock_levels 8,443,
+  magic_formula 8,251, real_estate 8,205. Everything left open is a result, a verdict, a
+  caveat on a headline or one of the first ten picks, so the rest needs an owner decision:
+  opportunities is three rows and a caveat per source (`renderOpportunities`); nba keeps six
+  "not significant" disagreement subsets open; the whales copy cuts could open two rows
+  instead of ten; magic_formula leaves all 17 weekly cohorts open (`sessionsPanel` folds
+  other lists past five); "This run" and "Other feeds" cost about 1,500px on every page
+  (`factsPanel`, `siblingNav`). Done when no page exceeds 8,000px.
+- **Owner decision: the home page below the feeds.** Since 2026-12-28 a home card is a
+  summary (headline chips, one verdict line or the top row, a link), and the feeds section
+  is 7,830px of the 22,359 at 390px (3,500 of 10,860 at 1280px). The hero is 1,370 and the
+  resume sections are 13,030 (projects 6,716, experience 2,287, leadership 1,081, education
+  1,050), so the page cannot reach 8,000px without folding them. How: `<details>` per
+  project past the first few in `index.html`, or move the resume to its own page. Done
+  when home is under 8,000px at 390px.
+- **Home cards without a measured verdict show their top row.** funding, funding_drift,
+  polymarket_whales, news, business_hunter, real_estate, contracts and ad_capital have no
+  `verdict` in `FEEDS` (`predictions.js`), so the card prints the first list row and the
+  renderer's notes. How: a `verdict` per feed from fields already published (whales
+  `verdict`, real_estate `track_record`, ad_capital `published_sample`, news
+  `out_of_sample`). Done when every home card carries one line with its n.
+- **Swing closed positions cover part of the record.** `attribution.closed` is built from
+  the 40 fills recorded since 2026-12-11 (`fills_recorded`, `fills_from`, both printed) and
+  sums to about -3.4% of starting equity, while `realized_contribution_pct` beside it is
+  -9.78% over all 300 trades. How: stock_prediction backfills the fill log (its README
+  item), after which the page drops the "recorded since" qualifier. Done when the closed
+  rows sum to the realized figure.
+- **Magic Formula book has no universe comparison yet.** `attribution.vs_universe` was
+  `{n_days: 0}` on 2026-12-28 (the producer's universe cache was missing or stale), so the
+  row reads "0 of the 20 days needed". How: magic-formula-portfolio refreshes
+  `web/universe_closes.csv`; the page needs nothing. Done when the row prints an alpha t.
+- **Paper A/B headline disagrees with the arms.** pm_btc_paper `headline` ends "Latency-ladder
+  arms are still collecting" while all fifteen rungs carry a verdict. How:
+  polymarket-btc-options writes the headline from `comparisons`. Done when it does not say
+  collecting for an arm that is not.
+- **Stock levels: figures to check at the producer.** On 2026-12-28 the page showed shorts
+  APP -94.65% (-1 sh at $257, now $499) and AXON -43.75% (-1 sh at $300, now $431), which
+  are either real losses on one share or stale entry prices; and the trading-cost chip
+  "cost +$37" is toned green by `chipify` because it starts with a plus. How: stock-levels
+  checks `avg_entry` on its one-share shorts; the chip goes neutral with the `{text, tone}`
+  item below. Done when both are explained or fixed.
 - **Fold summaries do not pluralise.** `foldRows` in `feed.js` prints "1 more positions"
-  (live on crypto_fund_carry) and would print "1 cuts by age of the closing quote". How:
+  (live on kalshi_mm_paper as "1 arms still collecting" since 2026-12-28) and would print
+  "1 cuts by age of the closing quote". How:
   pass singular and plural nouns, or reword the summaries to forms that read with any count
   ("more: 1"). Done when `render_check` renders a one-row fold and the summary reads right.
 - **Chips are toned by text, not by a test.** `chipify` in `ui.js` tones a chip by the sign
@@ -983,10 +1015,6 @@ Each item: what / why / how / done when. The 2026-12-25 audit compared every key
   `grid` on 2026-12-26 (the feed last ran 12-24), so it was not built blind. How: a folded
   `<details>` table under `rentalLine` in `predictions.js`, grid rows checked in
   `check_deal`. Done when the nine cells render and the validator refuses a short grid.
-- **Swing book against the equal-weight universe.** `attribution.vs_equal_weight` (same
-  shape as `vs_spy`, published only when the producer passes the universe returns) is not
-  read. How: a second row in `bookHistory` beside "Against SPY", `check_attribution` run on
-  both. Done when the row prints its n_days and alpha t.
 - **Open notices by fit are not listed.** contracts `open[]` is drawn only where a notice
   carries `incumbents`; the fit-ranked list itself (`fit`, `fit_reasons`, `days_left`)
   still reaches the page only through the opportunities board; `fit` and `fit_reasons` are
@@ -998,13 +1026,10 @@ Each item: what / why / how / done when. The 2026-12-25 audit compared every key
 - **Arm card reads the last comparison for an arm.** `renderPaperAB` keys `verdicts` by
   treatment, so an arm compared with both the control and its parent (`pm_btc_paper`
   `maker_micro`, the skew arms) shows the parent comparison under a "than control" label.
-  Harmless today (all eight are `collecting`). How: keep only comparisons whose `control`
-  is the `role: control` arm, as `powerPanel` now does. Done when `render_check` asserts it
+  Live since 2026-12-28: the eight read "Indistinguishable from control" on the comparison
+  with their parent, inside the folded group (`armVerdict` in `predictions.js`). How: label
+  by the comparison's own `control` ("than maker_anchored"). Done when `render_check` asserts it
   on a patched payload.
-- **Decomposition panel length.** `pm_btc_paper` "Where the P&L came from" is 11 rows. How:
-  fold the arms with a parent behind the same `<details>` as `powerPanel` in
-  `decompositionPanel`; needs the parent on the arm, which the payload carries only in
-  `comparisons`. Done when the panel opens on the control and the three base makers.
 - **Whale ROI is coloured by sign.** `whalesRecordPanel` tones ROI green or red; the
   producer publishes an interval on the profitable rate only, so there is nothing to gate
   the colour on. How: publish `roi_ci95` from the whales generator, colour only outside
