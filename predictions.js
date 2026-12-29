@@ -473,6 +473,21 @@ function paperTally(data, arms) {
     return Object.keys(TALLY).filter(v => n[v]).map(v => `${n[v]} ${TALLY[v]}`).join(', ');
 }
 
+// Arms scored against the arm they modify rather than only the control (the book-skew and
+// microprice variants) fold as one group; one whose comparison survives the correction
+// stays open with the control and the original arms.
+function variantFold(data) {
+    const src = data.restated || data, mc = src.multiple_comparisons;
+    const control = data.arms.find(a => a.role === 'control').name;
+    const mine = a => (src.comparisons || []).filter(c => c.treatment === a.name);
+    const arms = data.arms.filter(a => mine(a).some(c => c.control !== control)
+        && !(mc && mine(a).some(c => mc.survive_bonferroni.includes(`${c.treatment} vs ${c.control}`))));
+    const scored = arms.filter(a => armVerdict(data, a) !== 'collecting');
+    return { names: new Set(arms.map(a => a.name)),
+             summary: `${arms.length} arms that modify another arm: ${arms.length - scored.length} collecting, `
+                + `${scored.length} with a verdict` + (scored.length ? ` (${paperTally(data, scored)})` : '') };
+}
+
 function renderPaperAB(data, fold = rows => rows.join(''), tuck = (summary, html) => html) {
     // The ledger misstates P&L after a partial close; when the producer restates it from
     // the fills' cash flows, the verdicts and per-unit figures are the restated ones.
@@ -485,9 +500,10 @@ function renderPaperAB(data, fold = rows => rows.join(''), tuck = (summary, html
     // said once above the cards instead of on each.
     const marker = ` Phase ${data.phase}: `;
     const shared = new Set(data.arms.map(a => a.description.split(marker)[1]).filter(Boolean)).size === 1;
-    const arms = data.arms.filter(a => !a.ladder);
+    const group = variantFold(data);
+    const arms = data.arms.filter(a => !a.ladder), own = arms.filter(a => !group.names.has(a.name));
     const decided = a => armVerdict(data, a) !== 'collecting';
-    const rows = arms.map(a => {
+    const card = a => {
         const facts = [`${a.fills} fills`, `${a.size} ${data.unit === 'window' ? 'shares' : 'contracts'}`];
         if (a.pnl_per_size_c != null) facts.push(`${Number(a.pnl_per_size_c).toFixed(2)}c per unit traded`);
         if (a.breakeven_rebate_bps != null && a.breakeven_rebate_bps > 0) {
@@ -521,7 +537,7 @@ function renderPaperAB(data, fold = rows => rows.join(''), tuck = (summary, html
                         + (last && last.pnl[a.name] != null ? ` | ${last.date}: ${signedCents(last.pnl[a.name])}` : ''))}</div>
                 </div>
             </div>`;
-    });
+    };
     const prev = (data.previous_phases || []).map(p => `Phase ${p.phase} (${p.started} to ${p.ended}; ${p.change}) `
         + `is archived in ${p.archive}.` + (p.result ? ` ${p.result}` : ''));
     const phase = data.phase ? tuck(`Phase ${data.phase} rule` + (prev.length ? ` and ${prev.length} earlier phases` : ''),
@@ -531,7 +547,8 @@ function renderPaperAB(data, fold = rows => rows.join(''), tuck = (summary, html
         + 'fills\u2019 cash flows, because the ledger reset a position\u2019s cost basis on a partial close and misstated '
         + 'the reported figure. The reported number stays beside each restated one.</div>' : '';
     return restated + phase + (data.restated ? '' : `<div class="prediction-note">${esc(data.headline)}</div>`)
-        + fold(rows, arms.findLastIndex(decided) + 1) + renderLatencyCurve(data)
+        + fold(own.map(card), own.findLastIndex(decided) + 1)
+        + tuck(group.summary, arms.filter(a => group.names.has(a.name)).map(card).join('')) + renderLatencyCurve(data)
         + tuck(`${(data.caveats || []).length} caveats on how the paper fills are scored`,
             `<div class="prediction-note">${esc((data.caveats || []).join(' '))}</div>`);
 }
@@ -1339,7 +1356,7 @@ window.Predictions = {
     FEEDS,
     LABEL: FEED_LABEL,
     load: loadFeed, getJson,
-    esc, note, row, pct, signedPct, signedCents, paperDays, backed,
+    esc, note, row, pct, signedPct, signedCents, paperDays, variantFold, backed,
     formatStamp, formatDay, formatMoney, formatSigned, formatKickoff, fundDollars, fundMoney,
     relativeAge, parseIsoDay,
 };

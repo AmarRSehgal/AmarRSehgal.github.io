@@ -714,7 +714,6 @@ function powerPanel(data) {
     if (!mc || !tested.length) return '';
     const reported = data.restated ? data.comparisons : [];
     const units = Object.fromEntries(data.arms.map(a => [a.name, a.units]));
-    const control = data.arms.find(a => a.role === 'control').name;
     const line = c => {
         const survives = mc.survive_bonferroni.includes(`${c.treatment} vs ${c.control}`);
         const rep = reported.find(r => r.treatment === c.treatment && r.control === c.control && r.p_value != null);
@@ -728,10 +727,9 @@ function powerPanel(data) {
             `95% CI ${signedCents(c.ci[0])} to ${signedCents(c.ci[1])}`
                 + (rep ? ` | reported ${signedCents(rep.diff)}, p = ${rep.p_value}` : ''));
     };
-    const parent = tested.filter(c => c.control !== control);
-    const rows = tested.filter(c => c.control === control).map(line).join('') + (parent.length
-        ? `<details class="chart-table"><summary>${parent.length} comparisons of an arm against its parent arm</summary>`
-            + `${parent.map(line).join('')}</details>` : '');
+    const group = P.variantFold(data), folded = c => group.names.has(c.treatment);
+    const rows = tested.filter(c => !folded(c)).map(line).join('')
+        + foldNote(group.summary, tested.filter(folded).map(line).join(''));
     return titled('Statistical power', rows,
         (data.restated ? 'Restated from the fills\u2019 cash flows; the difference as reported by the ledger is beside each. ' : '')
         + `${mc.tests} comparisons were tested together`
@@ -749,8 +747,9 @@ function decompositionPanel(data) {
     const q = (data.quote_uptime || {}).quoting || {};
     const decided = a => a.role === 'control'
         || ((data.restated || data).comparisons || []).some(c => c.treatment === a.name && c.verdict !== 'collecting');
-    const arms = data.arms.filter(a => a.decomposition && !LATENCY_RUNG.test(a.name));
-    const rows = arms.filter(decided).concat(arms.filter(a => !decided(a))).map(a => {
+    const group = P.variantFold(data), all = data.arms.filter(a => a.decomposition && !LATENCY_RUNG.test(a.name));
+    const arms = all.filter(a => !group.names.has(a.name));
+    const part = a => {
         const d = a.decomposition, v = a.inventory, f = a.fill_stats;
         return row(a.name, [`${a.fills} fills over ${a.units} ${data.unit}s`,
             `spread ${signedCents(d.spread)}`, `adverse selection ${signedCents(d.adverse)}`,
@@ -762,8 +761,10 @@ function decompositionPanel(data) {
             !a.restated && P.backed(a.units, a.pnl_per_unit_ci) ? tone(a.pnl) : '',
             d.ledger_gap == null ? undefined
                 : `ledger gap ${signedCents(d.ledger_gap)}` + (a.restated ? ` | restated ${signedCents(a.restated.pnl)}` : ''));
-    });
-    return rows.length ? titled('Where the P&amp;L came from', foldRows(rows, 'arms still collecting', arms.filter(decided).length),
+    };
+    return all.length ? titled('Where the P&amp;L came from',
+        foldRows(arms.filter(decided).concat(arms.filter(a => !decided(a))).map(part), 'arms still collecting', arms.filter(decided).length)
+            + foldNote(group.summary, all.filter(a => group.names.has(a.name)).map(part).join('')),
         `Adverse selection is measured ${data.arms.find(a => a.decomposition).decomposition.horizon_s} seconds after each fill; `
         + `the four parts sum to the ${data.restated ? 'P&L the ledger reported, not the restated figure used elsewhere on this page' : 'net'}. `
         + 'Quoting time covers the last runner process only.'

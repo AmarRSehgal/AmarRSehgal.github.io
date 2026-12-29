@@ -211,10 +211,18 @@ for (const key of ['stock_levels', 'swing_book', 'mf_book', 'funding', 'nfl', 'n
               (t.match(/Statistical power.{0,90}/) || ['no power panel'])[0]);
     }
     if (key === 'pm_btc_paper') {
-        const [open, folded] = els['feed-sessions'].innerHTML.split('Where the P&amp;L')[0].split('Statistical power')[1].split('<details class="chart-table"><summary>');
-        check(`feed ${key} power folded`, /^\d+ comparisons of an arm against its parent arm/.test(folded || '')
-              && !/ vs (?!taker_v1)/.test(text(open)) && / vs maker_/.test(text(folded || '')),
-              `${(open.match(/nba-game/g) || []).length} rows open, ${((folded || '').match(/nba-game/g) || []).length} folded`);
+        // The arms that modify another arm fold as one group in all three panels, unless a comparison survives.
+        const survive = live.multiple_comparisons.survive_bonferroni, mine = a => live.comparisons.filter(c => c.treatment === a.name);
+        const group = live.arms.filter(a => mine(a).some(c => c.control !== 'taker_v1')
+            && !mine(a).some(c => survive.includes(`${c.treatment} vs ${c.control}`)));
+        const summary = `${group.length} arms that modify another arm: \\d+ collecting, \\d+ with a verdict[^<]*`;
+        const [power, parts] = sessions.split('Where the P&amp;L came from');
+        const folds = [fold(body, summary), fold(parts, summary), fold(power.split('Statistical power')[1], summary)];
+        if (group.length) check(`feed ${key} variant arms folded`, folds[0].rows === group.length && folds[1].rows === group.length
+              && folds[2].rows === group.reduce((n, a) => n + mine(a).length, 0)
+              && / Control /.test(text(folds[0].before)) && folds.every(f => /maker_mid /.test(text(f.before))
+                  && group.every(a => !text(f.before).includes(`${a.name} `) && f.inside.includes(a.name))),
+              folds.map(f => `${f.rows} rows in "${f.summary}"`).join('; '));
         const t = text(els['feed-sessions'].innerHTML);
         check(`feed ${key} decomposition`, /Where the P&amp;L came from .*\d+ fills over \d+ windows \| spread .*adverse selection .*Net P&amp;L/.test(t),
               (t.match(/Where the P&amp;L came from.{0,90}/) || ['no decomposition panel'])[0]);
