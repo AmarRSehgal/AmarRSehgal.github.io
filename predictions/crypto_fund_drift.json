@@ -1,26 +1,26 @@
 {
- "generated_at": "2026-12-29T15:29:24.547869+00:00",
+ "generated_at": "2026-12-29T21:30:19.102366+00:00",
  "fund": "drift",
  "paper": true,
  "strategy": "24-hour perp momentum net of funding (the 'drift' signal): enter with the move, exit on a stop, a target or the signal fading",
  "edge_test": {
-  "trades": 2646,
-  "trades_per_day": 74.3,
-  "win_rate": 0.3405,
+  "trades": 2674,
+  "trades_per_day": 74.6,
+  "win_rate": 0.3388,
   "random_walk_win_rate": 0.3333,
-  "price_per_trade": 0.46,
-  "funding_per_trade": 1.09,
-  "gross_per_trade": 1.55,
-  "gross_t": 0.99,
+  "price_per_trade": 0.23,
+  "funding_per_trade": 1.08,
+  "gross_per_trade": 1.31,
+  "gross_t": 0.84,
   "fee_per_trade": 3.0,
-  "net_per_trade": -1.45,
-  "fees_pct_of_capital_per_day": 0.0319,
+  "net_per_trade": -1.7,
+  "fees_pct_of_capital_per_day": 0.032,
   "verdict": "gross edge not distinguishable from zero (|t| < 2); fees decide the result"
  },
  "edge_by_bucket": {
-  "trades": 2646,
-  "cells": 29,
-  "bonferroni_t": 3.13,
+  "trades": 2674,
+  "cells": 30,
+  "bonferroni_t": 3.14,
   "flagged": [
    "symbol=BTW"
   ],
@@ -48,6 +48,18 @@
     "ci95": [
      1.83,
      27.64
+    ]
+   },
+   {
+    "by": "symbol",
+    "bucket": "CORE",
+    "n": 51,
+    "gross": 1.5,
+    "net": -1.5,
+    "t": -0.15,
+    "ci95": [
+     -21.1,
+     18.1
     ]
    },
    {
@@ -125,37 +137,37 @@
    {
     "by": "symbol",
     "bucket": "RIVER",
-    "n": 79,
-    "gross": -21.98,
-    "net": -25.11,
-    "t": -2.69,
+    "n": 82,
+    "gross": -21.12,
+    "net": -24.25,
+    "t": -2.65,
     "ci95": [
-     -43.44,
-     -6.79
+     -42.17,
+     -6.33
     ]
    },
    {
     "by": "symbol",
     "bucket": "STRK",
-    "n": 69,
-    "gross": 12.24,
-    "net": 9.5,
-    "t": 1.06,
+    "n": 70,
+    "gross": 11.36,
+    "net": 8.64,
+    "t": 0.98,
     "ci95": [
-     -8.01,
-     27.02
+     -8.71,
+     25.98
     ]
    },
    {
     "by": "symbol",
     "bucket": "UP",
-    "n": 75,
-    "gross": -14.5,
-    "net": -17.5,
-    "t": -2.4,
+    "n": 79,
+    "gross": -16.22,
+    "net": -19.22,
+    "t": -2.75,
     "ci95": [
-     -31.81,
-     -3.19
+     -32.9,
+     -5.54
     ]
    },
    {
@@ -173,157 +185,157 @@
    {
     "by": "symbol",
     "bucket": "other",
-    "n": 1736,
-    "gross": 0.51,
-    "net": -2.48,
-    "t": -1.46,
+    "n": 1705,
+    "gross": 0.26,
+    "net": -2.73,
+    "t": -1.6,
     "ci95": [
-     -5.81,
-     0.84
+     -6.08,
+     0.62
     ]
    },
    {
     "by": "venue",
     "bucket": "Bitget",
-    "n": 401,
-    "gross": 1.91,
-    "net": -1.09,
-    "t": -0.3,
+    "n": 406,
+    "gross": 1.28,
+    "net": -1.72,
+    "t": -0.48,
     "ci95": [
-     -8.18,
-     5.99
+     -8.73,
+     5.3
     ]
    },
    {
     "by": "venue",
     "bucket": "Gate",
-    "n": 495,
-    "gross": 4.13,
-    "net": 1.13,
-    "t": 0.35,
+    "n": 499,
+    "gross": 3.71,
+    "net": 0.71,
+    "t": 0.22,
     "ci95": [
-     -5.29,
-     7.56
+     -5.68,
+     7.1
     ]
    },
    {
     "by": "venue",
     "bucket": "HTX",
-    "n": 316,
-    "gross": -0.26,
-    "net": -3.26,
-    "t": -0.77,
+    "n": 321,
+    "gross": -0.08,
+    "net": -3.08,
+    "t": -0.73,
     "ci95": [
-     -11.61,
-     5.08
+     -11.36,
+     5.2
     ]
    },
    {
     "by": "venue",
     "bucket": "Hyperliquid",
-    "n": 310,
-    "gross": 0.03,
-    "net": -2.07,
-    "t": -0.51,
+    "n": 314,
+    "gross": -0.6,
+    "net": -2.7,
+    "t": -0.67,
     "ci95": [
-     -9.99,
-     5.85
+     -10.54,
+     5.15
     ]
    },
    {
     "by": "venue",
     "bucket": "KuCoin",
-    "n": 487,
-    "gross": 2.78,
-    "net": -0.82,
-    "t": -0.16,
+    "n": 490,
+    "gross": 2.77,
+    "net": -0.83,
+    "t": -0.17,
     "ci95": [
-     -10.69,
-     9.04
+     -10.64,
+     8.99
     ]
    },
    {
     "by": "venue",
     "bucket": "OKX",
-    "n": 442,
-    "gross": -1.83,
-    "net": -4.83,
-    "t": -1.45,
+    "n": 444,
+    "gross": -2.04,
+    "net": -5.04,
+    "t": -1.51,
     "ci95": [
-     -11.39,
-     1.72
+     -11.58,
+     1.49
     ]
    },
    {
     "by": "venue",
     "bucket": "dYdX",
-    "n": 195,
-    "gross": 4.22,
-    "net": 1.22,
-    "t": 0.25,
+    "n": 200,
+    "gross": 4.41,
+    "net": 1.41,
+    "t": 0.28,
     "ci95": [
-     -8.56,
-     11.0
+     -8.27,
+     11.08
     ]
    },
    {
     "by": "side",
     "bucket": "long",
-    "n": 1625,
-    "gross": -1.54,
-    "net": -4.52,
-    "t": -2.28,
+    "n": 1642,
+    "gross": -1.75,
+    "net": -4.74,
+    "t": -2.41,
     "ci95": [
-     -8.41,
-     -0.64
+     -8.59,
+     -0.88
     ]
    },
    {
     "by": "side",
     "bucket": "short",
-    "n": 1021,
-    "gross": 6.46,
-    "net": 3.43,
-    "t": 1.34,
+    "n": 1032,
+    "gross": 6.17,
+    "net": 3.14,
+    "t": 1.24,
     "ci95": [
-     -1.58,
-     8.44
+     -1.83,
+     8.11
     ]
    },
    {
     "by": "signal",
-    "bucket": "high > 30.5%",
-    "n": 882,
-    "gross": 3.81,
-    "net": 0.77,
-    "t": 0.27,
+    "bucket": "high > 30.3%",
+    "n": 891,
+    "gross": 3.62,
+    "net": 0.58,
+    "t": 0.2,
     "ci95": [
-     -4.88,
-     6.42
+     -5.03,
+     6.19
     ]
    },
    {
     "by": "signal",
-    "bucket": "low < 18.1%",
-    "n": 882,
-    "gross": 0.67,
-    "net": -2.24,
-    "t": -0.78,
+    "bucket": "low < 18.0%",
+    "n": 891,
+    "gross": 0.01,
+    "net": -2.9,
+    "t": -1.02,
     "ci95": [
-     -7.87,
-     3.39
+     -8.48,
+     2.67
     ]
    },
    {
     "by": "signal",
-    "bucket": "mid 18.1%-30.5%",
-    "n": 882,
-    "gross": 0.17,
-    "net": -2.89,
-    "t": -1.22,
+    "bucket": "mid 18.0%-30.3%",
+    "n": 892,
+    "gross": 0.3,
+    "net": -2.77,
+    "t": -1.18,
     "ci95": [
-     -7.53,
-     1.75
+     -7.38,
+     1.85
     ]
    },
    {
@@ -353,25 +365,25 @@
    {
     "by": "hour_utc",
     "bucket": "12-18",
-    "n": 764,
-    "gross": -0.23,
-    "net": -3.23,
-    "t": -1.28,
+    "n": 782,
+    "gross": -0.58,
+    "net": -3.58,
+    "t": -1.44,
     "ci95": [
-     -8.18,
-     1.71
+     -8.45,
+     1.3
     ]
    },
    {
     "by": "hour_utc",
     "bucket": "18-24",
-    "n": 578,
-    "gross": 4.47,
-    "net": 1.48,
-    "t": 0.42,
+    "n": 588,
+    "gross": 3.82,
+    "net": 0.83,
+    "t": 0.24,
     "ci95": [
-     -5.34,
-     8.29
+     -5.9,
+     7.56
     ]
    }
   ]
@@ -381,66 +393,66 @@
   "rows": [
    {
     "scenario": "actual",
-    "n": 2646,
-    "final_equity": 3151.33,
-    "net_per_trade": -1.45,
-    "t": -0.93,
+    "n": 2674,
+    "final_equity": 2460.23,
+    "net_per_trade": -1.7,
+    "t": -1.09,
     "max_drawdown_pct": -84.18
    },
    {
     "scenario": "cooldown 1h after a stop",
-    "n": 2042,
-    "final_equity": 2761.44,
-    "net_per_trade": -2.08,
-    "t": -1.13,
+    "n": 2061,
+    "final_equity": 2234.14,
+    "net_per_trade": -2.31,
+    "t": -1.27,
     "max_drawdown_pct": -88.63
    },
    {
     "scenario": "cooldown 4h after a stop",
-    "n": 1550,
-    "final_equity": 5512.54,
-    "net_per_trade": -0.96,
-    "t": -0.45,
+    "n": 1564,
+    "final_equity": 4942.74,
+    "net_per_trade": -1.32,
+    "t": -0.62,
     "max_drawdown_pct": -61.98
    },
    {
     "scenario": "cooldown 24h after a stop",
-    "n": 939,
-    "final_equity": 7316.9,
-    "net_per_trade": 0.34,
-    "t": 0.13,
+    "n": 949,
+    "final_equity": 6953.1,
+    "net_per_trade": -0.05,
+    "t": -0.02,
     "max_drawdown_pct": -39.22
    },
    {
     "scenario": "book cost 15 bps round trip",
-    "n": 2646,
-    "final_equity": -8755.67,
-    "net_per_trade": -5.95,
-    "t": -3.8,
-    "max_drawdown_pct": -223.52
+    "n": 2674,
+    "final_equity": -9572.77,
+    "net_per_trade": -6.2,
+    "t": -3.98,
+    "max_drawdown_pct": -231.46
    },
    {
     "scenario": "book cost 26.6 bps round trip",
-    "n": 2646,
-    "final_equity": -17963.75,
-    "net_per_trade": -9.43,
-    "t": -6.01,
-    "max_drawdown_pct": -348.89
+    "n": 2674,
+    "final_equity": -18878.29,
+    "net_per_trade": -9.68,
+    "t": -6.22,
+    "max_drawdown_pct": -359.63
    },
    {
     "scenario": "book cost 40 bps round trip",
-    "n": 2646,
-    "final_equity": -28600.67,
-    "net_per_trade": -13.45,
-    "t": -8.58,
-    "max_drawdown_pct": -494.56
+    "n": 2674,
+    "final_equity": -29627.77,
+    "net_per_trade": -13.7,
+    "t": -8.8,
+    "max_drawdown_pct": -508.14
    },
    {
     "scenario": "loss capped at margin",
-    "n": 2646,
-    "final_equity": 3584.51,
-    "net_per_trade": -1.29,
-    "t": -0.85,
+    "n": 2674,
+    "final_equity": 2893.41,
+    "net_per_trade": -1.54,
+    "t": -1.02,
     "max_drawdown_pct": -79.0
    },
    {
@@ -462,45 +474,45 @@
   ],
   "cooldown_split_sample": {
    "chosen_hours": 24,
-   "n_first": 1323,
-   "n_second": 1323,
-   "second_net": -1970.71,
-   "second_net_with_rule": 731.35,
-   "removed": 825,
-   "removed_net_per_trade": -3.28,
-   "removed_t": -1.06
+   "n_first": 1337,
+   "n_second": 1337,
+   "second_net": -2390.66,
+   "second_net_with_rule": 376.4,
+   "removed": 835,
+   "removed_net_per_trade": -3.31,
+   "removed_t": -1.08
   }
  },
  "risk": {
   "days": 36,
-  "daily_vol_pct": 24.105,
-  "sharpe_annualized": 0.53,
+  "daily_vol_pct": 24.451,
+  "sharpe_annualized": 0.09,
   "sharpe_ci95": [
-   -5.4,
-   5.42
+   -6.04,
+   5.04
   ],
   "max_drawdown_pct": -82.58,
   "worst_day_pct": -60.93,
-  "drawdown_pct": -62.75,
+  "drawdown_pct": -70.47,
   "kill_switch": {
    "at_drawdown_pct": -20.0,
    "tripped": "2026-11-24 23:14",
    "equity_then": 5611.81,
-   "pnl_since": -2436.86
+   "pnl_since": -3094.57
   }
  },
  "started": "2026-11-24",
  "starting_equity": 7000.0,
- "equity": 3174.95,
- "return_pct": -0.546436,
- "realized_pnl": -3848.67,
- "unrealized_pnl": 23.61,
- "price_pnl": 1252.13,
- "funding_pnl": 2884.37,
- "fees": 7961.55,
+ "equity": 2517.24,
+ "return_pct": -0.640394,
+ "realized_pnl": -4539.77,
+ "unrealized_pnl": 57.0,
+ "price_pnl": 672.0,
+ "funding_pnl": 2888.99,
+ "fees": 8043.75,
  "open_positions": 7,
- "closed_trades": 2646,
- "wins": 900,
+ "closed_trades": 2674,
+ "wins": 905,
  "params": {
   "per_venue": 1000.0,
   "leverage": 3.0,
@@ -626,26 +638,6 @@
   },
   {
    "date": "2026-12-22 23:59",
-   "equity": 3782.71
-  },
-  {
-   "date": "2026-12-22 16:00",
-   "equity": 3933.3
-  },
-  {
-   "date": "2026-12-22 17:00",
-   "equity": 4069.94
-  },
-  {
-   "date": "2026-12-22 18:00",
-   "equity": 4219.3
-  },
-  {
-   "date": "2026-12-22 19:00",
-   "equity": 4094.85
-  },
-  {
-   "date": "2026-12-22 20:00",
    "equity": 4175.74
   },
   {
@@ -1195,6 +1187,30 @@
   {
    "date": "2026-12-29 15:29",
    "equity": 3174.95
+  },
+  {
+   "date": "2026-12-29 16:29",
+   "equity": 3114.7
+  },
+  {
+   "date": "2026-12-29 17:29",
+   "equity": 3063.2
+  },
+  {
+   "date": "2026-12-29 18:29",
+   "equity": 2881.82
+  },
+  {
+   "date": "2026-12-29 19:30",
+   "equity": 2876.72
+  },
+  {
+   "date": "2026-12-29 20:30",
+   "equity": 2696.73
+  },
+  {
+   "date": "2026-12-29 21:30",
+   "equity": 2517.24
   }
  ],
  "benchmark": {
@@ -1579,14 +1595,38 @@
    {
     "date": "2026-12-29 15:29",
     "equity": 4622.32
+   },
+   {
+    "date": "2026-12-29 16:29",
+    "equity": 4614.33
+   },
+   {
+    "date": "2026-12-29 17:29",
+    "equity": 4626.17
+   },
+   {
+    "date": "2026-12-29 18:29",
+    "equity": 4590.69
+   },
+   {
+    "date": "2026-12-29 19:30",
+    "equity": 4586.49
+   },
+   {
+    "date": "2026-12-29 20:30",
+    "equity": 4598.32
+   },
+   {
+    "date": "2026-12-29 21:30",
+    "equity": 4607.52
    }
   ]
  },
  "daily": [
   {
    "date": "2026-12-29",
-   "equity": 3174.95,
-   "pnl": -154.79
+   "equity": 2517.24,
+   "pnl": -812.5
   },
   {
    "date": "2026-12-28",
@@ -1766,39 +1806,15 @@
  ],
  "positions": [
   {
-   "coin": "CRML",
-   "legs": "Bitget",
-   "side": "long",
-   "margin": 1000.0,
-   "funding": 0.0,
-   "pnl": -1.5
-  },
-  {
-   "coin": "UP",
-   "legs": "Gate",
-   "side": "short",
-   "margin": 1000.0,
-   "funding": 0.0,
-   "pnl": -1.5
-  },
-  {
-   "coin": "CYPH",
-   "legs": "HTX",
-   "side": "long",
-   "margin": 1000.0,
-   "funding": 0.0,
-   "pnl": -1.5
-  },
-  {
-   "coin": "NVD",
+   "coin": "TRUST",
    "legs": "KuCoin",
    "side": "short",
    "margin": 1000.0,
    "funding": 0.0,
-   "pnl": 28.08
+   "pnl": -8.09
   },
   {
-   "coin": "VVV",
+   "coin": "CRML",
    "legs": "OKX",
    "side": "long",
    "margin": 1000.0,
@@ -1806,149 +1822,173 @@
    "pnl": -1.5
   },
   {
-   "coin": "CORE",
-   "legs": "dYdX",
+   "coin": "YB",
+   "legs": "Bitget",
    "side": "long",
    "margin": 1000.0,
    "funding": 0.0,
    "pnl": -1.5
   },
   {
-   "coin": "FIL",
+   "coin": "RIVER",
+   "legs": "HTX",
+   "side": "long",
+   "margin": 1000.0,
+   "funding": 0.0,
+   "pnl": 72.15
+  },
+  {
+   "coin": "LIT",
+   "legs": "Gate",
+   "side": "short",
+   "margin": 1000.0,
+   "funding": 0.0,
+   "pnl": -1.5
+  },
+  {
+   "coin": "STRK",
    "legs": "Hyperliquid",
    "side": "long",
    "margin": 1000.0,
-   "funding": 0.01,
-   "pnl": 3.04
+   "funding": 0.0,
+   "pnl": -1.05
+  },
+  {
+   "coin": "CORE",
+   "legs": "dYdX",
+   "side": "short",
+   "margin": 1000.0,
+   "funding": 0.0,
+   "pnl": -1.5
   }
  ],
  "closes": [
   {
-   "date": "2026-12-29 14:58",
-   "coin": "BTW",
-   "what": "short closed: stop",
-   "pnl": -51.5
-  },
-  {
-   "date": "2026-12-29 14:32",
-   "coin": "CORE",
-   "what": "long closed: stop",
-   "pnl": -51.5
-  },
-  {
-   "date": "2026-12-29 15:03",
-   "coin": "HOME",
-   "what": "long closed: stop",
-   "pnl": -51.5
-  },
-  {
-   "date": "2026-12-29 14:35",
-   "coin": "FOGO",
-   "what": "long closed: stop",
-   "pnl": -51.5
-  },
-  {
-   "date": "2026-12-29 14:36",
-   "coin": "VVV",
-   "what": "long closed: stop",
-   "pnl": -51.5
-  },
-  {
-   "date": "2026-12-29 13:44",
-   "coin": "HOME",
-   "what": "long closed: stop",
-   "pnl": -51.5
-  },
-  {
-   "date": "2026-12-29 13:39",
-   "coin": "FOGO",
+   "date": "2026-12-29 20:54",
+   "coin": "STRK",
    "what": "long closed: stop",
    "pnl": -51.05
   },
   {
-   "date": "2026-12-29 14:03",
-   "coin": "CYPH",
-   "what": "long closed: take-profit",
-   "pnl": 98.5
+   "date": "2026-12-29 21:16",
+   "coin": "CORE",
+   "what": "short closed: stop",
+   "pnl": -51.5
   },
   {
-   "date": "2026-12-29 13:49",
+   "date": "2026-12-29 20:51",
    "coin": "UP",
    "what": "short closed: stop",
    "pnl": -51.5
   },
   {
-   "date": "2026-12-29 13:31",
-   "coin": "CORE",
-   "what": "long closed: take-profit",
-   "pnl": 98.5
-  },
-  {
-   "date": "2026-12-29 12:53",
-   "coin": "HOME",
-   "what": "long closed: take-profit",
-   "pnl": 98.5
-  },
-  {
-   "date": "2026-12-29 12:58",
-   "coin": "GPRO",
+   "date": "2026-12-29 20:34",
+   "coin": "BASED",
    "what": "long closed: stop",
    "pnl": -51.5
   },
   {
-   "date": "2026-12-29 12:31",
-   "coin": "MEME",
+   "date": "2026-12-29 20:33",
+   "coin": "KMNO",
    "what": "long closed: stop",
-   "pnl": -51.05
+   "pnl": -51.5
   },
   {
-   "date": "2026-12-29 11:44",
-   "coin": "HOME",
-   "what": "long closed: take-profit",
-   "pnl": 98.5
+   "date": "2026-12-29 19:36",
+   "coin": "RIVER",
+   "what": "long closed: stop",
+   "pnl": -51.5
   },
   {
-   "date": "2026-12-29 11:36",
-   "coin": "MEME",
-   "what": "long closed: take-profit",
-   "pnl": 98.95
+   "date": "2026-12-29 20:25",
+   "coin": "CORE",
+   "what": "short closed: stop",
+   "pnl": -51.5
   },
   {
-   "date": "2026-12-29 11:58",
-   "coin": "UP",
-   "what": "short closed: take-profit",
-   "pnl": 98.52
-  },
-  {
-   "date": "2026-12-29 12:17",
-   "coin": "GPRO",
-   "what": "long closed: take-profit",
-   "pnl": 98.5
-  },
-  {
-   "date": "2026-12-29 12:01",
-   "coin": "NVD",
+   "date": "2026-12-29 19:41",
+   "coin": "TRUST",
    "what": "short closed: stop",
    "pnl": -51.8
   },
   {
-   "date": "2026-12-29 11:54",
-   "coin": "CYPH",
+   "date": "2026-12-29 19:47",
+   "coin": "TRUMP",
+   "what": "long closed: stop",
+   "pnl": -51.05
+  },
+  {
+   "date": "2026-12-29 18:45",
+   "coin": "RIVER",
+   "what": "long closed: take-profit",
+   "pnl": 98.5
+  },
+  {
+   "date": "2026-12-29 19:00",
+   "coin": "BASED",
    "what": "long closed: stop",
    "pnl": -51.5
   },
   {
-   "date": "2026-12-29 10:48",
+   "date": "2026-12-29 18:51",
+   "coin": "UP",
+   "what": "short closed: stop",
+   "pnl": -51.5
+  },
+  {
+   "date": "2026-12-29 17:57",
    "coin": "CORE",
+   "what": "short closed: stop",
+   "pnl": -51.5
+  },
+  {
+   "date": "2026-12-29 17:45",
+   "coin": "GRASS",
    "what": "long closed: stop",
    "pnl": -51.5
+  },
+  {
+   "date": "2026-12-29 17:34",
+   "coin": "RIVER",
+   "what": "long closed: stop",
+   "pnl": -51.5
+  },
+  {
+   "date": "2026-12-29 17:36",
+   "coin": "TRUST",
+   "what": "short closed: take-profit",
+   "pnl": 98.2
+  },
+  {
+   "date": "2026-12-29 18:13",
+   "coin": "UP",
+   "what": "short closed: stop",
+   "pnl": -51.5
+  },
+  {
+   "date": "2026-12-29 17:13",
+   "coin": "CORE",
+   "what": "short closed: take-profit",
+   "pnl": 98.5
+  },
+  {
+   "date": "2026-12-29 16:57",
+   "coin": "GRASS",
+   "what": "long closed: stop",
+   "pnl": -51.5
+  },
+  {
+   "date": "2026-12-29 16:36",
+   "coin": "CC",
+   "what": "long closed: stop",
+   "pnl": -51.05
   }
  ],
  "settlement": {
-  "real": 5098,
+  "real": 5140,
   "estimated": 9,
-  "stops": 1719,
-  "take_profits": 868,
+  "stops": 1742,
+  "take_profits": 873,
   "note": "Funding is settled from each venue's own history; stops and take-profits fill at their level in the hour they were crossed."
  },
  "asleep_hours": 148.2,
