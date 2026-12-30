@@ -501,6 +501,12 @@ def check_business(where, b):
         raise Invalid(f'{where}: score={score} must be positive -- a zero score means '
                       f'the listing is at or above its band')
 
+    # The score prices trend_multiple, so a published row sits below its band on it too.
+    if b.get('trend_multiple') is not None and \
+            require_positive(where, 'trend_multiple', b['trend_multiple']) >= fair_value:
+        raise Invalid(f'{where}: trend_multiple={b["trend_multiple"]} is at or above its '
+                      f'fair_value band ({fair_value}); on trend-adjusted profit it is no discount')
+
     if type(b.get('vetted')) is not bool:
         raise Invalid(f'{where}.vetted={b.get("vetted")!r} must be a JSON boolean. It '
                       f'means the source screened the P&L, NOT that anyone audited it.')

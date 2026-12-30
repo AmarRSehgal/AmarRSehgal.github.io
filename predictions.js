@@ -853,12 +853,16 @@ function renderBusinesses(data) {
             Market Pulse and BizBuySell closed medians; online businesses get their own
             flat band. Financials are self-reported. "Vetted" means the marketplace
             screened the P&amp;L, <em>not</em> that anyone audited it. A cheap multiple
-            is usually owner wages dressed as profit, so this is screening output for
+            is usually owner wages dressed as profit. Where the listing publishes its
+            profit trend, the discount is taken on trend-adjusted profit: the two-year
+            average after growth, one more year of the same fall after a decline. So this is screening output for
             diligence -- not advice, and not a buy signal.
         </div>
     `;
     const rows = data.businesses.map(b => {
-        const disc = Number(b.discount);
+        // The score prices the trend-adjusted multiple, so the headline discount does too.
+        const adj = Number(b.trend_multiple ?? b.multiple);
+        const disc = 1 - adj / Number(b.fair_value);
         const discClass = disc >= 0.5 ? 'confidence-high' : 'confidence-med';
         const facts = [SOURCE_LABEL[b.source] || b.source];
         if (b.vetted) facts.push('vetted P&L');
@@ -874,6 +878,11 @@ function renderBusinesses(data) {
         if (b.dscr != null) facts.push(`DSCR ${Number(b.dscr).toFixed(2)}x` + (r.minus_1pt == null || r.plus_1pt == null ? ''
             : ` (${r.plus_1pt.toFixed(2)}x to ${r.minus_1pt.toFixed(2)}x at a rate 1 point higher or lower)`));
         const title = extLink(b.url, b.title);
+        const t = b.profit_trend;
+        const earnings = [t == null ? 'profit trend not published'
+            : `profit ${t < 0 ? 'down' : 'up'} ${Math.abs(t * 100).toFixed(0)}% on the year before`
+              + ` -- ${adj.toFixed(2)}x on trend-adjusted profit`];
+        if (b.margin != null) earnings.push(`${(b.margin * 100).toFixed(0)}% margin`);
         return `
             <div class="nba-game">
                 <div class="nba-matchup">
@@ -881,10 +890,11 @@ function renderBusinesses(data) {
                     <div class="nba-meta">${esc(facts.join(' | '))}</div>
                     <div class="nba-meta deal-prices">
                         ${esc(formatMoney(b.asking_price))} asking on
-                        ${esc(formatMoney(b.cash_flow))} ${esc(b.cash_flow_type)}
+                        ${esc(formatMoney(b.cash_flow))} 12-month ${esc(b.cash_flow_type)}
                         -- ${esc(Number(b.multiple).toFixed(2))}x vs
                         ${esc(Number(b.fair_value).toFixed(2))}x band
                     </div>
+                    <div class="nba-meta">${esc(earnings.join(' | '))}</div>
                 </div>
                 <div class="nba-pick">
                     <div class="nba-pick-label">Below band</div>

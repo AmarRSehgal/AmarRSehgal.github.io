@@ -1386,6 +1386,7 @@ class UnreadBlocks(ContractBase):
             'equity_share': 0.1, 'rate': 0.105, 'years': 10, 'manager_salary': 80000, 'min_dscr': 1.25}))
         self.rejects('business_hunter', self.business(dscr='3.5x'), 'JSON number')
         self.rejects('business_hunter', self.business(operated='absentee'), 'owner or manager')
+        self.rejects('business_hunter', self.business(trend_multiple=99.0), 'trend-adjusted')
         self.rejects('business_hunter', payload(BUSINESS_HUNTER, financing={'equity_share': 10}), 'probability')
 
     def test_event_study(self):
