@@ -364,8 +364,10 @@ function fundVerdict(d) {
 }
 
 function paperVerdict(d) {
-    const arms = d.arms.filter(a => a.role !== 'control');
-    return `${arms.length} arms scored over ${(d.daily || []).length} days: ${paperTally(d, arms)}`;
+    const arms = d.arms.filter(a => a.role !== 'control'), g = d.grid, n = {};
+    if (g) g.effects.forEach(e => { const s = gridState(g, e); n[s] = (n[s] || 0) + 1; });
+    return `${arms.length} arms scored over ${(d.daily || []).length} days: ${paperTally(d, arms)}`
+        + (g ? `; grid of ${g.cells} cells, ${g.tests} changes: ${Object.keys(TALLY).filter(s => n[s]).map(s => `${n[s]} ${TALLY[s]}`).join(', ')}` : '');
 }
 
 function daySlate(d) {
@@ -470,6 +472,13 @@ function armVerdict(data, a) {
     if (!v || v.verdict === 'collecting') return 'collecting';
     return mc && ['better', 'worse'].includes(v.verdict)
         && !mc.survive_bonferroni.includes(`${v.treatment} vs ${v.control}`) ? 'uncorrected' : v.verdict;
+}
+
+// A grid effect's standing: nothing until it has units, and a better or worse counts
+// only below the bar the grid's tests share.
+function gridState(g, e) {
+    if (!e.units || e.verdict === 'collecting') return 'collecting';
+    return ['better', 'worse'].includes(e.verdict) && !(e.p_value < g.bonferroni_alpha) ? 'uncorrected' : e.verdict;
 }
 
 const TALLY = { better: 'better', worse: 'worse', indistinguishable: 'indistinguishable',
@@ -1382,7 +1391,7 @@ window.Predictions = {
     FEEDS,
     LABEL: FEED_LABEL,
     load: loadFeed, getJson,
-    esc, note, row, pct, signedPct, signedCents, paperDays, variantFold, backed,
+    esc, note, row, pct, signedPct, signedCents, paperDays, variantFold, gridState, backed,
     formatStamp, formatDay, formatMoney, formatSigned, formatKickoff, fundDollars, fundMoney,
     relativeAge, parseIsoDay,
 };

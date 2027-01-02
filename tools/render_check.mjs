@@ -159,13 +159,19 @@ for (const key of ['stock_levels', 'swing_book', 'mf_book', 'funding', 'nfl', 'n
         check(`feed ${key} notes folded`, phase.inside.includes(`Phase ${live.phase} since `) && caveats.inside.includes('Paper fills.')
               && (live.restated ? /restated from the fills/.test(unfolded(body)) : unfolded(body).includes(text(live.headline).slice(0, 40))),
               'phase notes and caveats folded, headline or restatement open');
-        const collecting = (live.restated || live).comparisons.some(c => c.verdict === 'collecting');
+        // An arm with no comparison yet (a grid cell) is collecting, the same as one whose comparison says so.
+        const scored = (live.restated || live).comparisons.filter(c => c.verdict !== 'collecting').map(c => c.treatment);
+        const collecting = live.arms.some(a => a.role !== 'control' && !a.ladder && !scored.includes(a.name));
         const arms = fold(body, '\\d+ arms still collecting'), parts = fold(sessions.split('Where the P&amp;L came from')[1], '\\d+ arms still collecting');
         check(`feed ${key} collecting arms folded`, collecting
               ? arms.rows === arms.n && (arms.inside.match(/ Collecting /g) || []).length === arms.n
                 && / Control /.test(text(arms.before)) && !/ Collecting /.test(text(arms.before))
                 && parts.rows === parts.n && cards(parts.before) > 0
               : !arms.n && !parts.n && !/ Collecting /.test(text(body)), `${arms.rows || 0} cards and ${parts.rows || 0} decomposition rows folded`);
+        const g = live.grid;
+        check(`feed ${key} grid panel`, g ? g.effects.every(e => text(sessions).includes(`${e.change}: ${e.note} ${e.pairs} pairs | ${e.units} ${live.unit}s | `))
+              && new RegExp(`that change alone\\. The ${g.tests} tests share one correction`).test(text(sessions))
+              && window.Predictions.FEEDS[key].verdict(live).includes(`grid of ${g.cells} cells, ${g.tests} changes: `) : !/Grid|grid of/.test(text(sessions)), g ? `${g.effects.length} effects` : 'no grid, no panel');
         const rungs = fold(sessions, '\\d+ tilt sensitivity rungs');
         check(`feed ${key} tilt rungs folded`, !(live.skew_sensitivity || []).length
               || (rungs.rows === live.skew_sensitivity.length && /lean against the fill/.test(text(rungs.before))), `${rungs.rows || 0} rungs folded`);

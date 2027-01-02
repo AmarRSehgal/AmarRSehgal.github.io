@@ -1297,9 +1297,47 @@ def check_comparisons(block, tag=''):
                               f'but its p-value is not below {bar}')
 
 
+GRID_CHANGES = ('late', 'hold', 'thr2')
+
+
+def check_grid(g):
+    if not isinstance(g, dict) or not isinstance(g.get('effects'), list):
+        raise Invalid('grid must be an object with an effects list')
+    require_str('grid', 'started', g.get('started'))
+    for k in ('cells', 'tests'):
+        if require_int('grid', k, g.get(k)) < 1:
+            raise Invalid(f'grid.{k}={g[k]} must be positive')
+    require_probability('grid', 'bonferroni_alpha', g.get('bonferroni_alpha'))
+    for e in g['effects']:
+        if not isinstance(e, dict) or e.get('change') not in GRID_CHANGES:
+            raise Invalid(f'grid effect change must be one of {list(GRID_CHANGES)}, got {e!r}')
+        where = f'grid.{e["change"]}'
+        require_str(where, 'note', e.get('note'))
+        for k in ('pairs', 'units'):
+            if require_int(where, k, e.get(k)) < 0:
+                raise Invalid(f'{where}.{k}={e[k]} cannot be negative')
+        if e.get('verdict') not in PAPER_VERDICTS:
+            raise Invalid(f'{where}.verdict={e.get("verdict")!r} not in {list(PAPER_VERDICTS)}')
+        if e.get('p_value') is not None:
+            require_probability(where, 'p_value', e['p_value'])
+        if e.get('ci') is not None:
+            check_interval(where, 'ci', e['ci'])
+        if e['verdict'] != 'collecting':
+            # The page prints these for any effect past collecting.
+            if e['units'] == 0:
+                raise Invalid(f'{where}: verdict {e["verdict"]!r} on zero units')
+            require_number(where, 'diff', e.get('diff'))
+            check_interval(where, 'ci', e.get('ci'))
+            require_probability(where, 'p_value', e.get('p_value'))
+        if e.get('mde') is not None and require_number(where, 'mde', e['mde']) < 0:
+            raise Invalid(f'{where}.mde={e["mde"]} cannot be negative')
+
+
 def check_paper_power(data):
     """The power figures and P&L split the A/B page draws when present."""
     check_comparisons(data)
+    if data.get('grid') is not None:
+        check_grid(data['grid'])
     r = data.get('restated')
     if r is not None:
         # The page takes its verdicts from this block instead of the reported one.

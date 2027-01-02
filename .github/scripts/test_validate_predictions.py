@@ -1306,6 +1306,39 @@ class PaperAB(ContractBase):
     def test_power_blocks_pass(self):
         self.ok('pm_btc_paper', self.powered())
 
+    def gridded(self, **effect):
+        d = copy.deepcopy(PAPER_AB)
+        d['arms'].append({'name': 'maker_mid_late', 'role': 'treatment', 'description': 'd (grid cell).',
+                          'units': 0, 'fills': 0, 'size': 0.0, 'pnl': 0})
+        d['grid'] = {'started': '2027-01-03', 'cells': 44, 'tests': 3, 'bonferroni_alpha': 0.0167, 'effects': [
+            {'change': 'late', 'note': 'no quotes in the first 120s', 'pairs': 22, 'units': 0, 'diff': None, 'ci': None,
+             'verdict': 'collecting', 'p_value': None, 'mde': None, 'sessions_to_detect': None, **effect}]}
+        return d
+
+    def test_grid_and_an_arm_without_a_comparison_pass(self):
+        self.ok('pm_btc_paper', self.gridded())
+        self.ok('pm_btc_paper', self.gridded(units=400, diff=0.02, ci=[0.01, 0.03], verdict='better', p_value=0.001, mde=0.01))
+        self.ok('pm_btc_paper', self.gridded(units=400, diff=0.0, ci=[-0.01, 0.01], verdict='indistinguishable', p_value=0.9))
+
+    def test_malformed_grid_is_refused(self):
+        scored = dict(units=400, diff=0.02, ci=[0.01, 0.03], verdict='better', p_value=0.001)
+        for effect, msg in (({'change': 'early'}, 'must be one of'),
+                            ({'verdict': 'winning'}, 'not in'),
+                            ({'units': -1}, 'cannot be negative'),
+                            ({'pairs': 2.5}, 'JSON integer'),
+                            ({'p_value': 1.2}, 'probability'),
+                            ({'ci': [0.3, 0.1]}, 'low above high'),
+                            ({'mde': -1}, 'cannot be negative'),
+                            ({'verdict': 'better'}, 'zero units'),
+                            ({**scored, 'ci': None}, 'must be [low, high]'),
+                            ({**scored, 'p_value': None}, 'JSON number')):
+            self.rejects('pm_btc_paper', self.gridded(**effect), msg)
+        for k, bad, msg in (('effects', None, 'effects list'), ('tests', 0, 'must be positive'),
+                            ('bonferroni_alpha', 2, 'probability'), ('started', '', 'non-empty string')):
+            d = self.gridded()
+            d['grid'][k] = bad
+            self.rejects('pm_btc_paper', d, msg)
+
     def test_a_survivor_must_clear_the_bonferroni_bar(self):
         d = self.powered()
         d['comparisons'][0]['p_value'] = 0.03

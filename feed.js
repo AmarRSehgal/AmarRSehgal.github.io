@@ -744,6 +744,25 @@ function powerPanel(data) {
         + 'level; a smaller real difference would look like nothing here.');
 }
 
+// The grid's one-change effects, held to the bar its own tests share.
+function gridPanel(data) {
+    const g = data.grid;
+    if (!g) return '';
+    const said = { uncorrected: 'not significant after correction', indistinguishable: 'indistinguishable from zero' };
+    return titled('Grid', g.effects.map(e => {
+        const state = P.gridState(g, e), open = state === 'collecting';
+        return row(`${e.change}: ${e.note}`,
+            `${e.pairs} pairs | ${e.units} ${data.unit}s | ` + (open ? 'collecting'
+                : `p = ${e.p_value} | ${said[state] || state}` + (e.mde == null ? '' : ` | could detect ${signedCents(e.mde).slice(1)} per ${data.unit}`)),
+            `Difference per ${data.unit}`, open ? 'collecting' : signedCents(e.diff),
+            !open && e.p_value < g.bonferroni_alpha && e.units >= 30 ? tone(e.diff) : '',
+            open ? undefined : `95% CI ${signedCents(e.ci[0])} to ${signedCents(e.ci[1])}`);
+    }).join(''),
+        `${g.cells} cells since ${g.started}. Each row is the P&L difference per ${data.unit} from making that one change, `
+        + 'pooled over every pair of cells that differ in that change alone. '
+        + `The ${g.tests} tests share one correction: a difference is coloured only below p < ${g.bonferroni_alpha.toPrecision(2)}.`);
+}
+
 // Maker P&L split at the fill: spread captured against the mid, what the mid then did
 // to the position (adverse selection), and the drift from there to settlement.
 function decompositionPanel(data) {
@@ -1704,7 +1723,7 @@ function sessionsPanel(key, data) {
         ? recordCharts(pr.by_day || [], r => r.date, pr.baseline_accuracy, pr.baseline_label)
         : key === 'nfl' && tr ? recordCharts(tr.by_week || [], r => `week ${String(r.week).padStart(2, '0')}`,
                                               tr.baseline_accuracy, tr.baseline_label)
-        : SESSIONS[key] === paperDaily ? paperChart(data) + powerPanel(data) + decompositionPanel(data) + skewPanel(data) : '';
+        : SESSIONS[key] === paperDaily ? paperChart(data) + powerPanel(data) + gridPanel(data) + decompositionPanel(data) + skewPanel(data) : '';
     return `<h2 class="feed-sub">${esc(h.title || 'Session history')}</h2>` + charts
         + `<div class="prediction-content">${rows}`
         + `<div class="prediction-note">${esc(h.note)}</div></div>`;
