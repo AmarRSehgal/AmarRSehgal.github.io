@@ -1,5 +1,5 @@
 {
-  "generated_at": "2027-01-02T12:05:50.000659+00:00",
+  "generated_at": "2027-01-02T18:08:12.450548+00:00",
   "experiment": "Polymarket BTC 5-minute binaries: taker v1 vs passive makers",
   "venue": "Polymarket",
   "paper": true,
@@ -1478,6 +1478,1320 @@
         },
         "tape_share": 0.00058
       }
+    },
+    {
+      "name": "maker_lead",
+      "role": "treatment",
+      "description": "maker_micro, plus the model's move since the Polymarket book last changed (capped 15c).",
+      "units": 363,
+      "active_units": 344,
+      "fills": 2912,
+      "size": 9967.4,
+      "notional": 5140.54,
+      "pnl": -280.76,
+      "pnl_per_unit": -0.7735,
+      "pnl_per_unit_ci": [
+        -1.008,
+        -0.553
+      ],
+      "pnl_per_size_c": -2.817,
+      "breakeven_rebate_bps": 546.2,
+      "roi": -0.0546,
+      "max_drawdown": 281.95,
+      "edge_at_fill_c": 7.143,
+      "markouts_c": {
+        "5": -2.174,
+        "10": -2.748,
+        "30": -1.7,
+        "60": -1.963
+      },
+      "fees": 0.0,
+      "ladder": null,
+      "decomposition": {
+        "horizon_s": 5,
+        "spread": -90.21,
+        "adverse": -139.2,
+        "carry": -18.25,
+        "unattributed": -33.11
+      },
+      "inventory": {
+        "mean_abs": 3.003,
+        "max_abs": 10.0,
+        "limit": 10.0,
+        "time_at_limit": 0.071,
+        "settled_abs": 2.307
+      },
+      "fill_stats": {
+        "per_unit": 8.022,
+        "median_age_s": 0.81,
+        "tactics": {
+          "join": 0.0536,
+          "rest": 0.9464
+        },
+        "tape_share": 0.00052
+      }
+    },
+    {
+      "name": "maker_anchored_thr2",
+      "role": "treatment",
+      "description": "maker_anchored, re-placing a resting order only when its target moved 2c, so it keeps its queue place.",
+      "units": 363,
+      "active_units": 356,
+      "fills": 3686,
+      "size": 12802.7,
+      "notional": 6361.3,
+      "pnl": -303.13,
+      "pnl_per_unit": -0.8351,
+      "pnl_per_unit_ci": [
+        -1.0446,
+        -0.6223
+      ],
+      "pnl_per_size_c": -2.368,
+      "breakeven_rebate_bps": 476.5,
+      "roi": -0.0477,
+      "max_drawdown": 308.05,
+      "edge_at_fill_c": 7.139,
+      "markouts_c": {
+        "5": -2.026,
+        "10": -2.364,
+        "30": -1.94,
+        "60": -2.039
+      },
+      "fees": 0.0,
+      "ladder": null,
+      "decomposition": {
+        "horizon_s": 5,
+        "spread": -112.65,
+        "adverse": -162.42,
+        "carry": -41.51,
+        "unattributed": 13.45
+      },
+      "inventory": {
+        "mean_abs": 4.07,
+        "max_abs": 10.0,
+        "limit": 10.0,
+        "time_at_limit": 0.1474,
+        "settled_abs": 3.125
+      },
+      "fill_stats": {
+        "per_unit": 10.154,
+        "median_age_s": 2.05,
+        "tactics": {
+          "improve": 0.0005,
+          "join": 0.1001,
+          "rest": 0.8993
+        },
+        "tape_share": 0.00067
+      }
+    },
+    {
+      "name": "maker_anchored_late",
+      "role": "treatment",
+      "description": "maker_anchored, with no quotes in the first 120s of a window.",
+      "units": 363,
+      "active_units": 251,
+      "fills": 1404,
+      "size": 5157.1,
+      "notional": 2593.39,
+      "pnl": -136.85,
+      "pnl_per_unit": -0.377,
+      "pnl_per_unit_ci": [
+        -0.5597,
+        -0.1977
+      ],
+      "pnl_per_size_c": -2.654,
+      "breakeven_rebate_bps": 527.7,
+      "roi": -0.0528,
+      "max_drawdown": 146.29,
+      "edge_at_fill_c": 7.849,
+      "markouts_c": {
+        "5": -2.374,
+        "10": -2.68,
+        "30": -2.523,
+        "60": -0.456
+      },
+      "fees": 0.0,
+      "ladder": null,
+      "decomposition": {
+        "horizon_s": 5,
+        "spread": -54.59,
+        "adverse": -70.98,
+        "carry": -15.16,
+        "unattributed": 3.88
+      },
+      "inventory": {
+        "mean_abs": 1.484,
+        "max_abs": 10.0,
+        "limit": 10.0,
+        "time_at_limit": 0.0585,
+        "settled_abs": 1.575
+      },
+      "fill_stats": {
+        "per_unit": 3.868,
+        "median_age_s": 0.91,
+        "tactics": {
+          "improve": 0.0014,
+          "join": 0.1446,
+          "rest": 0.854
+        },
+        "tape_share": 0.00027
+      }
+    },
+    {
+      "name": "maker_anchored_hold",
+      "role": "treatment",
+      "description": "maker_anchored with no reduce-only and no close: every fill is held to settlement.",
+      "units": 363,
+      "active_units": 354,
+      "fills": 3256,
+      "size": 11070.1,
+      "notional": 5406.59,
+      "pnl": -254.66,
+      "pnl_per_unit": -0.7015,
+      "pnl_per_unit_ci": [
+        -0.9785,
+        -0.4292
+      ],
+      "pnl_per_size_c": -2.3,
+      "breakeven_rebate_bps": 471.0,
+      "roi": -0.0471,
+      "max_drawdown": 269.91,
+      "edge_at_fill_c": 7.756,
+      "markouts_c": {
+        "5": -2.049,
+        "10": -2.438,
+        "30": -2.082,
+        "60": -2.29
+      },
+      "fees": 0.0,
+      "ladder": null,
+      "decomposition": {
+        "horizon_s": 5,
+        "spread": -97.62,
+        "adverse": -144.25,
+        "carry": -18.64,
+        "unattributed": 5.86
+      },
+      "inventory": {
+        "mean_abs": 4.276,
+        "max_abs": 10.0,
+        "limit": 10.0,
+        "time_at_limit": 0.1584,
+        "settled_abs": 4.864
+      },
+      "fill_stats": {
+        "per_unit": 8.97,
+        "median_age_s": 1.23,
+        "tactics": {
+          "improve": 0.0012,
+          "join": 0.0605,
+          "rest": 0.9383
+        },
+        "tape_share": 0.00058
+      }
+    },
+    {
+      "name": "maker_anchored_lock",
+      "role": "treatment",
+      "description": "maker_anchored_hold, quoting until 15s before the close on a fair value that prices the settlement average from the prints already realised.",
+      "units": 363,
+      "active_units": 354,
+      "fills": 3328,
+      "size": 11396.3,
+      "notional": 5569.53,
+      "pnl": -283.69,
+      "pnl_per_unit": -0.7815,
+      "pnl_per_unit_ci": [
+        -1.0476,
+        -0.5203
+      ],
+      "pnl_per_size_c": -2.489,
+      "breakeven_rebate_bps": 509.4,
+      "roi": -0.0509,
+      "max_drawdown": 295.08,
+      "edge_at_fill_c": 8.083,
+      "markouts_c": {
+        "5": -2.056,
+        "10": -2.356,
+        "30": -2.099,
+        "60": -2.269
+      },
+      "fees": 0.0,
+      "ladder": null,
+      "decomposition": {
+        "horizon_s": 5,
+        "spread": -104.02,
+        "adverse": -139.77,
+        "carry": -36.49,
+        "unattributed": -3.4
+      },
+      "inventory": {
+        "mean_abs": 4.252,
+        "max_abs": 10.0,
+        "limit": 10.0,
+        "time_at_limit": 0.1572,
+        "settled_abs": 4.801
+      },
+      "fill_stats": {
+        "per_unit": 9.168,
+        "median_age_s": 1.22,
+        "tactics": {
+          "improve": 0.0015,
+          "join": 0.0598,
+          "rest": 0.9387
+        },
+        "tape_share": 0.0006
+      }
+    },
+    {
+      "name": "maker_mid_thr2",
+      "role": "treatment",
+      "description": "maker_mid, re-placed on a 2c move (grid cell).",
+      "units": 0,
+      "active_units": 0,
+      "fills": 0,
+      "size": 0.0,
+      "notional": 0.0,
+      "pnl": 0,
+      "pnl_per_unit": null,
+      "pnl_per_unit_ci": null,
+      "pnl_per_size_c": null,
+      "breakeven_rebate_bps": null,
+      "roi": null,
+      "max_drawdown": 0.0,
+      "edge_at_fill_c": null,
+      "markouts_c": null,
+      "fees": 0.0,
+      "ladder": null,
+      "decomposition": {
+        "horizon_s": 5,
+        "spread": 0.0,
+        "adverse": 0.0,
+        "carry": 0.0,
+        "unattributed": 0.0
+      },
+      "inventory": null,
+      "fill_stats": null
+    },
+    {
+      "name": "maker_mid_hold",
+      "role": "treatment",
+      "description": "maker_mid, held to settlement (grid cell).",
+      "units": 0,
+      "active_units": 0,
+      "fills": 0,
+      "size": 0.0,
+      "notional": 0.0,
+      "pnl": 0,
+      "pnl_per_unit": null,
+      "pnl_per_unit_ci": null,
+      "pnl_per_size_c": null,
+      "breakeven_rebate_bps": null,
+      "roi": null,
+      "max_drawdown": 0.0,
+      "edge_at_fill_c": null,
+      "markouts_c": null,
+      "fees": 0.0,
+      "ladder": null,
+      "decomposition": {
+        "horizon_s": 5,
+        "spread": 0.0,
+        "adverse": 0.0,
+        "carry": 0.0,
+        "unattributed": 0.0
+      },
+      "inventory": null,
+      "fill_stats": null
+    },
+    {
+      "name": "maker_mid_hold_thr2",
+      "role": "treatment",
+      "description": "maker_mid, held to settlement, re-placed on a 2c move (grid cell).",
+      "units": 0,
+      "active_units": 0,
+      "fills": 0,
+      "size": 0.0,
+      "notional": 0.0,
+      "pnl": 0,
+      "pnl_per_unit": null,
+      "pnl_per_unit_ci": null,
+      "pnl_per_size_c": null,
+      "breakeven_rebate_bps": null,
+      "roi": null,
+      "max_drawdown": 0.0,
+      "edge_at_fill_c": null,
+      "markouts_c": null,
+      "fees": 0.0,
+      "ladder": null,
+      "decomposition": {
+        "horizon_s": 5,
+        "spread": 0.0,
+        "adverse": 0.0,
+        "carry": 0.0,
+        "unattributed": 0.0
+      },
+      "inventory": null,
+      "fill_stats": null
+    },
+    {
+      "name": "maker_mid_late",
+      "role": "treatment",
+      "description": "maker_mid, no quotes in the first 120s (grid cell).",
+      "units": 0,
+      "active_units": 0,
+      "fills": 0,
+      "size": 0.0,
+      "notional": 0.0,
+      "pnl": 0,
+      "pnl_per_unit": null,
+      "pnl_per_unit_ci": null,
+      "pnl_per_size_c": null,
+      "breakeven_rebate_bps": null,
+      "roi": null,
+      "max_drawdown": 0.0,
+      "edge_at_fill_c": null,
+      "markouts_c": null,
+      "fees": 0.0,
+      "ladder": null,
+      "decomposition": {
+        "horizon_s": 5,
+        "spread": 0.0,
+        "adverse": 0.0,
+        "carry": 0.0,
+        "unattributed": 0.0
+      },
+      "inventory": null,
+      "fill_stats": null
+    },
+    {
+      "name": "maker_mid_late_thr2",
+      "role": "treatment",
+      "description": "maker_mid, no quotes in the first 120s, re-placed on a 2c move (grid cell).",
+      "units": 0,
+      "active_units": 0,
+      "fills": 0,
+      "size": 0.0,
+      "notional": 0.0,
+      "pnl": 0,
+      "pnl_per_unit": null,
+      "pnl_per_unit_ci": null,
+      "pnl_per_size_c": null,
+      "breakeven_rebate_bps": null,
+      "roi": null,
+      "max_drawdown": 0.0,
+      "edge_at_fill_c": null,
+      "markouts_c": null,
+      "fees": 0.0,
+      "ladder": null,
+      "decomposition": {
+        "horizon_s": 5,
+        "spread": 0.0,
+        "adverse": 0.0,
+        "carry": 0.0,
+        "unattributed": 0.0
+      },
+      "inventory": null,
+      "fill_stats": null
+    },
+    {
+      "name": "maker_mid_late_hold",
+      "role": "treatment",
+      "description": "maker_mid, no quotes in the first 120s, held to settlement (grid cell).",
+      "units": 0,
+      "active_units": 0,
+      "fills": 0,
+      "size": 0.0,
+      "notional": 0.0,
+      "pnl": 0,
+      "pnl_per_unit": null,
+      "pnl_per_unit_ci": null,
+      "pnl_per_size_c": null,
+      "breakeven_rebate_bps": null,
+      "roi": null,
+      "max_drawdown": 0.0,
+      "edge_at_fill_c": null,
+      "markouts_c": null,
+      "fees": 0.0,
+      "ladder": null,
+      "decomposition": {
+        "horizon_s": 5,
+        "spread": 0.0,
+        "adverse": 0.0,
+        "carry": 0.0,
+        "unattributed": 0.0
+      },
+      "inventory": null,
+      "fill_stats": null
+    },
+    {
+      "name": "maker_mid_late_hold_thr2",
+      "role": "treatment",
+      "description": "maker_mid, no quotes in the first 120s, held to settlement, re-placed on a 2c move (grid cell).",
+      "units": 0,
+      "active_units": 0,
+      "fills": 0,
+      "size": 0.0,
+      "notional": 0.0,
+      "pnl": 0,
+      "pnl_per_unit": null,
+      "pnl_per_unit_ci": null,
+      "pnl_per_size_c": null,
+      "breakeven_rebate_bps": null,
+      "roi": null,
+      "max_drawdown": 0.0,
+      "edge_at_fill_c": null,
+      "markouts_c": null,
+      "fees": 0.0,
+      "ladder": null,
+      "decomposition": {
+        "horizon_s": 5,
+        "spread": 0.0,
+        "adverse": 0.0,
+        "carry": 0.0,
+        "unattributed": 0.0
+      },
+      "inventory": null,
+      "fill_stats": null
+    },
+    {
+      "name": "maker_model_thr2",
+      "role": "treatment",
+      "description": "maker_model, re-placed on a 2c move (grid cell).",
+      "units": 0,
+      "active_units": 0,
+      "fills": 0,
+      "size": 0.0,
+      "notional": 0.0,
+      "pnl": 0,
+      "pnl_per_unit": null,
+      "pnl_per_unit_ci": null,
+      "pnl_per_size_c": null,
+      "breakeven_rebate_bps": null,
+      "roi": null,
+      "max_drawdown": 0.0,
+      "edge_at_fill_c": null,
+      "markouts_c": null,
+      "fees": 0.0,
+      "ladder": null,
+      "decomposition": {
+        "horizon_s": 5,
+        "spread": 0.0,
+        "adverse": 0.0,
+        "carry": 0.0,
+        "unattributed": 0.0
+      },
+      "inventory": null,
+      "fill_stats": null
+    },
+    {
+      "name": "maker_model_hold",
+      "role": "treatment",
+      "description": "maker_model, held to settlement (grid cell).",
+      "units": 0,
+      "active_units": 0,
+      "fills": 0,
+      "size": 0.0,
+      "notional": 0.0,
+      "pnl": 0,
+      "pnl_per_unit": null,
+      "pnl_per_unit_ci": null,
+      "pnl_per_size_c": null,
+      "breakeven_rebate_bps": null,
+      "roi": null,
+      "max_drawdown": 0.0,
+      "edge_at_fill_c": null,
+      "markouts_c": null,
+      "fees": 0.0,
+      "ladder": null,
+      "decomposition": {
+        "horizon_s": 5,
+        "spread": 0.0,
+        "adverse": 0.0,
+        "carry": 0.0,
+        "unattributed": 0.0
+      },
+      "inventory": null,
+      "fill_stats": null
+    },
+    {
+      "name": "maker_model_hold_thr2",
+      "role": "treatment",
+      "description": "maker_model, held to settlement, re-placed on a 2c move (grid cell).",
+      "units": 0,
+      "active_units": 0,
+      "fills": 0,
+      "size": 0.0,
+      "notional": 0.0,
+      "pnl": 0,
+      "pnl_per_unit": null,
+      "pnl_per_unit_ci": null,
+      "pnl_per_size_c": null,
+      "breakeven_rebate_bps": null,
+      "roi": null,
+      "max_drawdown": 0.0,
+      "edge_at_fill_c": null,
+      "markouts_c": null,
+      "fees": 0.0,
+      "ladder": null,
+      "decomposition": {
+        "horizon_s": 5,
+        "spread": 0.0,
+        "adverse": 0.0,
+        "carry": 0.0,
+        "unattributed": 0.0
+      },
+      "inventory": null,
+      "fill_stats": null
+    },
+    {
+      "name": "maker_model_late",
+      "role": "treatment",
+      "description": "maker_model, no quotes in the first 120s (grid cell).",
+      "units": 0,
+      "active_units": 0,
+      "fills": 0,
+      "size": 0.0,
+      "notional": 0.0,
+      "pnl": 0,
+      "pnl_per_unit": null,
+      "pnl_per_unit_ci": null,
+      "pnl_per_size_c": null,
+      "breakeven_rebate_bps": null,
+      "roi": null,
+      "max_drawdown": 0.0,
+      "edge_at_fill_c": null,
+      "markouts_c": null,
+      "fees": 0.0,
+      "ladder": null,
+      "decomposition": {
+        "horizon_s": 5,
+        "spread": 0.0,
+        "adverse": 0.0,
+        "carry": 0.0,
+        "unattributed": 0.0
+      },
+      "inventory": null,
+      "fill_stats": null
+    },
+    {
+      "name": "maker_model_late_thr2",
+      "role": "treatment",
+      "description": "maker_model, no quotes in the first 120s, re-placed on a 2c move (grid cell).",
+      "units": 0,
+      "active_units": 0,
+      "fills": 0,
+      "size": 0.0,
+      "notional": 0.0,
+      "pnl": 0,
+      "pnl_per_unit": null,
+      "pnl_per_unit_ci": null,
+      "pnl_per_size_c": null,
+      "breakeven_rebate_bps": null,
+      "roi": null,
+      "max_drawdown": 0.0,
+      "edge_at_fill_c": null,
+      "markouts_c": null,
+      "fees": 0.0,
+      "ladder": null,
+      "decomposition": {
+        "horizon_s": 5,
+        "spread": 0.0,
+        "adverse": 0.0,
+        "carry": 0.0,
+        "unattributed": 0.0
+      },
+      "inventory": null,
+      "fill_stats": null
+    },
+    {
+      "name": "maker_model_late_hold",
+      "role": "treatment",
+      "description": "maker_model, no quotes in the first 120s, held to settlement (grid cell).",
+      "units": 0,
+      "active_units": 0,
+      "fills": 0,
+      "size": 0.0,
+      "notional": 0.0,
+      "pnl": 0,
+      "pnl_per_unit": null,
+      "pnl_per_unit_ci": null,
+      "pnl_per_size_c": null,
+      "breakeven_rebate_bps": null,
+      "roi": null,
+      "max_drawdown": 0.0,
+      "edge_at_fill_c": null,
+      "markouts_c": null,
+      "fees": 0.0,
+      "ladder": null,
+      "decomposition": {
+        "horizon_s": 5,
+        "spread": 0.0,
+        "adverse": 0.0,
+        "carry": 0.0,
+        "unattributed": 0.0
+      },
+      "inventory": null,
+      "fill_stats": null
+    },
+    {
+      "name": "maker_model_late_hold_thr2",
+      "role": "treatment",
+      "description": "maker_model, no quotes in the first 120s, held to settlement, re-placed on a 2c move (grid cell).",
+      "units": 0,
+      "active_units": 0,
+      "fills": 0,
+      "size": 0.0,
+      "notional": 0.0,
+      "pnl": 0,
+      "pnl_per_unit": null,
+      "pnl_per_unit_ci": null,
+      "pnl_per_size_c": null,
+      "breakeven_rebate_bps": null,
+      "roi": null,
+      "max_drawdown": 0.0,
+      "edge_at_fill_c": null,
+      "markouts_c": null,
+      "fees": 0.0,
+      "ladder": null,
+      "decomposition": {
+        "horizon_s": 5,
+        "spread": 0.0,
+        "adverse": 0.0,
+        "carry": 0.0,
+        "unattributed": 0.0
+      },
+      "inventory": null,
+      "fill_stats": null
+    },
+    {
+      "name": "maker_anchored_hold_thr2",
+      "role": "treatment",
+      "description": "maker_anchored, held to settlement, re-placed on a 2c move (grid cell).",
+      "units": 0,
+      "active_units": 0,
+      "fills": 0,
+      "size": 0.0,
+      "notional": 0.0,
+      "pnl": 0,
+      "pnl_per_unit": null,
+      "pnl_per_unit_ci": null,
+      "pnl_per_size_c": null,
+      "breakeven_rebate_bps": null,
+      "roi": null,
+      "max_drawdown": 0.0,
+      "edge_at_fill_c": null,
+      "markouts_c": null,
+      "fees": 0.0,
+      "ladder": null,
+      "decomposition": {
+        "horizon_s": 5,
+        "spread": 0.0,
+        "adverse": 0.0,
+        "carry": 0.0,
+        "unattributed": 0.0
+      },
+      "inventory": null,
+      "fill_stats": null
+    },
+    {
+      "name": "maker_anchored_late_thr2",
+      "role": "treatment",
+      "description": "maker_anchored, no quotes in the first 120s, re-placed on a 2c move (grid cell).",
+      "units": 0,
+      "active_units": 0,
+      "fills": 0,
+      "size": 0.0,
+      "notional": 0.0,
+      "pnl": 0,
+      "pnl_per_unit": null,
+      "pnl_per_unit_ci": null,
+      "pnl_per_size_c": null,
+      "breakeven_rebate_bps": null,
+      "roi": null,
+      "max_drawdown": 0.0,
+      "edge_at_fill_c": null,
+      "markouts_c": null,
+      "fees": 0.0,
+      "ladder": null,
+      "decomposition": {
+        "horizon_s": 5,
+        "spread": 0.0,
+        "adverse": 0.0,
+        "carry": 0.0,
+        "unattributed": 0.0
+      },
+      "inventory": null,
+      "fill_stats": null
+    },
+    {
+      "name": "maker_anchored_late_hold",
+      "role": "treatment",
+      "description": "maker_anchored, no quotes in the first 120s, held to settlement (grid cell).",
+      "units": 0,
+      "active_units": 0,
+      "fills": 0,
+      "size": 0.0,
+      "notional": 0.0,
+      "pnl": 0,
+      "pnl_per_unit": null,
+      "pnl_per_unit_ci": null,
+      "pnl_per_size_c": null,
+      "breakeven_rebate_bps": null,
+      "roi": null,
+      "max_drawdown": 0.0,
+      "edge_at_fill_c": null,
+      "markouts_c": null,
+      "fees": 0.0,
+      "ladder": null,
+      "decomposition": {
+        "horizon_s": 5,
+        "spread": 0.0,
+        "adverse": 0.0,
+        "carry": 0.0,
+        "unattributed": 0.0
+      },
+      "inventory": null,
+      "fill_stats": null
+    },
+    {
+      "name": "maker_anchored_late_hold_thr2",
+      "role": "treatment",
+      "description": "maker_anchored, no quotes in the first 120s, held to settlement, re-placed on a 2c move (grid cell).",
+      "units": 0,
+      "active_units": 0,
+      "fills": 0,
+      "size": 0.0,
+      "notional": 0.0,
+      "pnl": 0,
+      "pnl_per_unit": null,
+      "pnl_per_unit_ci": null,
+      "pnl_per_size_c": null,
+      "breakeven_rebate_bps": null,
+      "roi": null,
+      "max_drawdown": 0.0,
+      "edge_at_fill_c": null,
+      "markouts_c": null,
+      "fees": 0.0,
+      "ladder": null,
+      "decomposition": {
+        "horizon_s": 5,
+        "spread": 0.0,
+        "adverse": 0.0,
+        "carry": 0.0,
+        "unattributed": 0.0
+      },
+      "inventory": null,
+      "fill_stats": null
+    },
+    {
+      "name": "maker_micro_thr2",
+      "role": "treatment",
+      "description": "maker_micro, re-placed on a 2c move (grid cell).",
+      "units": 0,
+      "active_units": 0,
+      "fills": 0,
+      "size": 0.0,
+      "notional": 0.0,
+      "pnl": 0,
+      "pnl_per_unit": null,
+      "pnl_per_unit_ci": null,
+      "pnl_per_size_c": null,
+      "breakeven_rebate_bps": null,
+      "roi": null,
+      "max_drawdown": 0.0,
+      "edge_at_fill_c": null,
+      "markouts_c": null,
+      "fees": 0.0,
+      "ladder": null,
+      "decomposition": {
+        "horizon_s": 5,
+        "spread": 0.0,
+        "adverse": 0.0,
+        "carry": 0.0,
+        "unattributed": 0.0
+      },
+      "inventory": null,
+      "fill_stats": null
+    },
+    {
+      "name": "maker_micro_hold",
+      "role": "treatment",
+      "description": "maker_micro, held to settlement (grid cell).",
+      "units": 0,
+      "active_units": 0,
+      "fills": 0,
+      "size": 0.0,
+      "notional": 0.0,
+      "pnl": 0,
+      "pnl_per_unit": null,
+      "pnl_per_unit_ci": null,
+      "pnl_per_size_c": null,
+      "breakeven_rebate_bps": null,
+      "roi": null,
+      "max_drawdown": 0.0,
+      "edge_at_fill_c": null,
+      "markouts_c": null,
+      "fees": 0.0,
+      "ladder": null,
+      "decomposition": {
+        "horizon_s": 5,
+        "spread": 0.0,
+        "adverse": 0.0,
+        "carry": 0.0,
+        "unattributed": 0.0
+      },
+      "inventory": null,
+      "fill_stats": null
+    },
+    {
+      "name": "maker_micro_hold_thr2",
+      "role": "treatment",
+      "description": "maker_micro, held to settlement, re-placed on a 2c move (grid cell).",
+      "units": 0,
+      "active_units": 0,
+      "fills": 0,
+      "size": 0.0,
+      "notional": 0.0,
+      "pnl": 0,
+      "pnl_per_unit": null,
+      "pnl_per_unit_ci": null,
+      "pnl_per_size_c": null,
+      "breakeven_rebate_bps": null,
+      "roi": null,
+      "max_drawdown": 0.0,
+      "edge_at_fill_c": null,
+      "markouts_c": null,
+      "fees": 0.0,
+      "ladder": null,
+      "decomposition": {
+        "horizon_s": 5,
+        "spread": 0.0,
+        "adverse": 0.0,
+        "carry": 0.0,
+        "unattributed": 0.0
+      },
+      "inventory": null,
+      "fill_stats": null
+    },
+    {
+      "name": "maker_micro_late",
+      "role": "treatment",
+      "description": "maker_micro, no quotes in the first 120s (grid cell).",
+      "units": 0,
+      "active_units": 0,
+      "fills": 0,
+      "size": 0.0,
+      "notional": 0.0,
+      "pnl": 0,
+      "pnl_per_unit": null,
+      "pnl_per_unit_ci": null,
+      "pnl_per_size_c": null,
+      "breakeven_rebate_bps": null,
+      "roi": null,
+      "max_drawdown": 0.0,
+      "edge_at_fill_c": null,
+      "markouts_c": null,
+      "fees": 0.0,
+      "ladder": null,
+      "decomposition": {
+        "horizon_s": 5,
+        "spread": 0.0,
+        "adverse": 0.0,
+        "carry": 0.0,
+        "unattributed": 0.0
+      },
+      "inventory": null,
+      "fill_stats": null
+    },
+    {
+      "name": "maker_micro_late_thr2",
+      "role": "treatment",
+      "description": "maker_micro, no quotes in the first 120s, re-placed on a 2c move (grid cell).",
+      "units": 0,
+      "active_units": 0,
+      "fills": 0,
+      "size": 0.0,
+      "notional": 0.0,
+      "pnl": 0,
+      "pnl_per_unit": null,
+      "pnl_per_unit_ci": null,
+      "pnl_per_size_c": null,
+      "breakeven_rebate_bps": null,
+      "roi": null,
+      "max_drawdown": 0.0,
+      "edge_at_fill_c": null,
+      "markouts_c": null,
+      "fees": 0.0,
+      "ladder": null,
+      "decomposition": {
+        "horizon_s": 5,
+        "spread": 0.0,
+        "adverse": 0.0,
+        "carry": 0.0,
+        "unattributed": 0.0
+      },
+      "inventory": null,
+      "fill_stats": null
+    },
+    {
+      "name": "maker_micro_late_hold",
+      "role": "treatment",
+      "description": "maker_micro, no quotes in the first 120s, held to settlement (grid cell).",
+      "units": 0,
+      "active_units": 0,
+      "fills": 0,
+      "size": 0.0,
+      "notional": 0.0,
+      "pnl": 0,
+      "pnl_per_unit": null,
+      "pnl_per_unit_ci": null,
+      "pnl_per_size_c": null,
+      "breakeven_rebate_bps": null,
+      "roi": null,
+      "max_drawdown": 0.0,
+      "edge_at_fill_c": null,
+      "markouts_c": null,
+      "fees": 0.0,
+      "ladder": null,
+      "decomposition": {
+        "horizon_s": 5,
+        "spread": 0.0,
+        "adverse": 0.0,
+        "carry": 0.0,
+        "unattributed": 0.0
+      },
+      "inventory": null,
+      "fill_stats": null
+    },
+    {
+      "name": "maker_micro_late_hold_thr2",
+      "role": "treatment",
+      "description": "maker_micro, no quotes in the first 120s, held to settlement, re-placed on a 2c move (grid cell).",
+      "units": 0,
+      "active_units": 0,
+      "fills": 0,
+      "size": 0.0,
+      "notional": 0.0,
+      "pnl": 0,
+      "pnl_per_unit": null,
+      "pnl_per_unit_ci": null,
+      "pnl_per_size_c": null,
+      "breakeven_rebate_bps": null,
+      "roi": null,
+      "max_drawdown": 0.0,
+      "edge_at_fill_c": null,
+      "markouts_c": null,
+      "fees": 0.0,
+      "ladder": null,
+      "decomposition": {
+        "horizon_s": 5,
+        "spread": 0.0,
+        "adverse": 0.0,
+        "carry": 0.0,
+        "unattributed": 0.0
+      },
+      "inventory": null,
+      "fill_stats": null
+    },
+    {
+      "name": "maker_lead_thr2",
+      "role": "treatment",
+      "description": "maker_lead, re-placed on a 2c move (grid cell).",
+      "units": 0,
+      "active_units": 0,
+      "fills": 0,
+      "size": 0.0,
+      "notional": 0.0,
+      "pnl": 0,
+      "pnl_per_unit": null,
+      "pnl_per_unit_ci": null,
+      "pnl_per_size_c": null,
+      "breakeven_rebate_bps": null,
+      "roi": null,
+      "max_drawdown": 0.0,
+      "edge_at_fill_c": null,
+      "markouts_c": null,
+      "fees": 0.0,
+      "ladder": null,
+      "decomposition": {
+        "horizon_s": 5,
+        "spread": 0.0,
+        "adverse": 0.0,
+        "carry": 0.0,
+        "unattributed": 0.0
+      },
+      "inventory": null,
+      "fill_stats": null
+    },
+    {
+      "name": "maker_lead_hold",
+      "role": "treatment",
+      "description": "maker_lead, held to settlement (grid cell).",
+      "units": 0,
+      "active_units": 0,
+      "fills": 0,
+      "size": 0.0,
+      "notional": 0.0,
+      "pnl": 0,
+      "pnl_per_unit": null,
+      "pnl_per_unit_ci": null,
+      "pnl_per_size_c": null,
+      "breakeven_rebate_bps": null,
+      "roi": null,
+      "max_drawdown": 0.0,
+      "edge_at_fill_c": null,
+      "markouts_c": null,
+      "fees": 0.0,
+      "ladder": null,
+      "decomposition": {
+        "horizon_s": 5,
+        "spread": 0.0,
+        "adverse": 0.0,
+        "carry": 0.0,
+        "unattributed": 0.0
+      },
+      "inventory": null,
+      "fill_stats": null
+    },
+    {
+      "name": "maker_lead_hold_thr2",
+      "role": "treatment",
+      "description": "maker_lead, held to settlement, re-placed on a 2c move (grid cell).",
+      "units": 0,
+      "active_units": 0,
+      "fills": 0,
+      "size": 0.0,
+      "notional": 0.0,
+      "pnl": 0,
+      "pnl_per_unit": null,
+      "pnl_per_unit_ci": null,
+      "pnl_per_size_c": null,
+      "breakeven_rebate_bps": null,
+      "roi": null,
+      "max_drawdown": 0.0,
+      "edge_at_fill_c": null,
+      "markouts_c": null,
+      "fees": 0.0,
+      "ladder": null,
+      "decomposition": {
+        "horizon_s": 5,
+        "spread": 0.0,
+        "adverse": 0.0,
+        "carry": 0.0,
+        "unattributed": 0.0
+      },
+      "inventory": null,
+      "fill_stats": null
+    },
+    {
+      "name": "maker_lead_late",
+      "role": "treatment",
+      "description": "maker_lead, no quotes in the first 120s (grid cell).",
+      "units": 0,
+      "active_units": 0,
+      "fills": 0,
+      "size": 0.0,
+      "notional": 0.0,
+      "pnl": 0,
+      "pnl_per_unit": null,
+      "pnl_per_unit_ci": null,
+      "pnl_per_size_c": null,
+      "breakeven_rebate_bps": null,
+      "roi": null,
+      "max_drawdown": 0.0,
+      "edge_at_fill_c": null,
+      "markouts_c": null,
+      "fees": 0.0,
+      "ladder": null,
+      "decomposition": {
+        "horizon_s": 5,
+        "spread": 0.0,
+        "adverse": 0.0,
+        "carry": 0.0,
+        "unattributed": 0.0
+      },
+      "inventory": null,
+      "fill_stats": null
+    },
+    {
+      "name": "maker_lead_late_thr2",
+      "role": "treatment",
+      "description": "maker_lead, no quotes in the first 120s, re-placed on a 2c move (grid cell).",
+      "units": 0,
+      "active_units": 0,
+      "fills": 0,
+      "size": 0.0,
+      "notional": 0.0,
+      "pnl": 0,
+      "pnl_per_unit": null,
+      "pnl_per_unit_ci": null,
+      "pnl_per_size_c": null,
+      "breakeven_rebate_bps": null,
+      "roi": null,
+      "max_drawdown": 0.0,
+      "edge_at_fill_c": null,
+      "markouts_c": null,
+      "fees": 0.0,
+      "ladder": null,
+      "decomposition": {
+        "horizon_s": 5,
+        "spread": 0.0,
+        "adverse": 0.0,
+        "carry": 0.0,
+        "unattributed": 0.0
+      },
+      "inventory": null,
+      "fill_stats": null
+    },
+    {
+      "name": "maker_lead_late_hold",
+      "role": "treatment",
+      "description": "maker_lead, no quotes in the first 120s, held to settlement (grid cell).",
+      "units": 0,
+      "active_units": 0,
+      "fills": 0,
+      "size": 0.0,
+      "notional": 0.0,
+      "pnl": 0,
+      "pnl_per_unit": null,
+      "pnl_per_unit_ci": null,
+      "pnl_per_size_c": null,
+      "breakeven_rebate_bps": null,
+      "roi": null,
+      "max_drawdown": 0.0,
+      "edge_at_fill_c": null,
+      "markouts_c": null,
+      "fees": 0.0,
+      "ladder": null,
+      "decomposition": {
+        "horizon_s": 5,
+        "spread": 0.0,
+        "adverse": 0.0,
+        "carry": 0.0,
+        "unattributed": 0.0
+      },
+      "inventory": null,
+      "fill_stats": null
+    },
+    {
+      "name": "maker_lead_late_hold_thr2",
+      "role": "treatment",
+      "description": "maker_lead, no quotes in the first 120s, held to settlement, re-placed on a 2c move (grid cell).",
+      "units": 0,
+      "active_units": 0,
+      "fills": 0,
+      "size": 0.0,
+      "notional": 0.0,
+      "pnl": 0,
+      "pnl_per_unit": null,
+      "pnl_per_unit_ci": null,
+      "pnl_per_size_c": null,
+      "breakeven_rebate_bps": null,
+      "roi": null,
+      "max_drawdown": 0.0,
+      "edge_at_fill_c": null,
+      "markouts_c": null,
+      "fees": 0.0,
+      "ladder": null,
+      "decomposition": {
+        "horizon_s": 5,
+        "spread": 0.0,
+        "adverse": 0.0,
+        "carry": 0.0,
+        "unattributed": 0.0
+      },
+      "inventory": null,
+      "fill_stats": null
+    },
+    {
+      "name": "maker_anchored_lock_thr2",
+      "role": "treatment",
+      "description": "maker_anchored_lock, re-placed on a 2c move (grid cell).",
+      "units": 0,
+      "active_units": 0,
+      "fills": 0,
+      "size": 0.0,
+      "notional": 0.0,
+      "pnl": 0,
+      "pnl_per_unit": null,
+      "pnl_per_unit_ci": null,
+      "pnl_per_size_c": null,
+      "breakeven_rebate_bps": null,
+      "roi": null,
+      "max_drawdown": 0.0,
+      "edge_at_fill_c": null,
+      "markouts_c": null,
+      "fees": 0.0,
+      "ladder": null,
+      "decomposition": {
+        "horizon_s": 5,
+        "spread": 0.0,
+        "adverse": 0.0,
+        "carry": 0.0,
+        "unattributed": 0.0
+      },
+      "inventory": null,
+      "fill_stats": null
+    },
+    {
+      "name": "maker_anchored_lock_late",
+      "role": "treatment",
+      "description": "maker_anchored_lock, no quotes in the first 120s (grid cell).",
+      "units": 0,
+      "active_units": 0,
+      "fills": 0,
+      "size": 0.0,
+      "notional": 0.0,
+      "pnl": 0,
+      "pnl_per_unit": null,
+      "pnl_per_unit_ci": null,
+      "pnl_per_size_c": null,
+      "breakeven_rebate_bps": null,
+      "roi": null,
+      "max_drawdown": 0.0,
+      "edge_at_fill_c": null,
+      "markouts_c": null,
+      "fees": 0.0,
+      "ladder": null,
+      "decomposition": {
+        "horizon_s": 5,
+        "spread": 0.0,
+        "adverse": 0.0,
+        "carry": 0.0,
+        "unattributed": 0.0
+      },
+      "inventory": null,
+      "fill_stats": null
+    },
+    {
+      "name": "maker_anchored_lock_late_thr2",
+      "role": "treatment",
+      "description": "maker_anchored_lock, no quotes in the first 120s, re-placed on a 2c move (grid cell).",
+      "units": 0,
+      "active_units": 0,
+      "fills": 0,
+      "size": 0.0,
+      "notional": 0.0,
+      "pnl": 0,
+      "pnl_per_unit": null,
+      "pnl_per_unit_ci": null,
+      "pnl_per_size_c": null,
+      "breakeven_rebate_bps": null,
+      "roi": null,
+      "max_drawdown": 0.0,
+      "edge_at_fill_c": null,
+      "markouts_c": null,
+      "fees": 0.0,
+      "ladder": null,
+      "decomposition": {
+        "horizon_s": 5,
+        "spread": 0.0,
+        "adverse": 0.0,
+        "carry": 0.0,
+        "unattributed": 0.0
+      },
+      "inventory": null,
+      "fill_stats": null
     }
   ],
   "comparisons": [
@@ -1846,6 +3160,76 @@
       "sessions_to_detect": 9
     },
     {
+      "treatment": "maker_lead",
+      "control": "taker_v1",
+      "metric": "pnl_per_window",
+      "diff": -0.244,
+      "ci": [
+        -0.8074,
+        0.2986
+      ],
+      "verdict": "indistinguishable",
+      "p_value": 0.3911,
+      "mde": 0.7965,
+      "sessions_to_detect": 49
+    },
+    {
+      "treatment": "maker_anchored_thr2",
+      "control": "taker_v1",
+      "metric": "pnl_per_window",
+      "diff": -0.3056,
+      "ci": [
+        -0.8707,
+        0.2492
+      ],
+      "verdict": "indistinguishable",
+      "p_value": 0.2841,
+      "mde": 0.7988,
+      "sessions_to_detect": 30
+    },
+    {
+      "treatment": "maker_anchored_late",
+      "control": "taker_v1",
+      "metric": "pnl_per_window",
+      "diff": 0.1525,
+      "ci": [
+        -0.3914,
+        0.6994
+      ],
+      "verdict": "indistinguishable",
+      "p_value": 0.5759,
+      "mde": 0.7633,
+      "sessions_to_detect": 120
+    },
+    {
+      "treatment": "maker_anchored_hold",
+      "control": "taker_v1",
+      "metric": "pnl_per_window",
+      "diff": -0.172,
+      "ci": [
+        -0.7872,
+        0.4173
+      ],
+      "verdict": "indistinguishable",
+      "p_value": 0.5698,
+      "mde": 0.8475,
+      "sessions_to_detect": 116
+    },
+    {
+      "treatment": "maker_anchored_lock",
+      "control": "taker_v1",
+      "metric": "pnl_per_window",
+      "diff": -0.252,
+      "ci": [
+        -0.8695,
+        0.3347
+      ],
+      "verdict": "indistinguishable",
+      "p_value": 0.3986,
+      "mde": 0.836,
+      "sessions_to_detect": 50
+    },
+    {
       "treatment": "maker_micro",
       "control": "maker_mid",
       "metric": "pnl_per_window",
@@ -1956,6 +3340,76 @@
       "p_value": 0.7322,
       "mde": 0.1587,
       "sessions_to_detect": 728
+    },
+    {
+      "treatment": "maker_lead",
+      "control": "maker_micro",
+      "metric": "pnl_per_window",
+      "diff": -0.0198,
+      "ci": [
+        -0.1276,
+        0.0873
+      ],
+      "verdict": "indistinguishable",
+      "p_value": 0.7189,
+      "mde": 0.1541,
+      "sessions_to_detect": 296
+    },
+    {
+      "treatment": "maker_anchored_thr2",
+      "control": "maker_anchored",
+      "metric": "pnl_per_window",
+      "diff": 0.0122,
+      "ci": [
+        -0.088,
+        0.1296
+      ],
+      "verdict": "indistinguishable",
+      "p_value": 0.8297,
+      "mde": 0.1592,
+      "sessions_to_detect": 838
+    },
+    {
+      "treatment": "maker_anchored_late",
+      "control": "maker_anchored",
+      "metric": "pnl_per_window",
+      "diff": 0.4703,
+      "ci": [
+        0.2955,
+        0.6479
+      ],
+      "verdict": "better",
+      "p_value": 0.0,
+      "mde": 0.2576,
+      "sessions_to_detect": 0
+    },
+    {
+      "treatment": "maker_anchored_hold",
+      "control": "maker_anchored",
+      "metric": "pnl_per_window",
+      "diff": 0.1457,
+      "ci": [
+        0.0201,
+        0.2784
+      ],
+      "verdict": "better",
+      "p_value": 0.0294,
+      "mde": 0.1873,
+      "sessions_to_detect": 4
+    },
+    {
+      "treatment": "maker_anchored_lock",
+      "control": "maker_anchored",
+      "metric": "pnl_per_window",
+      "diff": 0.0658,
+      "ci": [
+        -0.0606,
+        0.1931
+      ],
+      "verdict": "indistinguishable",
+      "p_value": 0.3009,
+      "mde": 0.178,
+      "sessions_to_detect": 32
     }
   ],
   "daily": [
@@ -4138,7 +5592,12 @@
         "maker_anchored_pmskew_x0.5": -71.35,
         "maker_anchored_pmskew_x2": -77.88,
         "maker_anchored_spotskew_x0.5": -82.57,
-        "maker_anchored_spotskew_x2": -89.89
+        "maker_anchored_spotskew_x2": -89.89,
+        "maker_lead": -50.75,
+        "maker_anchored_thr2": -43.51,
+        "maker_anchored_late": -15.85,
+        "maker_anchored_hold": -34.75,
+        "maker_anchored_lock": -38.31
       },
       "units": {
         "taker_v1": 146,
@@ -4167,7 +5626,12 @@
         "maker_anchored_pmskew_x0.5": 146,
         "maker_anchored_pmskew_x2": 146,
         "maker_anchored_spotskew_x0.5": 146,
-        "maker_anchored_spotskew_x2": 146
+        "maker_anchored_spotskew_x2": 146,
+        "maker_lead": 73,
+        "maker_anchored_thr2": 73,
+        "maker_anchored_late": 73,
+        "maker_anchored_hold": 73,
+        "maker_anchored_lock": 73
       }
     },
     {
@@ -4199,7 +5663,12 @@
         "maker_anchored_pmskew_x0.5": -52.9,
         "maker_anchored_pmskew_x2": -51.02,
         "maker_anchored_spotskew_x0.5": -51.75,
-        "maker_anchored_spotskew_x2": -78.03
+        "maker_anchored_spotskew_x2": -78.03,
+        "maker_lead": -59.71,
+        "maker_anchored_thr2": -76.94,
+        "maker_anchored_late": -13.91,
+        "maker_anchored_hold": -45.58,
+        "maker_anchored_lock": -53.58
       },
       "units": {
         "taker_v1": 73,
@@ -4228,7 +5697,12 @@
         "maker_anchored_pmskew_x0.5": 73,
         "maker_anchored_pmskew_x2": 73,
         "maker_anchored_spotskew_x0.5": 73,
-        "maker_anchored_spotskew_x2": 73
+        "maker_anchored_spotskew_x2": 73,
+        "maker_lead": 73,
+        "maker_anchored_thr2": 73,
+        "maker_anchored_late": 73,
+        "maker_anchored_hold": 73,
+        "maker_anchored_lock": 73
       }
     },
     {
@@ -4260,7 +5734,12 @@
         "maker_anchored_pmskew_x0.5": -59.92,
         "maker_anchored_pmskew_x2": -56.99,
         "maker_anchored_spotskew_x0.5": -42.57,
-        "maker_anchored_spotskew_x2": -31.25
+        "maker_anchored_spotskew_x2": -31.25,
+        "maker_lead": -40.53,
+        "maker_anchored_thr2": -48.9,
+        "maker_anchored_late": -34.16,
+        "maker_anchored_hold": -42.9,
+        "maker_anchored_lock": -55.27
       },
       "units": {
         "taker_v1": 73,
@@ -4289,7 +5768,12 @@
         "maker_anchored_pmskew_x0.5": 73,
         "maker_anchored_pmskew_x2": 73,
         "maker_anchored_spotskew_x0.5": 73,
-        "maker_anchored_spotskew_x2": 73
+        "maker_anchored_spotskew_x2": 73,
+        "maker_lead": 73,
+        "maker_anchored_thr2": 73,
+        "maker_anchored_late": 73,
+        "maker_anchored_hold": 73,
+        "maker_anchored_lock": 73
       }
     },
     {
@@ -4321,7 +5805,12 @@
         "maker_anchored_pmskew_x0.5": -81.23,
         "maker_anchored_pmskew_x2": -93.36,
         "maker_anchored_spotskew_x0.5": -83.12,
-        "maker_anchored_spotskew_x2": -81.84
+        "maker_anchored_spotskew_x2": -81.84,
+        "maker_lead": -71.43,
+        "maker_anchored_thr2": -81.79,
+        "maker_anchored_late": -62.98,
+        "maker_anchored_hold": -71.04,
+        "maker_anchored_lock": -76.04
       },
       "units": {
         "taker_v1": 73,
@@ -4350,7 +5839,12 @@
         "maker_anchored_pmskew_x0.5": 73,
         "maker_anchored_pmskew_x2": 73,
         "maker_anchored_spotskew_x0.5": 73,
-        "maker_anchored_spotskew_x2": 73
+        "maker_anchored_spotskew_x2": 73,
+        "maker_lead": 73,
+        "maker_anchored_thr2": 73,
+        "maker_anchored_late": 73,
+        "maker_anchored_hold": 73,
+        "maker_anchored_lock": 73
       }
     },
     {
@@ -4382,7 +5876,12 @@
         "maker_anchored_pmskew_x0.5": -56.04,
         "maker_anchored_pmskew_x2": -57.64,
         "maker_anchored_spotskew_x0.5": -48.47,
-        "maker_anchored_spotskew_x2": -42.03
+        "maker_anchored_spotskew_x2": -42.03,
+        "maker_lead": -58.35,
+        "maker_anchored_thr2": -51.99,
+        "maker_anchored_late": -9.96,
+        "maker_anchored_hold": -60.4,
+        "maker_anchored_lock": -60.49
       },
       "units": {
         "taker_v1": 71,
@@ -4411,7 +5910,12 @@
         "maker_anchored_pmskew_x0.5": 71,
         "maker_anchored_pmskew_x2": 71,
         "maker_anchored_spotskew_x0.5": 71,
-        "maker_anchored_spotskew_x2": 71
+        "maker_anchored_spotskew_x2": 71,
+        "maker_lead": 71,
+        "maker_anchored_thr2": 71,
+        "maker_anchored_late": 71,
+        "maker_anchored_hold": 71,
+        "maker_anchored_lock": 71
       }
     }
   ],
@@ -4789,36 +6293,36 @@
       "book": "pm",
       "feature": "imb3",
       "with": {
-        "fills": 27420,
+        "fills": 29971,
         "horizon_s": 10,
-        "markout_c": -1.325
+        "markout_c": -1.299
       },
       "against": {
-        "fills": 122976,
+        "fills": 134228,
         "horizon_s": 10,
-        "markout_c": -2.534
+        "markout_c": -2.554
       }
     },
     {
       "book": "spot",
       "feature": "imb20",
       "with": {
-        "fills": 18434,
+        "fills": 19789,
         "horizon_s": 10,
-        "markout_c": -1.99
+        "markout_c": -1.938
       },
       "against": {
-        "fills": 133672,
+        "fills": 146308,
         "horizon_s": 10,
-        "markout_c": -2.369
+        "markout_c": -2.391
       }
     }
   ],
   "multiple_comparisons": {
-    "tests": 34,
+    "tests": 44,
     "alpha": 0.05,
-    "bonferroni_alpha": 0.0014705882352941176,
-    "expected_false_positives": 1.7,
+    "bonferroni_alpha": 0.0011363636363636365,
+    "expected_false_positives": 2.2,
     "nominal": [
       "maker_mid vs taker_v1",
       "maker_mid_100ms vs taker_v1",
@@ -4836,7 +6340,9 @@
       "maker_anchored_skew vs taker_v1",
       "maker_anchored_pmskew_x0.5 vs taker_v1",
       "maker_anchored_pmskew_x2 vs taker_v1",
-      "maker_anchored_spotskew_x2 vs taker_v1"
+      "maker_anchored_spotskew_x2 vs taker_v1",
+      "maker_anchored_late vs maker_anchored",
+      "maker_anchored_hold vs maker_anchored"
     ],
     "survive_bonferroni": [
       "maker_mid vs taker_v1",
@@ -4846,7 +6352,52 @@
       "maker_model_0ms vs taker_v1",
       "maker_model_100ms vs taker_v1",
       "maker_anchored_0ms vs taker_v1",
-      "maker_anchored_100ms vs taker_v1"
+      "maker_anchored_100ms vs taker_v1",
+      "maker_anchored_late vs maker_anchored"
+    ]
+  },
+  "grid": {
+    "started": "2027-01-03",
+    "cells": 44,
+    "tests": 3,
+    "bonferroni_alpha": 0.016666666666666666,
+    "effects": [
+      {
+        "change": "late",
+        "note": "no quotes in the first 120s",
+        "pairs": 22,
+        "units": 0,
+        "diff": null,
+        "ci": null,
+        "verdict": "collecting",
+        "p_value": null,
+        "mde": null,
+        "sessions_to_detect": null
+      },
+      {
+        "change": "hold",
+        "note": "held to settlement",
+        "pairs": 20,
+        "units": 0,
+        "diff": null,
+        "ci": null,
+        "verdict": "collecting",
+        "p_value": null,
+        "mde": null,
+        "sessions_to_detect": null
+      },
+      {
+        "change": "thr2",
+        "note": "re-placed on a 2c move",
+        "pairs": 22,
+        "units": 0,
+        "diff": null,
+        "ci": null,
+        "verdict": "collecting",
+        "p_value": null,
+        "mde": null,
+        "sessions_to_detect": null
+      }
     ]
   },
   "quote_uptime": {
