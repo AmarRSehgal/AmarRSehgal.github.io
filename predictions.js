@@ -149,6 +149,11 @@ const FEEDS = {
             if (m.late_flip != null && m.resolved) {
                 bits.push(`${m.late_flip} flipped late (${(m.late_flip_rate * 100).toFixed(1)}%)`);
             }
+            // late_flip is read off Binance; the markets settle on Chainlink.
+            const c = d.coverage || {};
+            if (c.oracle_checked) {
+                bits.push(`Binance disagreed with settlement in ${c.oracle_disagree} of ${c.oracle_checked} windows`);
+            }
             if (m.traded_notional) bits.push(`${formatMoney(m.traded_notional)} traded`);
             if (d.window && d.window.hours) bits.push(`last ${d.window.hours}h`);
             return bits.join(' | ');
@@ -167,7 +172,10 @@ const FEEDS = {
         emptyLabel: 'No listing currently clears the scoring threshold.',
         slate: d => {
             const markets = Array.isArray(d.markets) ? d.markets : [];
-            return markets.length ? `Scanning ${markets.join(' | ')}` : '';
+            const missing = d.markets_missing || [];
+            return (markets.length ? `Scanning ${markets.join(' | ')}` : '')
+                + (missing.length ? `${markets.length ? '. ' : ''}Not scanned this week: ${missing.join(' | ')}. `
+                    + `${missing.length > 1 ? 'Their' : 'Its'} listings are absent, not unattractive.` : '');
         },
         render: renderDeals,
     },
@@ -853,9 +861,11 @@ function renderBusinesses(data) {
             Market Pulse and BizBuySell closed medians; online businesses get their own
             flat band. Financials are self-reported. "Vetted" means the marketplace
             screened the P&amp;L, <em>not</em> that anyone audited it. A cheap multiple
-            is usually owner wages dressed as profit. Where the listing publishes its
-            profit trend, the discount is taken on trend-adjusted profit: the two-year
-            average after growth, one more year of the same fall after a decline. So this is screening output for
+            is usually owner wages dressed as profit. The discount is taken on
+            trend-adjusted profit. Where the listing's monthly profit is known, that is
+            the lower of the trailing twelve months and the last six months annualised.
+            Where only a year-on-year trend is published, it is the two-year average
+            after growth, one more year of the same fall after a decline. So this is screening output for
             diligence -- not advice, and not a buy signal.
         </div>
     `;
@@ -879,9 +889,10 @@ function renderBusinesses(data) {
             : ` (${r.plus_1pt.toFixed(2)}x to ${r.minus_1pt.toFixed(2)}x at a rate 1 point higher or lower)`));
         const title = extLink(b.url, b.title);
         const t = b.profit_trend;
-        const earnings = [t == null ? 'profit trend not published'
-            : `profit ${t < 0 ? 'down' : 'up'} ${Math.abs(t * 100).toFixed(0)}% on the year before`
-              + ` -- ${adj.toFixed(2)}x on trend-adjusted profit`];
+        // The six-month rule can move the multiple of a listing with no year-on-year trend.
+        const earnings = [(t == null ? 'year-on-year trend not published'
+            : `profit ${t < 0 ? 'down' : 'up'} ${Math.abs(t * 100).toFixed(0)}% on the year before`)
+              + (b.trend_multiple == null ? '' : ` -- ${adj.toFixed(2)}x on trend-adjusted profit`)];
         if (b.margin != null) earnings.push(`${(b.margin * 100).toFixed(0)}% margin`);
         return `
             <div class="nba-game">
@@ -946,6 +957,11 @@ function rentalLine(r) {
 }
 
 function renderDeals(data, full) {
+    // The payload's own method says whether flip returns are net; one published before
+    // the producer charged costs must not be labelled as if it had.
+    const costs = ((data.method || {}).assumed || []).some(s => /^flip\.roi.* net of /.test(s))
+        ? 'all-cash, net of 2% buying costs, 6% selling costs and six months\u2019 carry'
+        : 'before closing, holding and selling costs';
     const rows = data.deals.map(d => {
         const disc = Number(d.discount_vs_comps);
         const discClass = disc >= 0.3 ? 'confidence-high' : 'confidence-med';
@@ -974,7 +990,7 @@ function renderDeals(data, full) {
                         + `${formatMoney(d.value_high)} | flip return ${signedPct(d.flip.roi)} reselling at `
                         + `${formatMoney(d.flip.arv_target)} after a mid-estimate renovation, `
                         + `${signedPct(d.flip.roi_downside)} at ${formatMoney(d.flip.arv_conservative)} after `
-                        + `${formatMoney(d.flip.reno_high)} of work | before closing, holding and selling costs`)}</div>` : ''}${full && d.rental ? `
+                        + `${formatMoney(d.flip.reno_high)} of work | ${costs}`)}</div>` : ''}${full && d.rental ? `
                     <div class="nba-meta">${esc(rentalLine(d.rental))}</div>` : ''}
                 </div>
                 <div class="nba-pick">

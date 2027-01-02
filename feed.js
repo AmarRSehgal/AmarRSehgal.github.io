@@ -396,7 +396,10 @@ const PROJECTS = {
             + 'business prices at a very different multiple of one than the other, and a '
             + 'flat "3x is cheap" rule mostly finds mislabelled earnings. Bands come from '
             + 'IBBA Market Pulse and BizBuySell closed medians, with online businesses on '
-            + 'their own band. Rows whose earnings label cannot be scored are refused '
+            + 'their own band. The multiple is retaken on trend-adjusted profit: the lower '
+            + 'of trailing-twelve-month profit and the last six months annualised where '
+            + 'the listing\u2019s monthly profit is known, otherwise the two-year average '
+            + 'after growth or one more year of the same fall. Rows whose earnings label cannot be scored are refused '
             + 'rather than guessed at, and the refused count is published.',
         data: 'Only the marketplaces that answer plain HTTP are in this feed. BizBuySell is '
             + 'Akamai-blocked and needs a manual rendering pass, so its rows are months '
@@ -1618,6 +1621,10 @@ function contractsPanel(d) {
     const where = n => [n.office, n.group, n.set_aside || n.access].join(' | ');
     const fit = n => n.fit_reasons ? ` | fit ${n.fit}: ${n.fit_reasons.join(', ')}` : '';
     const won = (d.lanes || []).filter(l => (l.office_awards || []).length);
+    // Counted over every award of the office in the product group, and vendor names
+    // are not yet merged, so the share can only be understated.
+    const share = l => l.awards_n == null ? '' : `Office-wide, a lower bound: top vendor ${UI.FMT.rate(l.top_awardee_share)} `
+        + `of ${l.awards_n} awards` + (l.median_award == null ? '' : `, median ${P.fundDollars(l.median_award)}`) + '. ';
     return (v ? `<h2 class="feed-sub">${v.z > 1.96 ? 'Fit score validation' : 'The fit score is not validated'}</h2>`
             + `<div class="prediction-note">${esc(v.verdict)}</div>`
             + (v.k == null ? '' : `<div class="prediction-note">${esc(`Precision at ${v.k}: ${v.top_k_hits} of ${v.k} `
@@ -1630,7 +1637,7 @@ function contractsPanel(d) {
             'The most recently ending USAspending contracts from the same sub-agency and product code: candidates, '
             + `not a confirmed incumbent. Matched on ${held.length} of ${d.open.length} open notices.` + (d.incumbents_note ? ` ${d.incumbents_note}` : '')) : '')
         + (won.length ? titled('Who the lane offices already buy from', won.map(l => row(l.lane, `${l.office} | ${l.group}`,
-            'Awards recorded', String(l.office_awards.length), '', l.office_awards.map(a => `${a.awardee} `
+            'Awards recorded', String(l.awards_n ?? l.office_awards.length), '', share(l) + l.office_awards.map(a => `${a.awardee} `
                 + (a.amount == null ? '' : `${P.fundDollars(a.amount)} `) + `on ${a.date}`
                 + (a.lane_solicitation ? ' (this lane)' : '')).join('; '))).join(''),
             `Award notices from the same office and product group, up to three a lane, on ${won.length} of ${d.lanes.length} lanes. `

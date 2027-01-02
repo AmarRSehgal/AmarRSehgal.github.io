@@ -1555,6 +1555,38 @@ class WhalesRecord(ContractBase):
             self.rejects('polymarket_whales', bad, msg)
 
 
+class ProducerFields0102(ContractBase):
+    """Optional fields four producers gained on 2027-01-02."""
+    SHARE = {'awards_n': 6, 'top_awardee': 'ACME LLC', 'top_awardee_share': 0.333, 'median_award': 1945371.95}
+
+    def lanes(self, **over):
+        return payload(CONTRACTS, lanes=[{**CONTRACTS['lanes'][0], **self.SHARE, **over}])
+
+    def test_lane_concentration(self):
+        self.ok('contracts', self.lanes())
+        self.ok('contracts', self.lanes(median_award=None))
+        for over, msg in (({'top_awardee_share': 1.2}, 'probability'), ({'top_awardee_share': 0.1}, 'under one award'),
+                          ({'awards_n': 0}, 'under one award'), ({'awards_n': 6.0}, 'JSON integer'),
+                          ({'top_awardee': ''}, 'non-empty string'), ({'median_award': '4m'}, 'JSON number')):
+            self.rejects('contracts', self.lanes(**over), msg)
+
+    def test_markets_missing(self):
+        self.ok('real_estate', payload(REAL_ESTATE, markets_missing=['Los Angeles, CA']))
+        self.ok('real_estate', payload(REAL_ESTATE, markets_missing=[]))
+        self.rejects('real_estate', payload(REAL_ESTATE, markets_missing='Los Angeles, CA'), 'must be a list')
+        self.rejects('real_estate', payload(REAL_ESTATE, markets_missing=[None]), 'non-empty string')
+        self.rejects('real_estate', payload(REAL_ESTATE, markets_missing=REAL_ESTATE['markets'][:1]), 'not both')
+
+    def test_oracle_disagreement(self):
+        cov = {'priced': 287, 'expected_markets': 288}
+        self.ok('polymarket_whales', payload(WHALES, coverage=cov))
+        self.ok('polymarket_whales', payload(WHALES, coverage={**cov, 'oracle_checked': 287, 'oracle_disagree': 55}))
+        for bad, msg in (({'oracle_checked': 50, 'oracle_disagree': 55}, 'not within'),
+                         ({'oracle_checked': 50, 'oracle_disagree': -1}, 'not within'),
+                         ({'oracle_checked': 50}, 'JSON integer'), ({'oracle_checked': 0.5, 'oracle_disagree': 0}, 'JSON integer')):
+            self.rejects('polymarket_whales', payload(WHALES, coverage={**cov, **bad}), msg)
+
+
 class ContractsExtras(ContractBase):
     FIT = {'k': 20, 'top_k_hits': 6, 'precision_at_k': 0.3, 'n': 60, 'base_hits': 15, 'base_rate': 0.25,
            'z': 0.52, 'verdict': 'fit is not shown to rank them above chance.'}

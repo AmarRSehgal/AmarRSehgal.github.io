@@ -241,7 +241,7 @@ for (const key of ['stock_levels', 'swing_book', 'mf_book', 'funding', 'nfl', 'n
     }
 
     if (key === 'real_estate') {
-        check(`feed ${key} underwriting`, /\d+ comparable sales put it at \$.* flip return [+-][\d.]+% .*before closing/.test(text(body)), 'flip line');
+        check(`feed ${key} underwriting`, /\d+ comparable sales put it at \$.* flip return [+-][\d.]+% .*(before closing|net of 2% buying costs)/.test(text(body)), 'flip line');
         const trends = body.split('Sale price against list price')[1] || '';
         const n = JSON.parse(read('predictions/real_estate.json')).market_trends.length;
         check(`feed ${key} market trends`, n > 0 && (trends.match(/class="ichart"/g) || []).length === n
@@ -589,12 +589,15 @@ for (const [tripped, want] of [['2026-09-20 08:00', /now -41\.2% from the peak.*
     (0, eval)(predictionsSrc);
     await window.Predictions.load('business_hunter', {});
     const t = text(els[window.Predictions.FEEDS.business_hunter.container].innerHTML);
+    check('home business_hunter trend rule', /last six months annualised/.test(t) && /(published|year before) -- [\d.]+x on trend-adjusted profit/.test(t),
+          (t.match(/.{0,40}on trend-adjusted profit/) || ['no trend line'])[0]);
     check('home business_hunter DSCR by rate', /DSCR 1\.50x \(1\.43x to 1\.58x at a rate 1 point higher or lower\)/.test(t), (t.match(/DSCR 1\.50x.{0,60}/) || ['no rate range'])[0]);
 }
 
 {
     const deals = JSON.parse(read('predictions/real_estate.json')).deals;
-    const els = freshDom('?feed=real_estate', { deals: [{ ...deals[0], rental: { monthly_rent: 2400, rent_comps: 7, tax_annual: 4100, tax_source: 'assumed',
+    const els = freshDom('?feed=real_estate', { method: { assumed: ['flip.roi takes the mid estimate. Both are all-cash and net of 2% of price to buy.'] },
+        deals: [{ ...deals[0], rental: { monthly_rent: 2400, rent_comps: 7, tax_annual: 4100, tax_source: 'assumed',
         hoa_annual: 0, hoa_source: 'listing', cap_rate: 0.052, cash_on_cash: -0.031, dscr: 0.91,
         rent_sensitivity: [{ rent_change: -0.1, cap_rate: 0.045, cash_on_cash: -0.06, dscr: 0.8 }] } }, ...deals.slice(1)] });
     (0, eval)(predictionsSrc);
@@ -602,8 +605,35 @@ for (const [tripped, want] of [['2026-09-20 08:00', /now -41\.2% from the peak.*
     (0, eval)(feedSrc);
     await new Promise(r => setTimeout(r, 0));
     const body = text(els['feed-content'].innerHTML);
+    check('feed real_estate flip costs', / of work \| all-cash, net of 2% buying costs, 6% selling costs and six months\u2019 carry/.test(body) && !/before closing/.test(body),
+          (body.match(/ of work \|.{0,60}/) || ['no flip line'])[0]);
     check('feed real_estate rental', /Rent \$2,400 a month from 7 rental comps \| cap rate 5\.2% \| cash-on-cash -3\.1% \| DSCR 0\.91x \| taxes \$4,100 a year \(assumed\) \| HOA \$0 a year \(listing\) \| rent .10\.\d+%: cash-on-cash -6\.0%, DSCR 0\.8x/.test(body)
           && (body.match(/Rent \$2,400 a month/g) || []).length === 1, (body.match(/Rent \$.{0,80}/) || ['no rental line'])[0]);
+}
+
+{
+    const lanes = JSON.parse(read('predictions/contracts.json')).lanes;
+    const els = freshDom('?feed=contracts', { lanes: [{ ...lanes[0], awards_n: 6, top_awardee: 'ACME LLC', top_awardee_share: 0.333, median_award: 1945371.95,
+        office_awards: [{ awardee: 'ACME LLC', amount: 81000, date: '2026-12-01' }] }, ...lanes.slice(1)] });
+    (0, eval)(predictionsSrc);
+    (0, eval)(uiSrc);
+    (0, eval)(feedSrc);
+    await new Promise(r => setTimeout(r, 0));
+    const sess = text(els['feed-sessions'].innerHTML);
+    check('feed contracts concentration', /Awards recorded 6 Office-wide, a lower bound: top vendor 33(\.3)?% of 6 awards, median \$1,945,372\. ACME LLC/.test(sess),
+          (sess.match(/Office-wide.{0,80}/) || ['no concentration line'])[0]);
+}
+
+for (const [key, patch, want] of [
+    ['real_estate', { markets_missing: ['Los Angeles, CA'] },
+        /Not scanned this week: Los Angeles, CA\. Its listings are absent, not unattractive\./],
+    ['polymarket_whales', { coverage: { priced: 287, expected_markets: 288, oracle_checked: 287, oracle_disagree: 55 } },
+        /flipped late \([\d.]+%\) \| Binance disagreed with settlement in 55 of 287 windows/]]) {
+    const els = freshDom('', patch);
+    (0, eval)(predictionsSrc);
+    await window.Predictions.load(key, {});
+    const t = text(els[window.Predictions.FEEDS[key].container].innerHTML);
+    check(`home ${key} new fields`, want.test(t), (t.match(/(Not scanned|Binance disagreed).{0,60}/) || ['line missing'])[0]);
 }
 
 console.log(failures ? `\n${failures} FAILED` : '\nall rendered');

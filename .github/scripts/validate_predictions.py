@@ -759,6 +759,11 @@ def check_whales_payload(data: dict) -> None:
     if c is not None:
         if require_int('coverage', 'priced', c.get('priced')) > require_int('coverage', 'expected_markets', c.get('expected_markets')):
             raise Invalid(f'coverage.priced={c["priced"]} exceeds expected_markets={c["expected_markets"]}')
+        if c.get('oracle_checked') is not None:
+            checked = require_int('coverage', 'oracle_checked', c['oracle_checked'])
+            if not 0 <= require_int('coverage', 'oracle_disagree', c.get('oracle_disagree')) <= checked:
+                raise Invalid(f'coverage.oracle_disagree={c["oracle_disagree"]} is not within '
+                              f'0..oracle_checked={checked}')
     check_whales_record(data.get('track_record') or {})
     # The project looked for manipulation, did not find any, and deliberately carries no
     # manipulation field. If the page ever implies otherwise it will be because this
@@ -1693,6 +1698,14 @@ def check_lane(where, lane):
         raise Invalid(f'{where}: cadence={cadence!r} must be a string ("" when unknown)')
     if not isinstance(lane.get('office_awards', []), list):
         raise Invalid(f'{where}.office_awards must be a list')
+    if lane.get('awards_n') is not None:
+        n = require_int(where, 'awards_n', lane['awards_n'])
+        require_str(where, 'top_awardee', lane.get('top_awardee'))
+        # The top vendor won at least one of the n awards.
+        if n < 1 or not 1 / n - 0.001 <= require_probability(where, 'top_awardee_share', lane.get('top_awardee_share')):
+            raise Invalid(f'{where}: top_awardee_share={lane["top_awardee_share"]} is under one award in awards_n={n}')
+        if lane.get('median_award') is not None:
+            require_number(where, 'median_award', lane['median_award'])
     for j, a in enumerate(lane.get('office_awards', [])):
         w = f'{where}.office_awards[{j}]'
         require_str(w, 'awardee', a.get('awardee'))
@@ -1899,6 +1912,12 @@ def validate(sport, data, now=None):
             raise Invalid('markets must be a list of "City, ST" strings')
         for i, m in enumerate(markets):
             require_str(f'markets[{i}]', 'value', m)
+        missing = data.get('markets_missing', [])
+        if not isinstance(missing, list):
+            raise Invalid('markets_missing must be a list of "City, ST" strings')
+        for i, m in enumerate(missing):
+            if require_str(f'markets_missing[{i}]', 'value', m) in markets:
+                raise Invalid(f'markets_missing[{i}]={m!r} is also in markets: scanned or not, not both')
         check_track_record(data.get('track_record'))
         for i, m in enumerate(data.get('market_trends') or []):
             where = f'market_trends[{i}]'

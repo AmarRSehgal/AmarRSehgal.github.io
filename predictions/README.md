@@ -909,6 +909,20 @@ times a session and its ledger had reached 50 MB.
 Each item: what / why / how / done when. The 2026-12-25 audit compared every key in
 `predictions/*.json` with what `predictions.js` and `feed.js` read.
 
+- **Business card cannot say which trend rule priced it.** `trend_multiple` is the six-month
+  rule where the listing's monthly profit is known and the year-on-year rule otherwise, but
+  `profit_6m` is not published, so the card says "trend-adjusted profit" for both and the guide
+  explains the two. How: business-hunter publishes `profit_6m`; `renderBusinesses` then prints
+  "last six months annualised $X" or "year-on-year". Done when each card names its rule.
+- **Flip cost wording is read from `method.assumed`.** `renderDeals` prints "net of 2% buying
+  costs, 6% selling costs and six months' carry" only when the payload's own `flip.roi` method
+  sentence says "net of" (the 2026-12-27 payload is gross). How: real_estate publishes the cost
+  rates as numbers (`flip.buy_cost`, `sell_cost`, `carry_months`); print those and drop the text
+  match. Done when the page's cost figures come from fields.
+- **Lane concentration has no interval and is office-wide.** The lane row prints
+  `top_awardee_share` of `awards_n` labelled a lower bound. How: when sam-contracts publishes a
+  lane-only share with a Wilson interval (its README backlog), print the interval and drop
+  "office-wide". Done when the row shows the lane's own share with its interval.
 - **Kalshi decomposition and latency ladder are still the ledger's.** Since 2026-12-27 the
   cards, verdicts, power panel, chart and day rows read `restated` (asserted on the live file
   in `tools/render_check.mjs`), but `decomposition` sums to the reported `pnl` and
